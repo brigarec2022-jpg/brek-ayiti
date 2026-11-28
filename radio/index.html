@@ -58,7 +58,7 @@ ol li.cur{background:#b8001f44;font-weight:800}ol li span{color:#bbb;font-size:1
 <div class="clk" aria-live="off"><span class="live"><i></i>EN DIRECT</span><div class="tm"><span id="clock">--<em>:</em>--</span><span class="sec" id="csec">00</span></div><div class="dt" id="cdate">—</div><div class="tz">Heure d’Haïti · Port-au-Prince</div><div class="hb" title="Progression de l’heure"><b id="hbar"></b></div></div>
 <div class="onair"><div class="lbl">À L’ANTENNE</div><div class="blk" id="blk">Radio BREK</div><div class="now" id="now">Appuyez sur ▶ pour écouter</div><div class="sub" id="sub">Ayiti d’abord, Ayiti toujours</div></div>
 <div class="ctrl"><button class="play" id="play" aria-label="Écouter le direct">▶</button></div>
-<div class="btns"><button class="rf" id="rf" type="button" title="Recharger la radio">↻ Actualiser</button><a class="rf" href="/radio/frequences/">📡 Fréquences</a><button class="rf wide" id="browse" type="button" title="La radio continue pendant la navigation">🌐 Parcourir BREK-AYITI en écoutant</button><button class="rf" id="low" type="button" title="Consomme environ 3 fois moins de données">📶 Ti done</button><button class="rf" id="inst" type="button" hidden>📲 Installer Radio BREK</button></div>
+<div class="btns"><button class="rf" id="rf" type="button" title="Recharger la radio">↻ Actualiser</button><a class="rf" href="/radio/frequences/">📡 Fréquences</a><button class="rf wide" id="browse" type="button" title="La radio continue pendant la navigation">🌐 Parcourir BREK-AYITI en écoutant</button><button class="rf" id="low" type="button" title="Consomme environ 3 fois moins de données">📶 Ti done</button><button class="rf" id="ntf" type="button" title="Recevoir une notification à la sortie de chaque nouvelle émission">🔔 Rapèl emisyon</button><button class="rf" id="inst" type="button" hidden>📲 Installer Radio BREK</button></div>
 <div id="ios">Pour installer Radio BREK : touchez <b>Partager</b> puis <b>« Sur l’écran d’accueil »</b>.</div>
 <label style="font-size:14px;color:#ccc">Volume <input type="range" id="vol" min="0" max="1" step="0.05" value="0.9"></label>
 <div class="next"><span class="lbl">À SUIVRE</span> <b id="nx">—</b> <span id="nxt"></span></div>
@@ -315,4 +315,20 @@ function ytShow(){let w=document.getElementById('ytlive');const id=LIVE.yt,src=/
  if(!w){w=document.createElement('div');w.id='ytlive';w.style.cssText='max-width:640px;margin:10px auto 18px;padding:0 12px';w.innerHTML='<div style="position:relative;padding-top:56.25%;border-radius:16px;overflow:hidden;border:2px solid #d4af37;box-shadow:0 10px 40px #0008"><iframe style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="RTV BREK en direct"></iframe></div>';const m=document.querySelector('main');m.insertBefore(w,m.firstChild)}
  const f=w.querySelector('iframe');if(f.dataset.src!==src){f.dataset.src=src;f.src=src}w.style.display='block'}
 function ytHide(){const w=document.getElementById('ytlive');if(w){w.style.display='none';const f=w.querySelector('iframe');f.src='about:blank';f.dataset.src=''}}
+</script><script>
+// Rappels : notification à la sortie de chaque nouvelle émission (OneSignal, même abonnement que le site)
+(function(){const b=document.getElementById('ntf'),APP='b3b391f3-132b-4477-9efb-f941226f22fd';let ready;
+ const set=(x,d)=>{b.textContent=x;b.disabled=!!d};
+ function os(){if(ready)return ready;ready=new Promise((res,rej)=>{window.OneSignalDeferred=window.OneSignalDeferred||[];
+  OneSignalDeferred.push(async o=>{try{await o.init({appId:APP,serviceWorkerPath:'/OneSignalSDKWorker.js',serviceWorkerParam:{scope:'/'},notifyButton:{enable:false}});res(o)}catch(e){rej(e)}});
+  if(!document.querySelector('script[data-brek-onesignal]')){const s=document.createElement('script');s.src='https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js';s.defer=true;s.dataset.brekOnesignal='true';s.onerror=()=>rej(Error('net'));document.head.append(s)}
+  setTimeout(()=>rej(Error('timeout')),15000)});ready.catch(()=>{ready=null});return ready}
+ function ui(o){const on=o&&o.User.PushSubscription.optedIn;if(on)set('🔔 Rapèl aktive ✓',true);else if(typeof Notification!=='undefined'&&Notification.permission==='denied')set('🔕 Notifikasyon bloke nan paramèt yo');else set('🔔 Rapèl emisyon')}
+ if(typeof Notification!=='undefined'&&Notification.permission==='granted')os().then(ui).catch(()=>{});
+ b.onclick=async()=>{try{set('…',true);const o=await os();
+  if(!o.Notifications.isPushSupported()){set(/iphone|ipad/i.test(navigator.userAgent)?'📲 Ajoute radyo a sou ekran an dabò':'Notifikasyon pa disponib la');return}
+  if(!o.Notifications.permission)await o.Notifications.requestPermission();
+  await o.User.PushSubscription.optIn();try{o.User.addTag('radio','1')}catch(e){}
+  setTimeout(()=>ui(o),1500)}catch(e){set('Eseye ankò');b.disabled=false}}
+})();
 </script></body></html>
