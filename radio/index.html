@@ -72,7 +72,7 @@ ol li.cur{background:#b8001f44;font-weight:800}ol li span{color:#bbb;font-size:1
 </main>
 <div id="site" aria-hidden="true"><div class="bar"><img id="sbimg" src="/radio/logo-radyo-brek.webp" alt=""><div class="tx"><b>● EN DIRECT · RADIO BREK</b><span id="sbt">Radio BREK</span></div><button id="sbp" type="button" aria-label="Lecture / pause">⏸</button><button id="sbx" type="button" title="Revenir à la radio">✕ Radio</button></div><iframe id="sbf" title="BREK-AYITI" src="about:blank"></iframe></div>
 <audio id="a" preload="none"></audio>
-<script src="/radio/brek-engine.js?v=8"></script>
+<script src="/radio/brek-engine.js?v=9"></script>
 <script>
 document.addEventListener('DOMContentLoaded',()=>{const b=document.getElementById('rf');if(b)b.onclick=()=>{try{sessionStorage.setItem('rb-auto','1')}catch(e){};location.replace('/radio/?r='+Date.now())}});
 let curCov='';function setCov(k){const c=cov(k);if(c!==curCov){curCov=c;disc.querySelector('img').src=c;disc.classList.toggle('logo',/radio\.webp|logo-radyo/.test(c))}}
