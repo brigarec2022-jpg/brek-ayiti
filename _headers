@@ -6,3 +6,15 @@
 /radio/*
   ! X-Frame-Options
   Content-Security-Policy: frame-ancestors 'self' https://sec-haiti.com https://www.sec-haiti.com https://sec-haiti.netlify.app
+
+/radio/brek-engine.js
+  Cache-Control: public, max-age=300
+  Access-Control-Allow-Origin: *
+
+/radio/live.json
+  Cache-Control: no-store
+  Access-Control-Allow-Origin: *
+
+/radio/disques/radio.webp
+  Access-Control-Allow-Origin: *
+  Access-Control-Expose-Headers: Date
