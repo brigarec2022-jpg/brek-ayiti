@@ -1,11 +1,10 @@
 // Dernier éditorial de BREK-AYITI, en tête de « À la une » sur la page d'accueil.
 // Pour un nouvel éditorial (label/btn facultatifs) : remplacer simplement l'objet ED ci-dessous (il remplace l'éditorial précédent).
-(()=>{const ED={href:'/tv/hommage-soldats-salvadoriens/',image:'/tv/hommage-soldats-salvadoriens/illustration.jpg',date:'16.12.2026',
-title:'Hommage aux trois soldats salvadoriens tombés en Haïti',
-intro:'Ils sont morts pour la liberté, face aux gangs qui tiennent notre peuple en otage. BREK-AYITI salue leur sacrifice et souhaite un prompt rétablissement aux deux blessés.',
-introHt:'Yo mouri pou libète, devan gang k ap kenbe pèp nou an an otaj. BREK-AYITI salye sakrifis yo e li swete bon gerizon pou de blese yo.',
-label:'HOMMAGE · À LA UNE',labelHt:'OMAJ · NAN PREMYE PAJ',btn:'Lire l’hommage',btnHt:'Li omaj la',
-alt:'BREK-AYITI rend un hommage solennel aux trois martyrs, soldats salvadoriens'};
+(()=>{const ED={href:'/tv/editorial-16-decembre/',image:'/tv/editorial-16-decembre/illustration.jpg',date:'16.12.2026',
+title:'La reprise du destin d’Haïti',
+intro:'La révolution n’est pas un récit creux : c’est une nécessité, une dette vivante envers 1804. BREK-AYITI exige une souveraineté réelle, la fin de l’impunité et la reddition des comptes.',
+introHt:'Revolisyon an se pa yon pale anpil: se yon nesesite, yon dèt vivan anvè 1804. BREK-AYITI mande yon souverènte reyèl, fen enpinite ak rann kont.',
+alt:'Éditorial politique BREK-AYITI du 16 décembre 2026 : La reprise du destin d’Haïti'};
 function render(){const hd=document.querySelector('section.brek-home-une .brek-une-heading h2');let el=document.getElementById('brek-editorial-latest');if(!hd){return}
 const ht=/^ht/i.test(document.documentElement.lang||'')||(document.querySelector('#root')?.textContent||'').includes('Byenveni');const lang=ht?'ht':'fr';
 if(!el){el=document.createElement('article');el.id='brek-editorial-latest';el.className='brek-editorial-une'}
