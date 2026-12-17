@@ -1,10 +1,11 @@
 // Dernier éditorial de BREK-AYITI, en tête de « À la une » sur la page d'accueil.
 // Pour un nouvel éditorial (label/btn facultatifs) : remplacer simplement l'objet ED ci-dessous (il remplace l'éditorial précédent).
-(()=>{const ED={href:'/tv/editorial-16-decembre/',image:'/tv/editorial-16-decembre/illustration.jpg',date:'16.12.2026',
-title:'La reprise du destin d’Haïti',
-intro:'La révolution n’est pas un récit creux : c’est une nécessité, une dette vivante envers 1804. BREK-AYITI exige une souveraineté réelle, la fin de l’impunité et la reddition des comptes.',
-introHt:'Revolisyon an se pa yon pale anpil: se yon nesesite, yon dèt vivan anvè 1804. BREK-AYITI mande yon souverènte reyèl, fen enpinite ak rann kont.',
-alt:'Éditorial politique BREK-AYITI du 16 décembre 2026 : La reprise du destin d’Haïti'};
+(()=>{const ED={href:'/tv/note-de-presse-17-decembre/',image:'/tv/note-de-presse-17-decembre/illustration.jpg',date:'17.12.2026',
+title:'BREK-AYITI exige le départ du Premier ministre',
+intro:'Sans mandat depuis le 13 décembre, sans légitimité et sans légalité : BREK-AYITI exige la démission du gouvernement et propose une transition de rupture, sept ministères, trois mandats.',
+introHt:'San manda depi 13 desanm, san lejitimite e san legalite: BREK-AYITI mande gouvènman an bay demisyon l, e li pwopoze yon tranzisyon ki kraze ak sistèm nan, sèt ministè, twa manda.',
+label:'NOTE DE PRESSE · À LA UNE',labelHt:'NÒT POU LAPRÈS · NAN PREMYE PAJ',btn:'Lire la note',btnHt:'Li nòt la',
+alt:'BREK-AYITI exige le départ du Premier ministre et propose une transition de rupture'};
 function render(){const hd=document.querySelector('section.brek-home-une .brek-une-heading h2');let el=document.getElementById('brek-editorial-latest');if(!hd){return}
 const ht=/^ht/i.test(document.documentElement.lang||'')||(document.querySelector('#root')?.textContent||'').includes('Byenveni');const lang=ht?'ht':'fr';
 if(!el){el=document.createElement('article');el.id='brek-editorial-latest';el.className='brek-editorial-une'}
