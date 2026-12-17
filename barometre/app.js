@@ -169,7 +169,7 @@ function App(){
  const resGeo=geo.find(d=>d.slug===resDept)
 
  return html`<div className="app-shell"><div className="topline">Un mouvement né en 2017 · Haïti et diaspora</div>
- <header className="head"><a className="brand" href="/"><img src="/logo-original.jpg" alt="Logo BREK"/><span><b>BREK</b><small>Brigade Revolisyon Klasik</small></span></a>
+ <header className="head"><a className="brand" href="/"><img src="/logo-original.jpg" alt="Logo BREK"/><span><b>BREK</b><small>Brigad Revolisyon Klasik</small></span></a>
  <nav className="nav">${menus.map(([n,u])=>html`<a key=${n} className=${n==="Baromètre électoral"?"active":""} href=${u}>${n}</a>`)}</nav></header>
  <main><div className="muted">BREK-AYITI · BAROMÈTRE CITOYEN</div><h1>Baromètre d’intentions de vote</h1>
  <p className="lead">Président, sénateur, député : dites-nous pour qui vous comptez voter. <b>Aucun nom, aucun e-mail, aucun compte.</b></p>
@@ -213,6 +213,6 @@ function App(){
    <p>Les pourcentages portent sur toutes les intentions retenues dans chaque course, y compris « Aucun candidat » et « Je ne sais pas encore ». Ils ne sont publiés qu’à partir de ${THRESHOLD.president} intentions pour la présidence, ${THRESHOLD.senateur} par département pour le Sénat et ${THRESHOLD.depute} par circonscription pour les députés. Ce sondage en ligne n’est pas un échantillon scientifique : il reflète seulement les personnes qui ont choisi d’y répondre.</p>
    <p>Listes : registre des candidatures du CEP, tel que relevé par <a href="https://espas.ht/haiti/election" target="_blank" rel="noopener noreferrer">Espas</a>.</p>
   </details></section>
- </main><footer className="foot">BREK · Brigade Revolisyon Klasik — Baromètre non officiel</footer></div>`}
+ </main><footer className="foot">BREK · Brigad Revolisyon Klasik — Baromètre non officiel</footer></div>`}
 
 createRoot(document.getElementById("root")).render(React.createElement(App))
