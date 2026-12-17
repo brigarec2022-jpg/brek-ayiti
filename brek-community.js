@@ -100,7 +100,8 @@ function bar(post){
   });
   const wa=document.createElement('a');wa.textContent='WhatsApp';wa.href='https://wa.me/?text='+encodeURIComponent(url);wa.target='_blank';wa.rel='noopener noreferrer';wa.style.cssText='display:inline-block;padding:10px 18px;color:#176b3e;font-weight:bold';
   const close=button(tr('Fermer','Fèmen'),()=>chooser.close());
-  chooser.append(title,field,copy,wa);
+  const fb=document.createElement('a');fb.textContent='Facebook';fb.href='https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(url);fb.target='_blank';fb.rel='noopener noreferrer';fb.style.cssText='display:inline-block;padding:10px 18px;color:#1b4fa0;font-weight:bold';
+  chooser.append(title,field,copy,wa,fb);
   if(navigator.share)chooser.append(button(tr('Autres applications','Lòt aplikasyon'),async()=>{
    try{await navigator.share({title:document.title,url});}catch(e){if(e.name!=='AbortError')feedback.textContent=tr('Partage système indisponible : utilisez Copier le lien ou WhatsApp.','Pataj sistèm nan pa disponib: itilize Kopye lyen an oswa WhatsApp.');}
   }));
