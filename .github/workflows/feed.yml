@@ -1,0 +1,21 @@
+name: Fil RSS automatique
+on:
+  push:
+    branches: [main]
+    paths: [publications.json, tools/make-feed.py]
+permissions:
+  contents: write
+jobs:
+  feed:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Générer feed.xml
+        run: python3 tools/make-feed.py
+      - name: Enregistrer feed.xml s'il a changé
+        run: |
+          git config user.name "BREK-AYITI RSS"
+          git config user.email "noreply@anthropic.com"
+          git add feed.xml
+          git diff --cached --quiet || (git commit -m "Fil RSS mis à jour [sans-notif]" && git push)
