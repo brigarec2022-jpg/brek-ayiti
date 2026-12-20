@@ -123,11 +123,12 @@ async function viewForm({ref=null,redo=null,jeton=null}={}){
    <label class="field">Prénom<input name="prenom" required maxlength="80" autocomplete="given-name" value="${esc(v.prenom)}"></label>
    <label class="field">Nom<input name="nom" required maxlength="80" autocomplete="family-name" value="${esc(v.nom)}"></label>
    <label class="field">Date de naissance<input name="date_naissance" type="date" required value="${esc(v.date_naissance)}"><small>Il faut avoir au moins 18 ans.</small></label>
-   <label class="field">Sexe<select name="sexe"><option value="">— Préférer ne pas dire —</option>${["Femme","Homme","Autre"].map(s=>`<option ${v.sexe===s?"selected":""}>${s}</option>`).join("")}</select></label>
+   <label class="field">Sexe<select name="sexe" required><option value="">— Choisir —</option>${["Femme","Homme"].map(s=>`<option ${v.sexe===s?"selected":""}>${s}</option>`).join("")}</select></label>
    <label class="field">Téléphone / WhatsApp<input name="telephone" type="tel" required maxlength="30" autocomplete="tel" placeholder="+509 …" value="${esc(v.telephone)}"></label>
    <label class="field">Numéro de CIN / NINU <small>(facultatif)</small><input name="numero_cin" maxlength="40" value="${esc(v.numero_cin)}"></label>
    <label class="field">Département<select name="departement" required><option value="">— Choisir —</option>${DEPTS.map(d=>`<option ${v.departement===d?"selected":""}>${d}</option>`).join("")}</select></label>
    <label class="field" id="communeField">Commune<input name="commune" required maxlength="80" list="communes" value="${esc(v.commune)}"><datalist id="communes"></datalist></label>
+   <label class="field" id="villageField">Village ou quartier <small>(facultatif)</small><input name="village" maxlength="80" value="${esc(v.village)}"></label>
    <label class="field" id="paysField" hidden>Pays de résidence<input name="pays" maxlength="60" value="${esc(v.pays)}"></label>
   </div>
   <h2>Vos photos</h2>
@@ -150,7 +151,7 @@ async function viewForm({ref=null,redo=null,jeton=null}={}){
  </form>`
  const f=document.getElementById("f"),err=document.getElementById("err"),go=document.getElementById("go")
  const syncDept=async()=>{const d=f.departement.value,dia=d==="Diaspora"
-  document.getElementById("paysField").hidden=!dia;f.commune.previousSibling.textContent=dia?"Ville":"Commune"
+  document.getElementById("paysField").hidden=!dia;f.commune.previousSibling.textContent=dia?"Ville":"Commune";document.getElementById("villageField").hidden=dia
   document.getElementById("communes").innerHTML=(dia?[]:await communesOf(d)).map(c=>`<option value="${esc(c)}">`).join("")}
  f.departement.onchange=syncDept;syncDept()
  const st=studio(document.getElementById("studio"));let piece=null
@@ -164,7 +165,7 @@ async function viewForm({ref=null,redo=null,jeton=null}={}){
  document.querySelector("#capPiece input").onchange=e=>e.target.files[0]&&setPiece(e.target.files[0])
  f.onsubmit=async e=>{e.preventDefault();err.textContent=""
   const d=Object.fromEntries(new FormData(f).entries())
-  const need=[["prenom","le prénom"],["nom","le nom"],["date_naissance","la date de naissance"],["telephone","le téléphone"],["departement","le département"],["commune",d.departement==="Diaspora"?"la ville":"la commune"]]
+  const need=[["prenom","le prénom"],["nom","le nom"],["date_naissance","la date de naissance"],["telephone","le téléphone"],["sexe","le sexe"],["departement","le département"],["commune",d.departement==="Diaspora"?"la ville":"la commune"]]
   for(const [k,l] of need)if(!String(d[k]||"").trim()){err.textContent="Indiquez "+l+".";return}
   const age=(Date.now()-new Date(d.date_naissance))/31557600000
   if(!(age>=18)){err.textContent="Il faut avoir au moins 18 ans pour devenir membre.";return}
@@ -181,6 +182,7 @@ async function viewForm({ref=null,redo=null,jeton=null}={}){
     commune:d.commune,pays:d.pays,numero_cin:d.numero_cin,photo_path,piece_path,serment:true,parrain_code:ref||""}
    const {data,error}=redo?await sb.rpc("membre_refaire",{p_jeton:jeton,p}):await sb.rpc("membre_inscrire",{p})
    if(error)throw error
+   if(d.village&&d.departement!=="Diaspora"){try{await sb.rpc("membre_village",{p_jeton:data.jeton,p_village:String(d.village).trim().slice(0,80)})}catch{}}
    store.set(data.jeton);history.replaceState(null,"","/membre/?j="+data.jeton);viewStatus(data.jeton,true)
   }catch(x){err.textContent="Impossible d’envoyer : "+(x.message||x);go.disabled=false;go.textContent=redo?"Renvoyer mon inscription":"Envoyer mon inscription"}}
 }
@@ -320,7 +322,7 @@ async function viewAdmin(){
    const box=document.getElementById("rz")
    const {data,error}=await sb.rpc("admin_reseau")
    if(error){box.innerHTML=`<p class="error">Le réseau n’est pas encore activé dans la base de données (fonction admin_reseau). ${esc(error.message)}</p>`;return}
-   const rz=await import("/membre/rezo.js?v=20261220c");rz.render(box,data||[]);return}
+   const rz=await import("/membre/rezo.js?v=20261220d");rz.render(box,data||[]);return}
   const {data,error}=await sb.rpc("admin_membres",{p_statut:tab})
   app.innerHTML=`<div class="eyebrow">Administration</div><h1>Gestion des membres — Contrôle des adhésions</h1>
   <p>Comparez l’identité et la date de naissance avec la pièce d’identité. Validez seulement si tout correspond et si la personne a au moins 18 ans.</p>
