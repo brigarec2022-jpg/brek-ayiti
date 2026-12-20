@@ -206,7 +206,7 @@ async function drawBadge(c,m){
  x.lineWidth=10;x.strokeStyle=GOLD;rr(x,8,8,W-16,H-16,34);x.stroke()
  // en-tête
  x.textAlign="center";x.fillStyle=GOLD;x.font=`700 104px ${SERIF}`;x.fillText("BREK-AYITI",W/2,132)
- x.fillStyle="#fff";fit("BRIGADIERS DE LA RÉVOLUTION CLASSIQUE",1080,40,"700",SERIF);x.fillText("BRIGADIERS DE LA RÉVOLUTION CLASSIQUE",W/2,192)
+ x.fillStyle="#fff";fit("BRIGADE DE LA RÉVOLUTION CLASSIQUE",1080,40,"700",SERIF);x.fillText("BRIGADE DE LA RÉVOLUTION CLASSIQUE",W/2,192)
  line(196,214,1404);x.textAlign="left"
  const [logo,photo]=await Promise.all([loadImg("/membre/logo-brek-carre.png"),loadImg(photoUrl(m.photo_path))])
  // logo
@@ -219,7 +219,7 @@ async function drawBadge(c,m){
  const L=575,R=1126
  x.fillStyle=GOLD;x.font=`700 46px ${SERIF}`;x.fillText("CARTE DE MEMBRE",L,298);line(L,322,R)
  const nom=`${m.prenom} ${m.nom}`.toUpperCase();x.fillStyle="#fff";fit(nom,R-L,36,"700",SERIF);x.fillText(nom,L,388)
- const titre={fondateur:"FONDATEUR ET CONCEPTEUR",cofondateur:"COFONDATEUR",membre:"MEMBRE"}[m.titre||"membre"]
+ const titre={fondateur:"FONDATEUR ET CONCEPTEUR",cofondateur:"COFONDATEUR",membre:"MEMBRE"}[m.titre||"membre"]+(m.fonction?" · "+String(m.fonction).toUpperCase():"")
  x.fillStyle=GOLD;fit(titre,R-L,34,"700",SERIF);x.fillText(titre,L,435);line(L,449,R)
  x.fillStyle="#fff";x.font=`700 32px ${SERIF}`
  x.fillText("Depuis le "+new Date(m.depuis).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric",timeZone:"America/Port-au-Prince"}),L,486)
@@ -282,6 +282,7 @@ async function viewStatus(jeton,fresh=false){
   sec.querySelector("tbody").innerHTML=data.map(r=>`<tr><th>N${r.nivo}</th><td>${Number(r.total||0).toLocaleString("fr-FR")}</td><td>${(12**r.nivo).toLocaleString("fr-FR")}</td></tr>`).join("");sec.hidden=false})
  document.getElementById("redo")?.addEventListener("click",()=>viewForm({redo:m,jeton}))
  const c=document.getElementById("badge")
+ try{const {data:fx}=await sb.rpc("membre_fonction",{p_jeton:jeton});if(fx)m.fonction=fx}catch{}
  if(c){const draw=()=>drawBadge(c,m);window.qrcode?draw():window.addEventListener("load",draw)
   document.getElementById("dl").onclick=()=>{try{const a=document.createElement("a");a.download=`carte-BREK-${m.numero}.png`;a.href=c.toDataURL("image/png");a.click()}catch{alert("Téléchargement impossible : faites une capture d’écran de la carte.")}}}
 }
@@ -322,13 +323,15 @@ async function viewAdmin(){
    const box=document.getElementById("rz")
    const {data,error}=await sb.rpc("admin_reseau")
    if(error){box.innerHTML=`<p class="error">Le réseau n’est pas encore activé dans la base de données (fonction admin_reseau). ${esc(error.message)}</p>`;return}
-   const rz=await import("/membre/rezo.js?v=20261220d");rz.render(box,data||[]);return}
+   const rz=await import("/membre/rezo.js?v=20261220e");rz.render(box,data||[]);return}
   const {data,error}=await sb.rpc("admin_membres",{p_statut:tab})
+  const fx={};try{const {data:rz}=await sb.rpc("admin_reseau");(rz||[]).forEach(r=>{if(r.fonction)fx[r.id]=r.fonction})}catch{}
   app.innerHTML=`<div class="eyebrow">Administration</div><h1>Gestion des membres — Contrôle des adhésions</h1>
   <p>Comparez l’identité et la date de naissance avec la pièce d’identité. Validez seulement si tout correspond et si la personne a au moins 18 ans.</p>
   <div class="tabs">${[["en_attente","En attente"],["valide","Validés"],["rejete","Refusés"],["tous","Tous"],["reseau","Réseau"]].map(([k,l])=>`<button class="${tab===k?"":"secondary"}" data-tab="${k}">${l}</button>`).join("")}
    <button class="secondary" id="out">Se déconnecter</button></div>
   ${error?`<p class="error">${esc(error.message)}</p>`:""}
+  <datalist id="fonctions">${["KLR-Centre","KLR-Nord","KLR-Sud","Coordonnateur départemental","Secrétaire exécutif","Trésorier","Porte-parole","Coordonnateur de la diaspora"].map(o=>`<option value="${o}">`).join("")}</datalist>
   <section class="panel">${!(data||[]).length?`<p class="muted">Aucune fiche.</p>`:(data||[]).map(m=>`
    <article class="card" data-id="${m.id}"><img src="${photoUrl(m.photo_path)}" alt="" loading="lazy">
    <div><h3>${esc(m.prenom)} ${esc(m.nom)} <span class="status ${m.statut}">${STATUT[m.statut]}</span></h3>
@@ -337,7 +340,8 @@ async function viewAdmin(){
     ${m.numero_cin?`<p>CIN / NINU : ${esc(m.numero_cin)}</p>`:""}
     <p class="muted">Inscrit le ${fmtDate(m.created_at)}${m.parrain?" · invité par "+esc(m.parrain):""}${m.numero?" · carte "+esc(m.numero):""}</p>
     ${m.motif?`<p class="error">Motif du refus : ${esc(m.motif)}</p>`:""}
-    ${m.statut==="valide"?`<div class="actions"><label class="field">Titre sur la carte<select data-titre>${Object.entries(TITRE).map(([k,l])=>`<option value="${k}" ${m.titre===k?"selected":""}>${l}</option>`).join("")}</select></label></div>`:""}
+    ${m.statut==="valide"?`<div class="actions"><label class="field">Fonction dans BREK <small>(facultatif, ex. KLR-Centre, KLA-Gonaïves, Porte-parole)</small><input data-fonction maxlength="60" list="fonctions" value="${esc(fx[m.id]||"")}"></label><button class="secondary" data-fsave>Enregistrer la fonction</button></div>
+    <div class="actions"><label class="field">Titre sur la carte<select data-titre>${Object.entries(TITRE).map(([k,l])=>`<option value="${k}" ${m.titre===k?"selected":""}>${l}</option>`).join("")}</select></label></div>`:""}
     <div class="actions"><button class="secondary" data-piece="${esc(m.piece_path)}">Ouvrir la pièce d’identité</button></div>
     ${m.statut!=="valide"?`<label class="oath"><input type="checkbox" data-check><span>J’ai contrôlé la pièce : l’identité et la date de naissance correspondent, et la personne a au moins 18 ans.</span></label>
      <div class="actions"><button data-ok>Valider et émettre la carte</button></div><p class="error" data-err-ok role="alert"></p>`:""}
@@ -359,6 +363,8 @@ async function viewAdmin(){
      try{const {data:rz}=await sb.rpc("admin_reseau");const me=(rz||[]).find(r=>r.id==id),pa=me&&(rz||[]).find(r=>r.id==me.parrain_id)
       if(pa&&pa.titre==="fondateur"&&me.titre!=="cofondateur")await sb.rpc("admin_titre",{p_id:id,p_titre:"cofondateur"})}catch{}
      tab="valide";render()}})
+   card.querySelector("[data-fsave]")?.addEventListener("click",async()=>{const v=card.querySelector("[data-fonction]").value.trim()
+    const {error}=await sb.rpc("admin_fonction",{p_id:id,p_fonction:v});errp.innerHTML=error?esc(error.message):`<span class="success">Fonction enregistrée${v?" : "+esc(v):" (effacée)"}. Elle apparaît sur la carte du membre.</span>`})
    card.querySelector("[data-titre]")?.addEventListener("change",async e=>{const {data,error}=await sb.rpc("admin_titre",{p_id:id,p_titre:e.target.value})
     if(error){errp.textContent=error.message;render()}else errp.innerHTML=`<span class="success">Titre enregistré. Cofondateurs : ${data.cofondateurs}/12.</span>`})
    card.querySelector("[data-ko]").onclick=async()=>{const motif=card.querySelector("[data-motif]").value.trim()
