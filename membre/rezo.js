@@ -39,7 +39,7 @@ function treeHTML(n){
  const full=n.kids.length>=12
  const head=`<span class="rz-dot" style="background:${COUL[n.statut]||"#999"}"></span><b>${esc(n.prenom)} ${esc(n.nom)}</b>
   <small>${esc(n.commune||"")}${n.commune&&n.departement?", ":""}${esc(n.departement||"")}</small>
-  <span class="rz-count ${full?"ok":""}">${n.kids.length}/12</span>${n.size>1?`<small class="muted">· ${fmt(n.size-1)} dans sa chaîne</small>`:""}`
+  ${n.titre==="fondateur"?`<span class="rz-count ok">Fondateur</span>`:n.titre==="cofondateur"?`<span class="rz-count">Cofondateur</span>`:""}<span class="rz-count ${full?"ok":""}">${n.kids.length}/12</span>${n.size>1?`<small class="muted">· ${fmt(n.size-1)} dans sa chaîne</small>`:""}`
  return n.kids.length?`<details${n.depth<1?" open":""}><summary>${head}</summary>${n.kids.map(treeHTML).join("")}</details>`:`<div class="rz-leaf">${head}</div>`}
 
 export function render(root,rows,{onlyValid=false}={}){

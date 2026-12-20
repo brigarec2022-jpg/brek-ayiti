@@ -320,7 +320,7 @@ async function viewAdmin(){
    const box=document.getElementById("rz")
    const {data,error}=await sb.rpc("admin_reseau")
    if(error){box.innerHTML=`<p class="error">Le réseau n’est pas encore activé dans la base de données (fonction admin_reseau). ${esc(error.message)}</p>`;return}
-   const rz=await import("/membre/rezo.js?v=20261220b");rz.render(box,data||[]);return}
+   const rz=await import("/membre/rezo.js?v=20261220c");rz.render(box,data||[]);return}
   const {data,error}=await sb.rpc("admin_membres",{p_statut:tab})
   app.innerHTML=`<div class="eyebrow">Administration</div><h1>Gestion des membres — Contrôle des adhésions</h1>
   <p>Comparez l’identité et la date de naissance avec la pièce d’identité. Validez seulement si tout correspond et si la personne a au moins 18 ans.</p>
@@ -352,7 +352,11 @@ async function viewAdmin(){
     if(!card.querySelector("[data-check]").checked){eo.textContent="Cochez d’abord la case « J’ai contrôlé la pièce » juste au-dessus.";return}
     e.target.disabled=true;e.target.textContent="Validation…"
     const {error}=await sb.rpc("admin_decider",{p_id:id,p_decision:"valide"})
-    if(error){eo.textContent="Validation impossible : "+error.message;e.target.disabled=false;e.target.textContent="Valider et émettre la carte"}else{tab="valide";render()}})
+    if(error){eo.textContent="Validation impossible : "+error.message;e.target.disabled=false;e.target.textContent="Valider et émettre la carte"}else{
+     // Toute personne invitée directement par le fondateur devient cofondateur (12 au maximum).
+     try{const {data:rz}=await sb.rpc("admin_reseau");const me=(rz||[]).find(r=>r.id==id),pa=me&&(rz||[]).find(r=>r.id==me.parrain_id)
+      if(pa&&pa.titre==="fondateur"&&me.titre!=="cofondateur")await sb.rpc("admin_titre",{p_id:id,p_titre:"cofondateur"})}catch{}
+     tab="valide";render()}})
    card.querySelector("[data-titre]")?.addEventListener("change",async e=>{const {data,error}=await sb.rpc("admin_titre",{p_id:id,p_titre:e.target.value})
     if(error){errp.textContent=error.message;render()}else errp.innerHTML=`<span class="success">Titre enregistré. Cofondateurs : ${data.cofondateurs}/12.</span>`})
    card.querySelector("[data-ko]").onclick=async()=>{const motif=card.querySelector("[data-motif]").value.trim()
