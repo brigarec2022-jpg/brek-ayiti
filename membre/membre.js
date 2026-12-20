@@ -268,12 +268,16 @@ async function viewStatus(jeton,fresh=false){
   ${m.statut==="valide"?`<p class="muted">Votre lien d’invitation se trouve plus haut, dans « Lien pour inviter dans mon équipe ».</p>`
   :`<p class="muted">Votre lien d’invitation sera actif dès que votre adhésion sera validée.</p>`}
  </section>
+ <section class="panel" id="chaine" hidden><h2>Ma chaîne</h2><p>Les personnes invitées par vous, puis par elles, niveau par niveau.</p><table class="rz-table"><thead><tr><th>Niveau</th><th>Membres</th><th>Cible</th></tr></thead><tbody></tbody></table></section>
  <section class="panel"><h2>🔒 Mon lien personnel (à garder pour moi)</h2>
   <p>Ce lien ouvre vos données : <b>ne l’envoyez à personne</b>. Gardez-le pour revenir ici depuis n’importe quel téléphone.</p>
   <div class="linkbox"><code>${esc(perso)}</code><button class="secondary" data-copy="${esc(perso)}">Copier</button></div>
   <div class="actions"><a class="btn-wa" href="${wa("Mon lien personnel BREK-AYITI (à garder pour moi) : "+perso)}" target="_blank" rel="noopener noreferrer">📲 Me l’envoyer sur WhatsApp</a></div>
  </section>`
  app.querySelectorAll("[data-copy]").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent="Copié ✓"}catch{}})
+ sb.rpc("membre_chaine",{p_jeton:jeton}).then(({data,error})=>{if(error||!Array.isArray(data)||!data.length)return
+  const sec=document.getElementById("chaine");if(!sec)return
+  sec.querySelector("tbody").innerHTML=data.map(r=>`<tr><th>N${r.nivo}</th><td>${Number(r.total||0).toLocaleString("fr-FR")}</td><td>${(12**r.nivo).toLocaleString("fr-FR")}</td></tr>`).join("");sec.hidden=false})
  document.getElementById("redo")?.addEventListener("click",()=>viewForm({redo:m,jeton}))
  const c=document.getElementById("badge")
  if(c){const draw=()=>drawBadge(c,m);window.qrcode?draw():window.addEventListener("load",draw)
@@ -307,10 +311,20 @@ async function viewAdmin(){
    viewAdmin()};return}
  let tab="en_attente"
  const render=async()=>{
+  if(tab==="reseau"){
+   app.innerHTML=`<div class="eyebrow">Administration</div><h1>Réseau BREK — la chaîne de 12</h1>
+   <div class="tabs">${[["en_attente","En attente"],["valide","Validés"],["rejete","Refusés"],["tous","Tous"],["reseau","Réseau"]].map(([k,l])=>`<button class="${tab===k?"":"secondary"}" data-tab="${k}">${l}</button>`).join("")}
+    <button class="secondary" id="out">Se déconnecter</button></div><div id="rz"><p>Chargement du réseau…</p></div>`
+   app.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()})
+   document.getElementById("out").onclick=async()=>{await sb.auth.signOut();viewAdmin()}
+   const box=document.getElementById("rz")
+   const {data,error}=await sb.rpc("admin_reseau")
+   if(error){box.innerHTML=`<p class="error">Le réseau n’est pas encore activé dans la base de données (fonction admin_reseau). ${esc(error.message)}</p>`;return}
+   const rz=await import("/membre/rezo.js?v=20261220a");rz.render(box,data||[]);return}
   const {data,error}=await sb.rpc("admin_membres",{p_statut:tab})
   app.innerHTML=`<div class="eyebrow">Administration</div><h1>Gestion des membres — Contrôle des adhésions</h1>
   <p>Comparez l’identité et la date de naissance avec la pièce d’identité. Validez seulement si tout correspond et si la personne a au moins 18 ans.</p>
-  <div class="tabs">${[["en_attente","En attente"],["valide","Validés"],["rejete","Refusés"],["tous","Tous"]].map(([k,l])=>`<button class="${tab===k?"":"secondary"}" data-tab="${k}">${l}</button>`).join("")}
+  <div class="tabs">${[["en_attente","En attente"],["valide","Validés"],["rejete","Refusés"],["tous","Tous"],["reseau","Réseau"]].map(([k,l])=>`<button class="${tab===k?"":"secondary"}" data-tab="${k}">${l}</button>`).join("")}
    <button class="secondary" id="out">Se déconnecter</button></div>
   ${error?`<p class="error">${esc(error.message)}</p>`:""}
   <section class="panel">${!(data||[]).length?`<p class="muted">Aucune fiche.</p>`:(data||[]).map(m=>`
