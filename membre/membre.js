@@ -369,7 +369,7 @@ async function viewAdmin(){
     ${m.motif?`<p class="error">Motif du refus : ${esc(m.motif)}</p>`:""}
     ${m.statut==="valide"?`<div class="actions"><label class="field">Fonction dans BREK <small>(facultatif ; choisissez dans la liste ou écrivez-la, ex. Coordonnateur national)</small><input data-fonction maxlength="60" list="fonctions" value="${esc(fx[m.id]||"")}"></label><button class="secondary" data-fsave>Enregistrer la fonction</button></div>
     <div class="actions"><label class="field">Titre sur la carte<select data-titre>${Object.entries(TITRE).map(([k,l])=>`<option value="${k}" ${m.titre===k?"selected":""}>${l}</option>`).join("")}</select></label></div>`:""}
-    <div class="actions"><button class="secondary" data-piece="${esc(m.piece_path)}">Ouvrir la pièce d’identité</button></div>
+    <div class="actions"><button class="secondary" data-piece="${esc(m.piece_path)}">Ouvrir la pièce d’identité</button>${m.statut==="valide"?`<button class="secondary" data-digi>📱 Carte numérique</button>`:""}</div>
     ${m.statut!=="valide"?`<label class="oath"><input type="checkbox" data-check><span>J’ai contrôlé la pièce : l’identité et la date de naissance correspondent, et la personne a au moins 18 ans.</span></label>
      <div class="actions"><button data-ok>Valider et émettre la carte</button></div><p class="error" data-err-ok role="alert"></p>`:""}
     <div class="actions"><textarea rows="2" placeholder="Motif du refus (sera montré à la personne)" data-motif></textarea><button class="secondary" data-ko>Rejeter</button></div>
@@ -390,6 +390,7 @@ async function viewAdmin(){
      try{const {data:rz}=await sb.rpc("admin_reseau");const me=(rz||[]).find(r=>r.id==id),pa=me&&(rz||[]).find(r=>r.id==me.parrain_id)
       if(pa&&pa.titre==="fondateur"&&me.titre!=="cofondateur")await sb.rpc("admin_titre",{p_id:id,p_titre:"cofondateur"})}catch{}
      tab="valide";render()}})
+   card.querySelector("[data-digi]")?.addEventListener("click",()=>{const m=(data||[]).find(x=>String(x.id)===String(id));if(m)showDigital({...m,depuis:m.valide_le||m.depuis||m.created_at,fonction:fx[m.id]})})
    card.querySelector("[data-fsave]")?.addEventListener("click",async()=>{const v=card.querySelector("[data-fonction]").value.trim()
     const {error}=await sb.rpc("admin_fonction",{p_id:id,p_fonction:v});errp.innerHTML=error?esc(error.message):`<span class="success">Fonction enregistrée${v?" : "+esc(v):" (effacée)"}. Elle apparaît sur la carte du membre.</span>`})
    card.querySelector("[data-titre]")?.addEventListener("change",async e=>{const {data,error}=await sb.rpc("admin_titre",{p_id:id,p_titre:e.target.value})
