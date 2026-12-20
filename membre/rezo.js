@@ -17,7 +17,7 @@ export function buildTree(rows){
 
 function bars(items,total){
  const max=Math.max(1,...items.map(i=>i[1]))
- return `<div class="rz-bars">${items.map(([l,v])=>`<div class="rz-bar"><span>${esc(l)}</span><i style="--w:${(v/max*100).toFixed(1)}%"></i><b>${fmt(v)}${total?` <small>${(v/total*100).toFixed(0)} %</small>`:""}</b></div>`).join("")}</div>`}
+ return `<div class="rz-bars">${items.map(([l,v])=>`<div class="rz-bar"><span>${esc(l)}</span><i style="--w:${(v/max*100).toFixed(1)}%${v?"":";visibility:hidden"}"></i><b>${fmt(v)}${total?` <small>${(v/total*100).toFixed(0)} %</small>`:""}</b></div>`).join("")}</div>`}
 
 function svgTree(roots,maxDepth=3){
  // dyagram: chak sèk se yon manm; koulè a di estati l

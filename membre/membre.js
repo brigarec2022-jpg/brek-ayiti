@@ -320,7 +320,7 @@ async function viewAdmin(){
    const box=document.getElementById("rz")
    const {data,error}=await sb.rpc("admin_reseau")
    if(error){box.innerHTML=`<p class="error">Le réseau n’est pas encore activé dans la base de données (fonction admin_reseau). ${esc(error.message)}</p>`;return}
-   const rz=await import("/membre/rezo.js?v=20261220a");rz.render(box,data||[]);return}
+   const rz=await import("/membre/rezo.js?v=20261220b");rz.render(box,data||[]);return}
   const {data,error}=await sb.rpc("admin_membres",{p_statut:tab})
   app.innerHTML=`<div class="eyebrow">Administration</div><h1>Gestion des membres — Contrôle des adhésions</h1>
   <p>Comparez l’identité et la date de naissance avec la pièce d’identité. Validez seulement si tout correspond et si la personne a au moins 18 ans.</p>
