@@ -331,7 +331,7 @@ async function viewAdmin(){
   <div class="tabs">${[["en_attente","En attente"],["valide","Validés"],["rejete","Refusés"],["tous","Tous"],["reseau","Réseau"]].map(([k,l])=>`<button class="${tab===k?"":"secondary"}" data-tab="${k}">${l}</button>`).join("")}
    <button class="secondary" id="out">Se déconnecter</button></div>
   ${error?`<p class="error">${esc(error.message)}</p>`:""}
-  <datalist id="fonctions">${["KLR-Centre","KLR-Nord","KLR-Sud","Coordonnateur départemental","Secrétaire exécutif","Trésorier","Porte-parole","Coordonnateur de la diaspora"].map(o=>`<option value="${o}">`).join("")}</datalist>
+  <datalist id="fonctions">${["Coordonnateur régional Centre","Coordonnateur régional Nord","Coordonnateur régional Sud","Coordonnateur départemental","Secrétaire exécutif","Trésorier","Porte-parole","Coordonnateur de la diaspora"].map(o=>`<option value="${o}">`).join("")}</datalist>
   <section class="panel">${!(data||[]).length?`<p class="muted">Aucune fiche.</p>`:(data||[]).map(m=>`
    <article class="card" data-id="${m.id}"><img src="${photoUrl(m.photo_path)}" alt="" loading="lazy">
    <div><h3>${esc(m.prenom)} ${esc(m.nom)} <span class="status ${m.statut}">${STATUT[m.statut]}</span></h3>
@@ -340,7 +340,7 @@ async function viewAdmin(){
     ${m.numero_cin?`<p>CIN / NINU : ${esc(m.numero_cin)}</p>`:""}
     <p class="muted">Inscrit le ${fmtDate(m.created_at)}${m.parrain?" · invité par "+esc(m.parrain):""}${m.numero?" · carte "+esc(m.numero):""}</p>
     ${m.motif?`<p class="error">Motif du refus : ${esc(m.motif)}</p>`:""}
-    ${m.statut==="valide"?`<div class="actions"><label class="field">Fonction dans BREK <small>(facultatif, ex. KLR-Centre, KLA-Gonaïves, Porte-parole)</small><input data-fonction maxlength="60" list="fonctions" value="${esc(fx[m.id]||"")}"></label><button class="secondary" data-fsave>Enregistrer la fonction</button></div>
+    ${m.statut==="valide"?`<div class="actions"><label class="field">Fonction dans BREK <small>(facultatif, ex. Coordonnateur régional Centre, Porte-parole)</small><input data-fonction maxlength="60" list="fonctions" value="${esc(fx[m.id]||"")}"></label><button class="secondary" data-fsave>Enregistrer la fonction</button></div>
     <div class="actions"><label class="field">Titre sur la carte<select data-titre>${Object.entries(TITRE).map(([k,l])=>`<option value="${k}" ${m.titre===k?"selected":""}>${l}</option>`).join("")}</select></label></div>`:""}
     <div class="actions"><button class="secondary" data-piece="${esc(m.piece_path)}">Ouvrir la pièce d’identité</button></div>
     ${m.statut!=="valide"?`<label class="oath"><input type="checkbox" data-check><span>J’ai contrôlé la pièce : l’identité et la date de naissance correspondent, et la personne a au moins 18 ans.</span></label>
