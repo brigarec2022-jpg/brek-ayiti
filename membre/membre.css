@@ -53,3 +53,19 @@ h1{font-size:clamp(28px,6vw,44px);margin:8px 0 10px;color:#2a1d14}
 .rz-tree summary,.rz-leaf{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:5px 0;cursor:pointer}.rz-leaf{margin-left:22px;cursor:default}
 .rz-dot{width:10px;height:10px;border-radius:50%;flex:none}.rz-count{font-size:13px;font-weight:800;background:#efe3c7;border-radius:10px;padding:2px 8px}.rz-count.ok{background:#e5f4e4;color:#136c39}
 .rz-com h3{margin:14px 0 6px;font-size:16px}
+
+.dcard{position:fixed;inset:0;z-index:2147483600;background:#0b0b0b;overflow:auto;display:grid;place-items:start center;padding:14px}
+.dc-in{position:relative;width:100%;max-width:460px;background:linear-gradient(150deg,#0b0b0b 0 46%,#8a0c16 46% 100%);border:3px solid #e2bd5c;border-radius:22px;padding:18px 18px 14px;color:#fff;overflow:hidden;box-sizing:border-box}
+.dc-band{position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 30%,#e2bd5c33 45%,transparent 60%);background-size:250% 100%;animation:dcs 3.2s linear infinite}
+@keyframes dcs{from{background-position:120% 0}to{background-position:-120% 0}}
+.dc-head{display:flex;gap:12px;align-items:center;border-bottom:2px solid #e2bd5c;padding-bottom:10px}.dc-head img{width:56px;height:56px;border-radius:50%}
+.dc-head b{display:block;color:#e2bd5c;font:700 26px Georgia,serif}.dc-head small{font:700 12px Arial,sans-serif;letter-spacing:.5px}
+.dc-id{display:grid;grid-template-columns:110px 1fr;gap:14px;margin:14px 0;align-items:start}
+.dc-photo{width:110px;height:140px;object-fit:cover;border-radius:12px;border:3px solid #e2bd5c;background:#fff}
+.dc-name{font:700 22px Georgia,serif;text-transform:uppercase;line-height:1.15}.dc-title{color:#e2bd5c;font:700 15px Georgia,serif;margin:6px 0;text-transform:uppercase}
+.dc-row{font:15px Arial,sans-serif;margin:3px 0}.dc-num{font:700 16px Arial,sans-serif;margin-top:6px;letter-spacing:1px}
+.dc-qr{background:#fff;border-radius:14px;padding:10px;text-align:center;color:#222}.dc-qr svg{width:100%;max-width:230px;height:auto}.dc-qr small{display:block;font:13px Arial,sans-serif}
+.dc-live{margin-top:12px;font:15px Arial,sans-serif;text-align:center;background:#0b0b0b99;border-radius:10px;padding:8px}
+.dc-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#3ddc84;margin-right:6px;animation:dcp 1.2s ease-in-out infinite}@keyframes dcp{50%{opacity:.25}}
+.dc-foot{text-align:center;color:#e2bd5c;font:italic 700 16px Georgia,serif;margin-top:10px}
+.dcard .actions{justify-content:center}

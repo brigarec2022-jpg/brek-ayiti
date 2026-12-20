@@ -263,7 +263,8 @@ async function viewStatus(jeton,fresh=false){
  ${m.statut==="rejete"?`<section class="panel"><h2>Inscription refusée</h2><p><b>Motif :</b> ${esc(m.motif)}</p><p>Vous pouvez corriger vos informations et renvoyer votre inscription.</p><div class="actions"><button id="redo">Refaire mon inscription</button></div></section>`:""}
  ${m.statut==="en_attente"?`<section class="panel"><h2>Vérification en cours</h2><p>Un responsable compare vos informations avec votre pièce d’identité. Dès que c’est fait, votre carte de membre apparaîtra ici.</p></section>`:""}
  ${m.statut==="valide"?`<section class="panel"><h2>Ma carte de membre</h2><div class="badge-wrap"><canvas id="badge" aria-label="Carte de membre de ${esc(m.prenom)} ${esc(m.nom)}"></canvas></div>
-  <div class="actions"><button id="dl">Télécharger ma carte</button></div></section>`:""}
+  <div class="actions"><button id="digi">📱 Ma carte numérique</button><button class="secondary" id="dl">Télécharger ma carte</button></div>
+  <p class="muted">La carte numérique suffit : présentez-la sur votre téléphone, pas besoin de l’imprimer. Astuce : ajoutez cette page à l’écran d’accueil de votre téléphone pour l’ouvrir en un geste.</p></section>`:""}
  <section class="panel"><h2>Mon équipe</h2>
   <p>Invitez au moins ${OBJECTIF} personnes avec votre lien d’invitation. Chaque personne inscrite par votre lien rejoint votre équipe.</p>
   <div class="stat"><div><b>${m.filleuls}</b>inscrits</div><div><b>${m.filleuls_valides}</b>validés</div><div><b>${Math.max(0,OBJECTIF-m.filleuls_valides)}</b>pour atteindre ${OBJECTIF}</div></div>
@@ -283,8 +284,34 @@ async function viewStatus(jeton,fresh=false){
  document.getElementById("redo")?.addEventListener("click",()=>viewForm({redo:m,jeton}))
  const c=document.getElementById("badge")
  try{const {data:fx}=await sb.rpc("membre_fonction",{p_jeton:jeton});if(fx)m.fonction=fx}catch{}
+ document.getElementById("digi")?.addEventListener("click",()=>showDigital(m))
+ if(m.statut==="valide"&&qs.get("carte"))showDigital(m)
  if(c){const draw=()=>drawBadge(c,m);window.qrcode?draw():window.addEventListener("load",draw)
   document.getElementById("dl").onclick=()=>{try{const a=document.createElement("a");a.download=`carte-BREK-${m.numero}.png`;a.href=c.toDataURL("image/png");a.click()}catch{alert("Téléchargement impossible : faites une capture d’écran de la carte.")}}}
+}
+
+/* ---------- Carte numérique : à présenter sur le téléphone, sans impression ---------- */
+function showDigital(m){
+ const url=`${SITE}/membre/?n=${m.numero}`,titre=TITRE[m.titre||"membre"]+(m.fonction?" · "+m.fonction:"")
+ const dia=m.departement==="Diaspora"
+ let qr="";if(window.qrcode){const q=qrcode(0,"M");q.addData(url);q.make();qr=q.createSvgTag({cellSize:5,margin:2,scalable:true})}
+ const box=document.createElement("div");box.className="dcard";box.setAttribute("role","dialog");box.setAttribute("aria-label","Carte de membre numérique")
+ box.innerHTML=`<div class="dc-in">
+  <div class="dc-band"></div>
+  <div class="dc-head"><img src="/membre/logo-brek-carre.png" alt=""><div><b>BREK-AYITI</b><small>Brigade de la Révolution Classique</small></div></div>
+  <div class="dc-id">${m.photo_path?`<img class="dc-photo" src="${photoUrl(m.photo_path)}" alt="">`:""}
+   <div><div class="dc-name">${esc(m.prenom)} ${esc(m.nom)}</div><div class="dc-title">${esc(titre)}</div>
+   <div class="dc-row">${dia?`Diaspora · ${esc(m.pays||"")}`:esc(m.departement)}</div><div class="dc-row">${dia?"Ville":"Commune"} : ${esc(m.commune)}</div>
+   <div class="dc-row">Membre depuis le ${fmtDate(m.depuis)}</div><div class="dc-num">N° ${esc(m.numero)}</div></div></div>
+  <div class="dc-qr">${qr}<small>Scannez pour vérifier la carte dans le registre de BREK</small></div>
+  <div class="dc-live"><span class="dc-dot"></span><b>CARTE VALIDE</b> · <span data-clock></span></div>
+  <div class="dc-foot">Ayiti anvan tout bagay, Ayiti toutan !</div>
+  <div class="actions"><button class="secondary" data-close>Fermer</button></div></div>`
+ document.body.appendChild(box)
+ const ck=box.querySelector("[data-clock]"),tick=()=>{ck.textContent=new Date().toLocaleString("fr-FR",{timeZone:"America/Port-au-Prince",day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit"})}
+ tick();const t=setInterval(tick,1000)
+ let lock=null;(async()=>{try{lock=await navigator.wakeLock?.request("screen")}catch{}})()
+ box.querySelector("[data-close]").onclick=()=>{clearInterval(t);try{lock?.release()}catch{};box.remove()}
 }
 
 /* ---------- Vérification publique d'une carte (QR) ---------- */
@@ -293,7 +320,7 @@ async function viewVerify(n){
  app.innerHTML=`<div class="eyebrow">Vérification de carte</div><h1>${esc(n)}</h1>
  ${!m?`<div class="panel error"><b>Carte inconnue.</b> Ce numéro ne correspond à aucun membre.</div>`
  :`<div class="panel card">${m.photo_path?`<img src="${photoUrl(m.photo_path)}" alt="">`:"<span></span>"}<div><h3>${esc(m.prenom)} ${esc(m.nom)}</h3><p>${esc(m.departement)}</p>
-  <p><span class="status ${m.valide?"valide":"rejete"}">${m.valide?TITRE[m.titre||"membre"]+" · carte valide de BREK-AYITI":"Carte non valide"}</span></p>${m.valide&&m.depuis?`<p class="muted">Depuis le ${fmtDate(m.depuis)}</p>`:""}</div></div>`}`
+  <p><span class="status ${m.valide?"valide":"rejete"}">${m.valide?TITRE[m.titre||"membre"]+" · carte valide de BREK-AYITI":"Carte non valide"}</span></p>${m.valide&&m.depuis?`<p class="muted">Depuis le ${fmtDate(m.depuis)}</p>`:""}<p class="muted">Vérifié dans le registre le ${new Date().toLocaleString("fr-FR",{timeZone:"America/Port-au-Prince"})}</p></div></div>`}`
 }
 
 /* ---------- Administration ---------- */
