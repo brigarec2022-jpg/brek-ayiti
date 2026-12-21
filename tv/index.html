@@ -2086,10 +2086,9 @@
             start:0, dur:0, label:"CINÉMA — EN DIRECT · FANTÔMAS (1913)", title:"Fantômas – À l'ombre de la guillotine"};
   var SPOTS=[
     {src:"/spots/ayiti-kanpe/ayiti-kanpe.mp4", dur:198.2, title:"Ayiti Kanpé"},
-    {src:"/spots/vote/sa-w-dwe-konnen-anvan-w-vote-telefon.mp4", dur:204.4, title:"Sa w dwe konnen anvan w vote"},
-    {src:"/spots/hymne-a-la-revolution/hymne-a-la-revolution.mp4", dur:226.4, title:"Hymne à la Révolution"},
+    {src:"/tv/spots/vote-16x9.mp4", dur:204.4, title:"Sa w dwe konnen anvan w vote"},
     {src:"/spots/le-temps-du-serieux/le-temps-du-serieux.mp4", dur:97.0, title:"Le temps du sérieux"},
-    {src:"/radio/video/ti-manman-cheri.mp4", dur:152.0, title:"Ti Manman Cheri"},
+    {src:"/tv/spots/ti-manman-cheri-16x9.mp4", dur:152.0, title:"Ti Manman Cheri"},
     {src:"/tv/hommage-soldats-salvadoriens/twa-solda-twa-zetwal.mp4", dur:323.0, title:"Twa solda, twa zetwal — Hommage aux soldats salvadoriens"}
   ];
   var GEN={src:"/tv/generique-rtv-brek.mp4", dur:56.2, title:"Générique RTV BREK"};
@@ -2130,7 +2129,7 @@
   }
   function play(c){
     setup();
-    cur=c.item; tag.textContent=c.label;
+    cur=c.item; tag.textContent=c.label; tag.style.display=(c.item===GEN)?"none":"block";
     var t=document.getElementById("onair-text"); if(t) t.textContent=c.label;
     player.muted=!soundOn; player.src=c.item.src; player.preload="auto";
     var off=c.off;
