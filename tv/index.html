@@ -995,6 +995,10 @@
           <div class="banderole-wrap" id="banderole-wrap"><div class="banderole-track" id="banderole-track" aria-hidden="true"></div></div>
         </div>
       </div>
+      <div id="test-cine-bar" style="margin:12px 0;padding:14px 18px;border-radius:10px;background:#c8102e;color:#fff;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;font-weight:700">
+        <span>🎬 AUJOURD'HUI 11H00 · CINÉMA EN DIRECT : <i>Fantômas – À l'ombre de la guillotine</i> (1913)</span>
+        <span id="test-cine-count" style="background:#000;padding:6px 12px;border-radius:20px;font-variant-numeric:tabular-nums">--:--</span>
+      </div>
       <div class="screen-actions">
         <button class="btn primary" id="btn-film" type="button">▶ Film la — Left Behind 3: World At War</button>
         <button class="btn" id="btn-edition" type="button">▶ Édition spéciale 17 novanm</button>
@@ -2108,10 +2112,15 @@
     screen.appendChild(btn);
   }
   function tick(){
-    var now=Date.now();
+    var now=Date.now(), c=document.getElementById("test-cine-count"), b=document.getElementById("test-cine-bar");
+    if(c){
+      if(now<START){ var r=Math.ceil((START-now)/1000), m=Math.floor(r/60), x=r%60; c.textContent="Kòmanse nan "+m+":"+(x<10?"0":"")+x; }
+      else if(now<START+DUR*1000){ c.textContent="▶ AN DIRÈK KOUNYE A"; }
+      else if(b){ b.style.display="none"; }
+    }
     if(now>=START && now<START+DUR*1000){ startFilm(); }
   }
-  tick(); setInterval(tick,5000);
+  tick(); setInterval(tick,1000);
 })();
 </script>
 </body>
