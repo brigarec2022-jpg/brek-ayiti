@@ -2081,44 +2081,75 @@
 })();
 </script>
 <script>
-/* TÈS CINÉMA DIRÈK — 21 desanm 2026, 11:00 lè Ayiti.
-   Film domèn piblik : Fantômas – À l'ombre de la guillotine (Louis Feuillade, 1913), Internet Archive.
-   Videyo a jwe dirèkteman nan ekran TV a (pa YouTube). Li kòmanse 11:00 tankou yon vrè TV :
-   moun ki rive an reta tonbe nan mitan film nan. */
+/* RTV BREK — ANTÈN DIRÈK (lè Ayiti)
+   1) 21 desanm 2026 11:00 : tès Cinéma — Fantômas (Feuillade, 1913, domèn piblik, Internet Archive).
+   2) Apre sa : bouk piblisite sansibilizasyon BREK, sinkwonize sou lè a (tout moun wè menm spot la
+      an menm tan, tankou yon vrè TV). Jenerik RTV BREK la ant chak spot. */
 (function(){
-  var SRC="https://archive.org/download/1913fantomas1alombredelaguillotine/1913-Fant%C3%B4mas_1-%C3%80_l%27ombre_de_la_guillotine.mp4";
-  var START=Date.parse("2026-12-21T11:00:00-05:00"), DUR=3185;
+  var FILM={src:"https://archive.org/download/1913fantomas1alombredelaguillotine/1913-Fant%C3%B4mas_1-%C3%80_l%27ombre_de_la_guillotine.mp4",
+            start:Date.parse("2026-12-21T11:00:00-05:00"), dur:3185, label:"CINÉMA — EN DIRECT · FANTÔMAS (1913)", title:"Fantômas – À l'ombre de la guillotine"};
+  var SPOTS=[
+    {src:"/spots/ayiti-kanpe/ayiti-kanpe.mp4", dur:198.2, title:"Ayiti Kanpé"},
+    {src:"/spots/vote/sa-w-dwe-konnen-anvan-w-vote-telefon.mp4", dur:204.4, title:"Sa w dwe konnen anvan w vote"},
+    {src:"/spots/hymne-a-la-revolution/hymne-a-la-revolution.mp4", dur:226.4, title:"Hymne à la Révolution"},
+    {src:"/spots/le-temps-du-serieux/le-temps-du-serieux.mp4", dur:97.0, title:"Le temps du sérieux"},
+    {src:"/radio/video/ti-manman-cheri.mp4", dur:152.0, title:"Ti Manman Cheri"}
+  ];
+  var GEN={src:"/tv/generique-rtv-brek.mp4", dur:56.2, title:"Générique RTV BREK"};
+  var LOOP=[]; SPOTS.forEach(function(sp){ LOOP.push(GEN); LOOP.push(sp); });
+  var LOOPDUR=LOOP.reduce(function(a,b){return a+b.dur;},0);
+  var LOOP_FROM=FILM.start+FILM.dur*1000; /* bouk la kòmanse lè fim tès la fini */
+  var EPOCH=Date.parse("2026-12-21T00:00:00-05:00");
+
   var player=document.getElementById("player"), screen=document.getElementById("screen");
   if(!player||!screen) return;
-  var on=false, btn=null;
-  function hideOthers(){
+  var cur=null, soundOn=false, btn=null, tag=null;
+
+  function now(){ return Date.now(); }
+  function current(){
+    var t=now();
+    if(t>=FILM.start && t<FILM.start+FILM.dur*1000) return {item:FILM, off:(t-FILM.start)/1000, label:FILM.label};
+    if(t>=LOOP_FROM){
+      var pos=((t-EPOCH)/1000)%LOOPDUR;
+      for(var k=0;k<LOOP.length;k++){ if(pos<LOOP[k].dur) return {item:LOOP[k], off:pos, label:(LOOP[k]===GEN?"RTV BREK":"SANSIBILIZASYON BREK")+" · "+LOOP[k].title}; pos-=LOOP[k].dur; }
+    }
+    return null;
+  }
+  function setup(){
     screen.classList.remove("film-open"); screen.classList.add("playing");
     ["film-slate","slate","lower-third"].forEach(function(id){var e=document.getElementById(id); if(e) e.style.display="none";});
-    var t=document.getElementById("onair-text"); if(t) t.textContent="CINÉMA — EN DIRECT · FANTÔMAS (1913)";
-  }
-  function startFilm(){
-    if(on) return; on=true;
-    hideOthers();
     player.style.cssText+=";position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;z-index:5;display:block";
-    player.src=SRC; player.preload="auto";
-    var off=Math.max(0,(Date.now()-START)/1000);
-    player.addEventListener("loadedmetadata",function(){ try{ if(off>5) player.currentTime=Math.min(off,DUR-5);}catch(e){} },{once:true});
-    player.muted=true;
-    var p=player.play(); if(p&&p.catch) p.catch(function(){});
-    btn=document.createElement("button");
-    btn.type="button"; btn.textContent="🔊 Aktive son an";
-    btn.style.cssText="position:absolute;z-index:6;left:50%;top:14px;transform:translateX(-50%);padding:10px 18px;border-radius:30px;border:0;background:#c8102e;color:#fff;font-weight:700;font-size:15px;cursor:pointer";
-    btn.onclick=function(){ player.muted=false; var q=player.play(); if(q&&q.catch) q.catch(function(){}); btn.remove(); };
-    screen.appendChild(btn);
+    if(!btn){
+      btn=document.createElement("button"); btn.type="button"; btn.textContent="🔊 Aktive son an";
+      btn.style.cssText="position:absolute;z-index:7;left:50%;top:14px;transform:translateX(-50%);padding:10px 18px;border-radius:30px;border:0;background:#c8102e;color:#fff;font-weight:700;font-size:15px;cursor:pointer";
+      btn.onclick=function(){ soundOn=true; player.muted=false; var q=player.play(); if(q&&q.catch) q.catch(function(){}); btn.style.display="none"; };
+      screen.appendChild(btn);
+    }
+    if(!tag){
+      tag=document.createElement("div");
+      tag.style.cssText="position:absolute;z-index:6;left:12px;bottom:12px;max-width:80%;padding:7px 12px;border-radius:6px;background:rgba(0,0,0,.72);color:#fff;font-weight:700;font-size:14px;border-left:4px solid #c8102e";
+      screen.appendChild(tag);
+    }
   }
+  function play(c){
+    setup();
+    cur=c.item; tag.textContent=c.label;
+    var t=document.getElementById("onair-text"); if(t) t.textContent=c.label;
+    player.muted=!soundOn; player.src=c.item.src; player.preload="auto";
+    var off=c.off;
+    player.addEventListener("loadedmetadata",function(){ try{ if(off>2) player.currentTime=Math.min(off,(player.duration||c.item.dur)-1);}catch(e){} },{once:true});
+    var p=player.play(); if(p&&p.catch) p.catch(function(){});
+  }
+  player.addEventListener("ended",function(){ cur=null; tick(); });
   function tick(){
-    var now=Date.now(), c=document.getElementById("test-cine-count"), b=document.getElementById("test-cine-bar");
-    if(c){
-      if(now<START){ var r=Math.ceil((START-now)/1000), m=Math.floor(r/60), x=r%60; c.textContent="Kòmanse nan "+m+":"+(x<10?"0":"")+x; }
-      else if(now<START+DUR*1000){ c.textContent="▶ AN DIRÈK KOUNYE A"; }
+    var t=now(), cc=document.getElementById("test-cine-count"), b=document.getElementById("test-cine-bar");
+    if(cc){
+      if(t<FILM.start){ var r=Math.ceil((FILM.start-t)/1000), m=Math.floor(r/60), x=r%60; cc.textContent="Kòmanse nan "+m+":"+(x<10?"0":"")+x; }
+      else if(t<FILM.start+FILM.dur*1000){ cc.textContent="▶ AN DIRÈK KOUNYE A"; }
       else if(b){ b.style.display="none"; }
     }
-    if(now>=START && now<START+DUR*1000){ startFilm(); }
+    var c=current();
+    if(c && c.item!==cur) play(c);
   }
   tick(); setInterval(tick,1000);
 })();
