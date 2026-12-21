@@ -951,6 +951,7 @@
     <a class="link" href="#anons">Anons choc</a>
     <a class="link" href="#emissions">Seri yo</a>
     <a class="link" href="#cinema">Cinéma</a>
+    <a class="link" href="#brek-sport">BREK-Sport</a>
     <button class="share-btn " type="button" data-share-anchor="" data-share-title="Station TV RTV BREK — la voix de la Révolution Classique" aria-label="Pataje — kopye lyen dirèk la : Station TV RTV BREK — la voix de la Révolution Classique"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"></path></svg>Pataje</button>
     <a class="radio" href="https://brek-ayiti.pages.dev/radio" target="_blank" rel="noopener">Écouter la radio</a>
   </nav>
@@ -1249,6 +1250,18 @@
 
 
   <!-- ============ CINÉMA RTV BREK ============ -->
+  <!-- ============ BREK-SPORT ============ -->
+  <section id="brek-sport" style="padding:40px 20px;max-width:1100px;margin:0 auto">
+    <h2 style="font-family:'Barlow Condensed',sans-serif;font-size:2.2rem;margin:0 0 6px;text-transform:uppercase">BREK-Sport</h2>
+    <p style="margin:0 0 18px;opacity:.85;line-height:1.55">Foutbòl an dirèk ak match pou gade ankò, gratis e legal, sou FIFA+ (sèvis ofisyèl FIFA, kounye a sou DAZN). Ou bezwen yon kont FIFA+ gratis. Chak dimanch a midi, BREK-Sport sou Radio BREK : rezilta, analiz ak pèspektiv espò nasyonal la.</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px">
+      <a href="https://www.dazn.com/" target="_blank" rel="noopener" style="display:block;padding:18px;border-radius:10px;background:#141414;border:1px solid #333;color:#fff;text-decoration:none"><b style="color:#e0b04a;font-size:1.05rem">⚽ Match an dirèk</b><br><span style="opacity:.85">Plis pase 270 konpetisyon atravè lemonn, gratis sou FIFA+ / DAZN.</span></a>
+      <a href="https://www.dazn.com/" target="_blank" rel="noopener" style="display:block;padding:18px;border-radius:10px;background:#141414;border:1px solid #333;color:#fff;text-decoration:none"><b style="color:#e0b04a;font-size:1.05rem">🏆 Koup di Mond yo</b><br><span style="opacity:.85">Achiv match ak gòl Koup di Mond yo depi 1966.</span></a>
+      <a href="https://brek-ayiti.pages.dev/radio" target="_blank" rel="noopener" style="display:block;padding:18px;border-radius:10px;background:#141414;border:1px solid #333;color:#fff;text-decoration:none"><b style="color:#e0b04a;font-size:1.05rem">📻 BREK-Sport sou Radio BREK</b><br><span style="opacity:.85">Chak dimanch a midi : rezilta nasyonal ak entènasyonal.</span></a>
+    </div>
+    <p style="margin:14px 0 0;font-size:.85rem;opacity:.6">FIFA+ ak DAZN se sèvis ekstèn ; RTV BREK pa redifize match yo, li mennen w sou sous ofisyèl la.</p>
+  </section>
+
   <section id="cinema">
     <div class="sec-head">
       <div>
@@ -2061,6 +2074,44 @@
 
   tick();
   setInterval(tick, 1000);
+})();
+</script>
+<script>
+/* TÈS CINÉMA DIRÈK — 21 desanm 2026, 11:00 lè Ayiti.
+   Film domèn piblik : Fantômas – À l'ombre de la guillotine (Louis Feuillade, 1913), Internet Archive.
+   Videyo a jwe dirèkteman nan ekran TV a (pa YouTube). Li kòmanse 11:00 tankou yon vrè TV :
+   moun ki rive an reta tonbe nan mitan film nan. */
+(function(){
+  var SRC="https://archive.org/download/1913fantomas1alombredelaguillotine/1913-Fant%C3%B4mas_1-%C3%80_l%27ombre_de_la_guillotine.mp4";
+  var START=Date.parse("2026-12-21T11:00:00-05:00"), DUR=3185;
+  var player=document.getElementById("player"), screen=document.getElementById("screen");
+  if(!player||!screen) return;
+  var on=false, btn=null;
+  function hideOthers(){
+    screen.classList.remove("film-open"); screen.classList.add("playing");
+    ["film-slate","slate","lower-third"].forEach(function(id){var e=document.getElementById(id); if(e) e.style.display="none";});
+    var t=document.getElementById("onair-text"); if(t) t.textContent="CINÉMA — EN DIRECT · FANTÔMAS (1913)";
+  }
+  function startFilm(){
+    if(on) return; on=true;
+    hideOthers();
+    player.style.cssText+=";position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;z-index:5;display:block";
+    player.src=SRC; player.preload="auto";
+    var off=Math.max(0,(Date.now()-START)/1000);
+    player.addEventListener("loadedmetadata",function(){ try{ if(off>5) player.currentTime=Math.min(off,DUR-5);}catch(e){} },{once:true});
+    player.muted=true;
+    var p=player.play(); if(p&&p.catch) p.catch(function(){});
+    btn=document.createElement("button");
+    btn.type="button"; btn.textContent="🔊 Aktive son an";
+    btn.style.cssText="position:absolute;z-index:6;left:50%;top:14px;transform:translateX(-50%);padding:10px 18px;border-radius:30px;border:0;background:#c8102e;color:#fff;font-weight:700;font-size:15px;cursor:pointer";
+    btn.onclick=function(){ player.muted=false; var q=player.play(); if(q&&q.catch) q.catch(function(){}); btn.remove(); };
+    screen.appendChild(btn);
+  }
+  function tick(){
+    var now=Date.now();
+    if(now>=START && now<START+DUR*1000){ startFilm(); }
+  }
+  tick(); setInterval(tick,5000);
 })();
 </script>
 </body>
