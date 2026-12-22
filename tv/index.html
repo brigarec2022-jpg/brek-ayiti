@@ -2091,7 +2091,7 @@
     {src:"/tv/hommage-soldats-salvadoriens/twa-solda-twa-zetwal.mp4", dur:323.0, title:"Twa solda, twa zetwal — Hommage aux soldats salvadoriens"}
   ];
   var GEN={src:"/tv/generique-rtv-brek.mp4", dur:56.2, title:"Générique RTV BREK"};
-  var LOOP=[]; SPOTS.forEach(function(sp){ LOOP.push(GEN); LOOP.push(sp); });
+  var LOOP=SPOTS.slice(); /* jenerik jounal la pa pase nan bouk la — sèlman lè gen nouvèl */
   var LOOPDUR=LOOP.reduce(function(a,b){return a+b.dur;},0);
   var LOOP_FROM=Date.parse("2026-12-21T11:00:00-05:00"); /* tès Fantômas la retire (fim mi) ; bouk la ap jwe */
   var EPOCH=Date.parse("2026-12-21T00:00:00-05:00");
