@@ -996,19 +996,19 @@
         </div>
       </div>
       <div class="screen-actions">
-        <button class="btn primary" id="btn-film" type="button">▶ Film la — Left Behind 3: World At War</button>
+        <button class="btn primary" id="btn-film" type="button" hidden>▶ Film la</button>
         <button class="btn" id="btn-edition" type="button">▶ Édition spéciale 17 novanm</button>
         <button class="btn" id="btn-generic" type="button">▶ Générique a</button>
         <button class="btn" id="btn-stop" type="button">Mire</button>
         <button class="share-btn " type="button" data-share-anchor="emisyon-generique" data-share-title="Notre générique — RTV BREK" aria-label="Pataje — kopye lyen dirèk la : Notre générique — RTV BREK"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"></path></svg>Pataje</button>
       </div>
-      <p class="film-source">🎬 <b>Left Behind 3: World At War</b> prezante sou ekran TV a kounye a, san YouTube embed. Touche <b>▶ Gade film la</b> sou ekran an : bouton an louvri film complet la nan sous li a.</p>
+      
     </div>
 
     <aside class="rail">
       <div class="card">
         <p class="eyebrow" id="now-eyebrow">À l'antenne</p>
-        <div class="now-title" id="now-title">Left Behind 3: World At War</div>
+        <div class="now-title" id="now-title">RTV BREK</div>
         <div class="now-meta" id="now-meta">Heure d'Haïti · Port-au-Prince</div>
         <div class="countdown">
           <span class="big" id="countdown">--:--:--</span>
@@ -1019,7 +1019,7 @@
       <div class="card">
         <p class="eyebrow">Videyo yo</p>
         <ul class="video-queue" id="video-queue" aria-label="Vidéos de la station RTV BREK"></ul>
-        <p class="status-msg" id="video-status" role="status">🎬 Left Behind 3: World At War prezante sou ekran an. Touche ▶ Gade film la : li louvri nan sous li a.</p>
+        <p class="status-msg" id="video-status" role="status">📺 RTV BREK an dirèk.</p>
       </div>
 
     </aside>
@@ -1418,7 +1418,6 @@
       {start:"20:00", dur:60, name:"Madam Secretary", who:"Série spéciale du samedi soir 20h00 · « The Courage to Continue », le président d’Haïti Claude Galbert · L’Atalante reste au catalogue Cinéma", tag:"SÉRIE SPÉCIALE"}
     ],
     0:[
-      {start:"17:30", dur:150, name:"Left Behind 3: World At War", who:"Film complet · sou ekran TV a kounye a, anvan Le Transporteur 20h00", tag:"GRAND FILM"},
       {start:"20:00", dur:120, name:"Le Transporteur", who:"Grand film dimanche soir · avec Jason Statham · fermeture de la TV à la fin du film", tag:"GRAND FILM"}
     ]
   };
@@ -1731,7 +1730,6 @@
       return "<b>" + g.start + "</b> " + g.name + mark;
     });
     BANDEROLE[BANDEROLE.length - 1].items = prog.concat([
-      "<b>Kounye a sou TV a</b> — Left Behind 3: World At War, film la sou ekran an",
       "<b>Anons choc</b> — Charade lendi 20:00 · Superman mèkredi 20:00 · Madam Secretary samdi 20:00 · Judex dimanch 17:00 · Le Transporteur, avec Jason Statham, dimanch 20:00",
       "Cinéma RTV BREK chak jou 20h00 — fim an français",
       "Seri yo 21h00 — Suits lendi · The Blacklist madi · How to Get Away with Murder mèkredi · 24 jedi · SWAT vandredi · Madam Secretary samdi 20h00",
@@ -1774,7 +1772,7 @@
     btnStop.hidden = false;
     el.onairText.textContent = "CINÉMA — FILM LA";
     markQueueCurrent(-1);
-    videoStatus.textContent = "🎬 Left Behind 3: World At War prezante sou ekran an. Touche ▶ Gade film la : li louvri nan sous li a.";
+    videoStatus.textContent = "📺 RTV BREK an dirèk.";
     screen.scrollIntoView({behavior:"smooth", block:"center"});
   }
 
