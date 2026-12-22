@@ -1,11 +1,11 @@
 // Dernier éditorial de BREK-AYITI, en tête de « À la une » sur la page d'accueil.
 // Pour un nouvel éditorial (label/btn facultatifs) : remplacer simplement l'objet ED ci-dessous (il remplace l'éditorial précédent).
-(()=>{const ED={href:'/tv/note-de-presse-17-decembre/',image:'/tv/note-de-presse-17-decembre/illustration.jpg',date:'17.12.2026',
-title:'BREK-AYITI exige le départ du Premier ministre',
-intro:'Sans mandat depuis le 13 décembre, sans légitimité et sans légalité : BREK-AYITI exige la démission du gouvernement et propose une transition de rupture, sept ministères, trois mandats.',
-introHt:'San manda depi 13 desanm, san lejitimite e san legalite: BREK-AYITI mande gouvènman an bay demisyon l, e li pwopoze yon tranzisyon ki kraze ak sistèm nan, sèt ministè, twa manda.',
-label:'NOTE DE PRESSE · À LA UNE',labelHt:'NÒT POU LAPRÈS · NAN PREMYE PAJ',btn:'Lire la note',btnHt:'Li nòt la',
-alt:'BREK-AYITI exige le départ du Premier ministre et propose une transition de rupture'};
+(()=>{const ED={href:'/tv/note-de-presse-22-decembre/',image:'/tv/note-de-presse-22-decembre/illustration.jpg',date:'22.12.2026',
+title:'Sortir de la crise : la feuille de route de BREK-AYITI',
+intro:"L'heure est à l'action, et c'est urgent. Critères du nouveau Premier ministre, pas de président de transition, Comité citoyen de contrôle, arrêt du contrat Vectus Global, nouveau CEP neutre : 18 mois, un nouveau président.",
+introHt:'Lè a rive pou n aji, e se ijan. Kritè pou nouvo Premye minis lan, pa gen prezidan nan tranzisyon an, Komite sitwayen pou kontwole, kanpe kontra Vectus Global la, nouvo CEP net: 18 mwa, yon nouvo prezidan.',
+label:'NOTE DE PRESSE N° 2 · À LA UNE',labelHt:'NÒT POU LAPRÈS N° 2 · NAN PREMYE PAJ',btn:'Lire la note',btnHt:'Li nòt la',
+alt:'BREK-AYITI · Note de presse n° 2 · Sortir de la crise : la feuille de route de BREK-AYITI'};
 function render(){const hd=document.querySelector('section.brek-home-une .brek-une-heading h2');let el=document.getElementById('brek-editorial-latest');if(!hd){return}
 const ht=/^ht/i.test(document.documentElement.lang||'')||(document.querySelector('#root')?.textContent||'').includes('Byenveni');const lang=ht?'ht':'fr';
 if(!el){el=document.createElement('article');el.id='brek-editorial-latest';el.className='brek-editorial-une'}
