@@ -2123,8 +2123,18 @@
       .then(function(j){ if(j) setLiveMode(!!j.on, j.url||"", j.title||""); }).catch(function(){});
   }
   var LIVEITEM={src:"live", dur:0, title:""};
+  /* DOKIMANTÈ (videyo YouTube piblik, jwe andedan ekran RTV BREK la — embed ofisyèl, kreyatè a site) */
+  var DOCS=[
+    {yt:"uMn_dWB_n1Y", start:Date.parse("2026-12-22T19:00:00-05:00"), dur:2070,
+     label:"DOCUMENTAIRE · François Duvalier a-t-il réellement remporté les élections de 1957 ? — © DigitekMedia (YouTube)"}
+  ];
+  if(location.hash==="#tes-dokimante"){ DOCS[0].start=Date.now(); } /* tès: brek-ayiti.pages.dev/tv/#tes-dokimante */
+  var ytf=null;
+  function ytCmd(f){ try{ ytf && ytf.contentWindow.postMessage(JSON.stringify({event:"command",func:f,args:[]}),"*"); }catch(e){} }
+  function stopYt(){ if(ytf){ ytf.remove(); ytf=null; } player.style.display="block"; }
   function current(){
     var t=now();
+    for(var d=0; d<DOCS.length; d++){ var D=DOCS[d]; if(t>=D.start && t<D.start+D.dur*1000) return {item:D, off:(t-D.start)/1000, label:D.label, yt:true}; }
     if(LIVE.on){ LIVEITEM.title=LIVE.title; LIVEITEM.src=LIVE.url; return {item:LIVEITEM, off:0, label:"🔴 AN DIRÈK"+(LIVE.title?" · "+LIVE.title:""), live:true}; }
     if(t>=FILM.start && t<FILM.start+FILM.dur*1000) return {item:FILM, off:(t-FILM.start)/1000, label:FILM.label};
     if(t>=LOOP_FROM){
@@ -2140,7 +2150,7 @@
     if(!btn){
       btn=document.createElement("button"); btn.type="button"; btn.textContent="🔊 Aktive son an";
       btn.style.cssText="position:absolute;z-index:7;left:50%;top:14px;transform:translateX(-50%);padding:10px 18px;border-radius:30px;border:0;background:#c8102e;color:#fff;font-weight:700;font-size:15px;cursor:pointer";
-      btn.onclick=function(){ soundOn=true; player.muted=false; var q=player.play(); if(q&&q.catch) q.catch(function(){}); btn.style.display="none"; };
+      btn.onclick=function(){ soundOn=true; player.muted=false; ytCmd("unMute"); ytCmd("playVideo"); var q=player.play(); if(q&&q.catch) q.catch(function(){}); btn.style.display="none"; };
       screen.appendChild(btn);
     }
     if(!tag){
@@ -2153,7 +2163,17 @@
     setup();
     cur=c.item; tag.textContent=c.label; tag.style.display=(c.item===GEN)?"none":"block";
     var t=document.getElementById("onair-text"); if(t) t.textContent=c.label;
-    player.muted=!soundOn; stopHls();
+    player.muted=!soundOn; stopHls(); stopYt();
+    if(c.yt){
+      try{ player.pause(); }catch(e){} player.removeAttribute("src"); player.style.display="none";
+      ytf=document.createElement("iframe");
+      ytf.src="https://www.youtube-nocookie.com/embed/"+c.item.yt+"?autoplay=1&mute="+(soundOn?0:1)+"&playsinline=1&rel=0&modestbranding=1&enablejsapi=1&start="+Math.floor(c.off);
+      ytf.allow="autoplay; encrypted-media; picture-in-picture; fullscreen"; ytf.setAttribute("allowfullscreen","");
+      ytf.style.cssText="position:absolute;inset:0;width:100%;height:100%;border:0;z-index:5;background:#000";
+      ytf.onload=function(){ if(soundOn){ ytCmd("unMute"); ytCmd("playVideo"); } };
+      screen.appendChild(ytf);
+      return;
+    }
     if(c.live){
       var u=c.item.src;
       if(player.canPlayType("application/vnd.apple.mpegurl")){ player.src=u; var q0=player.play(); if(q0&&q0.catch) q0.catch(function(){}); return; }
