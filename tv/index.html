@@ -1477,6 +1477,7 @@
       grid = (day === 0) ? [] : DAILY.slice();
       if (WEEKLY[day]) WEEKLY[day].forEach(function(item){ grid.push(item); });
     }
+    if (dateKey === "2026-12-22") grid.push({start:"19:00", dur:35, name:"Documentaire — François Duvalier a-t-il réellement remporté les élections de 1957 ?", who:"© DigitekMedia", tag:"DOCUMENTAIRE"});
     var cine = WEEK_CINEMA[day];
     if (cine) grid.push({
       start: cine.start, dur: Math.ceil(cine.total / 60),
