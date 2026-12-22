@@ -2102,8 +2102,30 @@
   var cur=null, soundOn=false, btn=null, tag=null;
 
   function now(){ return Date.now(); }
+  /* MÒD AN DIRÈK (HLS .m3u8, pa egz. OBS) — kontwole pa /tv/live.json {"on":true,"url":"…m3u8","title":"…"}
+     oswa window.BREK_TV.setLiveMode(true,url,title). Lè dirèk la fini, bouk EPOCH la reprann nan bon segonn nan. */
+  var LIVE={on:false,url:"",title:""}, hls=null, hlsLib=null;
+  function loadHls(cb){
+    if(window.Hls) return cb(window.Hls);
+    if(hlsLib){ hlsLib.push(cb); return; } hlsLib=[cb];
+    var sc=document.createElement("script"); sc.src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js";
+    sc.onload=function(){ hlsLib.forEach(function(f){f(window.Hls);}); }; sc.onerror=function(){ hlsLib.forEach(function(f){f(null);}); };
+    document.head.appendChild(sc);
+  }
+  function stopHls(){ if(hls){ try{hls.destroy();}catch(e){} hls=null; } }
+  function setLiveMode(active,url,title){
+    var was=LIVE.on, oldUrl=LIVE.url;
+    LIVE.on=!!(active && (url||LIVE.url)); if(url) LIVE.url=url; if(title!=null) LIVE.title=title;
+    if(was!==LIVE.on || (LIVE.on && oldUrl!==LIVE.url)){ if(!LIVE.on) stopHls(); cur=null; tick(); }
+  }
+  function pollLive(){
+    fetch("/tv/live.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null;})
+      .then(function(j){ if(j) setLiveMode(!!j.on, j.url||"", j.title||""); }).catch(function(){});
+  }
+  var LIVEITEM={src:"live", dur:0, title:""};
   function current(){
     var t=now();
+    if(LIVE.on){ LIVEITEM.title=LIVE.title; LIVEITEM.src=LIVE.url; return {item:LIVEITEM, off:0, label:"🔴 AN DIRÈK"+(LIVE.title?" · "+LIVE.title:""), live:true}; }
     if(t>=FILM.start && t<FILM.start+FILM.dur*1000) return {item:FILM, off:(t-FILM.start)/1000, label:FILM.label};
     if(t>=LOOP_FROM){
       var pos=((t-EPOCH)/1000)%LOOPDUR;
@@ -2131,12 +2153,26 @@
     setup();
     cur=c.item; tag.textContent=c.label; tag.style.display=(c.item===GEN)?"none":"block";
     var t=document.getElementById("onair-text"); if(t) t.textContent=c.label;
-    player.muted=!soundOn; player.src=c.item.src; player.preload="auto";
+    player.muted=!soundOn; stopHls();
+    if(c.live){
+      var u=c.item.src;
+      if(player.canPlayType("application/vnd.apple.mpegurl")){ player.src=u; var q0=player.play(); if(q0&&q0.catch) q0.catch(function(){}); return; }
+      loadHls(function(H){
+        if(!H||!H.isSupported()||!LIVE.on){ if(!H) { LIVE.on=false; cur=null; tick(); } return; }
+        hls=new H({liveSyncDurationCount:3}); hls.loadSource(u); hls.attachMedia(player);
+        hls.on(H.Events.MANIFEST_PARSED,function(){ var q1=player.play(); if(q1&&q1.catch) q1.catch(function(){}); });
+        hls.on(H.Events.ERROR,function(ev,d){ if(d&&d.fatal){ stopHls(); LIVE.on=false; cur=null; tick(); } });
+      });
+      return;
+    }
+    player.src=c.item.src; player.preload="auto";
     var off=c.off;
     player.addEventListener("loadedmetadata",function(){ try{ if(off>2) player.currentTime=Math.min(off,(player.duration||c.item.dur)-1);}catch(e){} },{once:true});
     var p=player.play(); if(p&&p.catch) p.catch(function(){});
   }
-  player.addEventListener("ended",function(){ cur=null; tick(); });
+  player.addEventListener("ended",function(){ if(cur===LIVEITEM){ LIVE.on=false; stopHls(); } cur=null; tick(); });
+  player.addEventListener("error",function(){ if(cur===LIVEITEM){ LIVE.on=false; stopHls(); cur=null; setTimeout(tick,500); } });
+  window.BREK_TV={setLiveMode:setLiveMode, resync:function(){ cur=null; tick(); }};
   function tick(){
     var t=now(), cc=document.getElementById("test-cine-count"), b=document.getElementById("test-cine-bar");
     if(cc){
@@ -2147,7 +2183,7 @@
     var c=current();
     if(c && c.item!==cur) play(c);
   }
-  tick(); setInterval(tick,1000);
+  tick(); setInterval(tick,1000); pollLive(); setInterval(pollLive,30000);
 })();
 </script>
 </body>
