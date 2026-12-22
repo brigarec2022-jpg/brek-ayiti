@@ -1,19 +1,20 @@
 // Dernier éditorial de BREK-AYITI, en tête de « À la une » sur la page d'accueil.
 // Pour un nouvel éditorial (label/btn facultatifs) : remplacer simplement l'objet ED ci-dessous (il remplace l'éditorial précédent).
-(()=>{const ED={href:'/tv/note-de-presse-22-decembre/',image:'/tv/note-de-presse-22-decembre/illustration.jpg?v=2',date:'22.12.2026',
-title:'Sortir de la crise : la feuille de route de BREK-AYITI',
-intro:"L'heure est à l'action, et c'est urgent. Critères du nouveau Premier ministre, pas de président de transition, Comité citoyen de contrôle, arrêt du contrat Vectus Global, nouveau CEP neutre : 18 mois, un nouveau président.",
-introHt:'Lè a rive pou n aji, e se ijan. Kritè pou nouvo Premye minis lan, pa gen prezidan nan tranzisyon an, Komite sitwayen pou kontwole, kanpe kontra Vectus Global la, nouvo CEP net: 18 mwa, yon nouvo prezidan.',
-label:'NOTE DE PRESSE N° 2 · À LA UNE',labelHt:'NÒT POU LAPRÈS N° 2 · NAN PREMYE PAJ',btn:'Lire la note',btnHt:'Li nòt la',
-alt:'BREK-AYITI · Note de presse n° 2 · Sortir de la crise : la feuille de route de BREK-AYITI'};
-const TR={href:'/tribune/carrefour-asphyxie-methodique/',image:'/tribune/carrefour-asphyxie-methodique/partage.jpg',title:'Carrefour : une asphyxie méthodique',by:'Michel Soukar'};
+(()=>{const ED={href:'/tv/actualite-mi-journee-22-decembre/',image:'/tv/actualite-mi-journee-22-decembre/partage.jpg',date:'22.12.2026',
+title:'Actualité de la mi-journée — 22 décembre',
+intro:"À la une : BREK-AYITI publie sa feuille de route pour sortir de la crise. National : Jean Gardy Forges arrêté aux Cayes ; OIM, plus de 297 000 retours forcés en 2026. Monde : Ukraine, Koweït, Soudan.",
+introHt:'Nan premye paj: BREK-AYITI pibliye fèy wout li pou soti nan kriz la. Nasyonal: yo arete Jean Gardy Forges Okay; OIM, plis pase 297 000 moun yo retounen pa fòs an 2026. Entènasyonal: Ikrèn, Kowet, Soudan.',
+label:'RTV BREK · BULLETIN · À LA UNE',labelHt:'RTV BREK · BILTEN · NAN PREMYE PAJ',btn:'Lire le bulletin',btnHt:'Li bilten an',
+alt:'RTV BREK · Actualité de la mi-journée · 22 décembre 2026'};
+const TRS=[{href:'/tv/note-de-presse-22-decembre/',image:'/tv/note-de-presse-22-decembre/partage.jpg?v=2',kick:'NOTE DE PRESSE N° 2',kickHt:'NÒT POU LAPRÈS N° 2',title:'Sortir de la crise : la feuille de route de BREK-AYITI',by:'BREK-AYITI',cta:'Lire la note',ctaHt:'Li nòt la'},
+{href:'/tribune/carrefour-asphyxie-methodique/',image:'/tribune/carrefour-asphyxie-methodique/partage.jpg',kick:'TRIBUNE · EXCLUSIF',kickHt:'TRIBUNE · EKSKLIZIF',title:'Carrefour : une asphyxie méthodique',by:'Michel Soukar',cta:'Lire la tribune',ctaHt:'Li tribune a'}];
 function render(){const hd=document.querySelector('section.brek-home-une .brek-une-heading h2');let el=document.getElementById('brek-editorial-latest');if(!hd){return}
 const ht=/^ht/i.test(document.documentElement.lang||'')||(document.querySelector('#root')?.textContent||'').includes('Byenveni');const lang=ht?'ht':'fr';
 if(!el){el=document.createElement('article');el.id='brek-editorial-latest';el.className='brek-editorial-une'}
 if(hd.nextElementSibling!==el)hd.after(el);
-let tr=document.getElementById('brek-tribune-latest');if(!tr){tr=document.createElement('a');tr.id='brek-tribune-latest';tr.href=TR.href;tr.style.cssText='display:flex;gap:14px;align-items:center;margin:14px 0 4px;padding:12px;border:1px solid #e1cda0;border-left:5px solid #c4001c;border-radius:12px;background:#fff9ec;color:inherit;text-decoration:none';}
+let tr=document.getElementById('brek-tribune-latest');if(!tr){tr=document.createElement('div');tr.id='brek-tribune-latest';}
 if(el.nextElementSibling!==tr)el.after(tr);
-if(tr.dataset.lang!==lang){tr.dataset.lang=lang;tr.innerHTML=`<img src="${TR.image}" alt="" style="width:120px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;flex:none"><span style="font:14px/1.4 Arial,sans-serif"><b style="display:block;color:#c4001c;letter-spacing:2px;font-size:12px">TRIBUNE · ${ht?'EKSKLIZIF':'EXCLUSIF'}</b><b style="display:block;font-size:17px">${TR.title}</b>${TR.by} · ${ht?'Li tribune a':'Lire la tribune'} →</span>`}
+if(tr.dataset.lang!==lang){tr.dataset.lang=lang;tr.innerHTML=TRS.map(T=>`<a href="${T.href}" style="display:flex;gap:14px;align-items:center;margin:14px 0 4px;padding:12px;border:1px solid #e1cda0;border-left:5px solid #c4001c;border-radius:12px;background:#fff9ec;color:inherit;text-decoration:none"><img src="${T.image}" alt="" style="width:120px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;flex:none"><span style="font:14px/1.4 Arial,sans-serif"><b style="display:block;color:#c4001c;letter-spacing:2px;font-size:12px">${ht?T.kickHt:T.kick}</b><b style="display:block;font-size:17px">${T.title}</b>${T.by} · ${ht?T.ctaHt:T.cta} →</span></a>`).join('')}
 if(el.dataset.lang===lang)return;el.dataset.lang=lang;
 el.innerHTML=`<a class="brek-une-link" href="${ED.href}"><div class="brek-une-visual"><img src="${ED.image}" alt="${ED.alt}"/><span class="brek-une-label">${ht?(ED.labelHt||'EDITORYAL · NAN PREMYE PAJ'):(ED.label||'ÉDITORIAL · À LA UNE')}</span></div><div class="brek-une-content"><span class="brek-une-overline">RTV BREK · BREK-AYITI · ${ED.date}</span><h2>${ED.title}</h2><p>${ht?ED.introHt:ED.intro}</p><span class="brek-une-button">${ht?(ED.btnHt||'Li editoryal la'):(ED.btn||'Lire l’éditorial')} <span aria-hidden="true">→</span></span></div></a>`}
 let q=false;const s=()=>{if(q)return;q=true;requestAnimationFrame(()=>{q=false;render()})};
