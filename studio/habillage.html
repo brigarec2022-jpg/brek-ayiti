@@ -44,4 +44,5 @@ function esc(s){return s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 async function titres(){let list=(P.get('info')||'').split('|').map(s=>s.trim()).filter(Boolean);try{const r=await fetch('/publications.json?t='+Date.now());const d=await r.json();list=list.concat(d.slice(0,8).map(p=>p.title))}catch(e){}list.push('Abonnez-vous à RTV BREK · brek-ayiti.pages.dev/tv');run.innerHTML=list.map(esc).join('<i>●</i>')+'<i>●</i>'}
 titres();setInterval(titres,600000);
 function anim(){const w=tk.clientWidth;x-=2.4;if(x<-run.offsetWidth)x=w;run.style.left=x+'px';requestAnimationFrame(anim)}x=tk.clientWidth;anim();
-</script></body></html>
+</script><script src="/brek-gj.js" defer></script>
+</body></html>

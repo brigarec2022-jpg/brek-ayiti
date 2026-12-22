@@ -111,4 +111,5 @@ $('tJ').onclick=()=>tab('J');$('tD').onclick=()=>tab('D');$('tS').onclick=()=>ta
 $('cp').onclick=async()=>{try{await navigator.clipboard.writeText($('txt').value);$('cpm').textContent='Copié ✓'}catch(e){$('txt').select();document.execCommand('copy');$('cpm').textContent='Copié ✓'}setTimeout(()=>$('cpm').textContent='',2500)};
 $('rg').onclick=async()=>{await load(true);render()};
 (async()=>{await Promise.all([load(false),loadAlerte()]);render();setInterval(async()=>{await load(false);render()},10*60e3)})();
-</script></body></html>
+</script><script src="/brek-gj.js" defer></script>
+</body></html>

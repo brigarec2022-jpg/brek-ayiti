@@ -79,4 +79,5 @@ const gl=o+'/studio/globe.html?'+new URLSearchParams({titre:gtitre.value.trim()|
 f.forEach(k=>document.getElementById(k).addEventListener('change',up));gtitre.addEventListener('change',up);up();
 function sc(){document.querySelectorAll('.prev').forEach(d=>{d.querySelector('iframe').style.transform='scale('+(d.clientWidth/1920)+')'})}addEventListener('resize',sc);sc();
 document.querySelectorAll('[data-c]').forEach(b=>b.onclick=async()=>{const i=document.getElementById(b.dataset.c);i.select();try{await navigator.clipboard.writeText(i.value);b.textContent='Copié ✓'}catch(e){document.execCommand('copy');b.textContent='Copié ✓'}setTimeout(()=>b.textContent='Copier',1500)});
-</script></body></html>
+</script><script src="/brek-gj.js" defer></script>
+</body></html>

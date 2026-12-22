@@ -56,4 +56,5 @@ const run=document.getElementById('run');let x=0;
 async function titres(){try{const r=await fetch('/publications.json?t='+Date.now());const d=await r.json();const extra=(P.get('info')||'').split('|').filter(Boolean);run.textContent=[...extra,...d.slice(0,8).map(p=>p.title)].join('   ◆   ')+'   ◆   Abonnez-vous à RTV BREK   ◆   '}catch(e){}}
 titres();setInterval(titres,600000);
 function anim(){const w=run.parentElement.clientWidth;x-=2.2;if(x<-run.clientWidth)x=w;run.style.left=x+'px';requestAnimationFrame(anim)}x=run.parentElement.clientWidth;anim();
-</script></body></html>
+</script><script src="/brek-gj.js" defer></script>
+</body></html>

@@ -23,3 +23,10 @@
   Content-Type: application/rss+xml; charset=utf-8
   Cache-Control: public, max-age=600
   Access-Control-Allow-Origin: *
+
+/grenn-je/*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+
+/api/*
+  X-Robots-Tag: noindex

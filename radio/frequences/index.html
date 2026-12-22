@@ -56,4 +56,5 @@ D.forEach((d,i)=>{const p=el('path',{d:d.d,class:'dep'});p.addEventListener('cli
  const o=OFF[d.ville]||[0,-16],a=el('text',{x:d.x+o[0],y:d.y+o[1],class:'lab','text-anchor':'middle'});a.textContent=d.dep;gT.append(a);
  if(d.freq){const f=el('text',{x:d.x+o[0],y:d.y+o[1]+(o[1]<0?-18:18),class:'fq','text-anchor':'middle'});f.textContent=d.freq;gT.append(f)}
  const c=document.createElement('div');c.className='card';c.innerHTML=`<div class="n">${i+1}</div><div><b>Département ${d.dep==='Ouest'||d.dep==='Artibonite'?"de l’":d.dep==='Nippes'?'des ':d.dep==="Grand'Anse"?'de la ':'du '}${d.dep.replace("'","’")}</b><span>Chef-lieu : ${d.ville}</span></div>`+(d.freq?`<div class="f">${d.freq}<small>FM</small></div>`:`<div class="f soon">FRÉQUENCE<br>À VENIR</div>`);c.addEventListener('click',()=>sel(i));L.append(c)});
-</script></body></html>
+</script><script src="/brek-gj.js" defer></script>
+</body></html>

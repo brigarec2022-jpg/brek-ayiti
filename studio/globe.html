@@ -61,4 +61,5 @@ function draw(t){ // t en secondes
 }
 let t0=null;function loop(ts){if(t0===null)t0=ts;let t=(ts-t0)/1000;if(MODE==='intro'&&t>12&&P.get('repeter')!=='0'){t0=ts;t=0}draw(t);requestAnimationFrame(loop)}
 window.__render=t=>{draw(t);return ready};window.__ready=()=>ready;
-</script></body></html>
+</script><script src="/brek-gj.js" defer></script>
+</body></html>

@@ -1,0 +1,66 @@
+<!doctype html><html lang="ht"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><title>Grenn je · BREK</title>
+<style>
+:root{--n:#0b0a09;--r:#b3121f;--o:#c9a227;--t:#efe6d2;--m:#9c927e}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(1200px 600px at 80% -10%,#3a0a10 0,transparent 60%),var(--n);color:var(--t);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.w{max-width:980px;margin:0 auto;padding:18px 16px 40px}
+h1{font:800 22px Georgia,serif;margin:0;letter-spacing:.5px}h1 b{color:var(--o)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #c9a22744;padding-bottom:12px;margin-bottom:16px}
+.pill{font-size:12px;color:var(--m)}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#2ecc71;margin-right:6px;box-shadow:0 0 8px #2ecc71;animation:p 1.6s infinite}@keyframes p{50%{opacity:.35}}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+@media(max-width:640px){.g2{grid-template-columns:1fr}}
+.c{background:#ffffff08;border:1px solid #ffffff14;border-radius:14px;padding:14px}
+.c h2{margin:0 0 10px;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--o)}
+.big{font:800 40px Georgia,serif;line-height:1}.lbl{font-size:12px;color:var(--m);margin-top:6px}
+.k{position:relative;overflow:hidden}.k:after{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--o)}
+.k.radio:after{background:var(--r)}.k.tv:after{background:#3d8bfd}
+.sub{font-size:13px;color:var(--t);margin-top:8px}.sub span{color:var(--m)}
+.bars{display:flex;align-items:flex-end;gap:5px;height:140px;padding-top:6px}
+.bar{flex:1;display:flex;flex-direction:column-reverse;gap:1px;min-width:0}.bar i{display:block;border-radius:2px}
+.bl{display:flex;gap:5px;font-size:10px;color:var(--m);margin-top:4px}.bl div{flex:1;text-align:center}
+.lg{display:flex;gap:12px;font-size:12px;color:var(--m);margin-top:8px}.lg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+table{width:100%;border-collapse:collapse;font-size:13px}td{padding:5px 2px;border-bottom:1px solid #ffffff0d}td:last-child{text-align:right;white-space:nowrap;color:var(--o);font-weight:700}
+.path{max-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;width:100%}
+.msg{padding:30px;text-align:center;color:var(--m)}input{background:#000;border:1px solid var(--o);color:var(--t);padding:10px;border-radius:8px;width:100%;max-width:320px}
+button{background:var(--o);border:0;color:#000;font-weight:700;padding:10px 16px;border-radius:8px;margin-top:8px}
+.ft{margin-top:18px;font-size:11px;color:var(--m);text-align:center}
+</style></head><body><div class="w">
+<div class="top"><h1>👁 Grenn je <b>BREK</b></h1><div class="pill"><span class="dot"></span><span id="ts">…</span></div></div>
+<div id="app"><div class="msg">Chajman…</div></div>
+<div class="ft">Paj prive · pa gen non, pa gen IP, pa gen cookie — sèlman kantite moun. Mete ajou chak 30 segonn.</div>
+</div>
+<script>
+(function(){
+var h=location.hash.match(/k=([^&]+)/);if(h){try{localStorage.setItem('gjk',decodeURIComponent(h[1]));}catch(e){}history.replaceState(null,'',location.pathname);}
+var K='';try{K=localStorage.getItem('gjk')||'';}catch(e){}
+var app=document.getElementById('app'),C={site:'#c9a227',radio:'#b3121f',tv:'#3d8bfd'},N={site:'Sit la',radio:'Radyo BREK',tv:'RTV BREK'};
+function e(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function m(a,k){var x=(a||[]).filter(function(r){return r.kind===k})[0];return x?x.n:0}
+function flag(c){if(!/^[A-Z]{2}$/.test(c))return'🌐';return String.fromCodePoint(127397+c.charCodeAt(0),127397+c.charCodeAt(1))}
+function dur(ms){var mn=Math.round((ms||0)/60000);return mn<60?mn+' min':Math.floor(mn/60)+' h '+(mn%60)+' min'}
+function ask(t){app.innerHTML='<div class="msg">'+(t||'')+'<p>Mete kle grenn je a :</p><input id="kk" type="password" autocomplete="off"><br><button id="ok">Antre</button></div>';
+document.getElementById('ok').onclick=function(){K=document.getElementById('kk').value.trim();try{localStorage.setItem('gjk',K)}catch(e){}load()}}
+function load(){if(!K)return ask();
+fetch('/api/gj?k='+encodeURIComponent(K),{cache:'no-store'}).then(function(r){return r.json().then(function(j){return{s:r.status,j:j}})}).then(function(o){
+if(o.s===403){try{localStorage.removeItem('gjk')}catch(e){};K='';return ask('Kle a pa bon.')}
+if(o.s!==200)return app.innerHTML='<div class="msg">'+e(o.j.error||'Erè')+'</div>';
+draw(o.j);document.getElementById('ts').textContent='Kounye a · '+new Date().toLocaleTimeString('fr-HT',{hour:'2-digit',minute:'2-digit'})
+}).catch(function(){document.getElementById('ts').textContent='Pa gen koneksyon…'})}
+function draw(d){
+var h='<div class="g3">';['site','radio','tv'].forEach(function(k){var dr=(d.dire||[]).filter(function(r){return r.kind===k})[0];
+h+='<div class="c k '+k+'"><h2>'+N[k]+'</h2><div class="big">'+m(d.kounye,k)+'</div><div class="lbl">'+(k==='radio'?'ap tande kounye a':k==='tv'?'ap gade kounye a':'sou sit la kounye a')+'</div>'+
+'<div class="sub">'+m(d.jodi,k)+' <span>jodi a</span> · '+m(d.total,k)+' <span>an tout</span></div>'+(k!=='site'&&dr?'<div class="sub">'+dur(dr.ms)+' <span>'+(k==='radio'?'tande':'gade')+' jodi a</span></div>':'')+'</div>'});
+h+='</div>';
+var days=[],t=new Date(d.jou+'T12:00:00');for(var i=13;i>=0;i--){var x=new Date(t-i*864e5);days.push(x.toISOString().slice(0,10))}
+var mx=1;days.forEach(function(dy){var s=0;['site','radio','tv'].forEach(function(k){s+=(d.semenn.filter(function(r){return r.day===dy&&r.kind===k})[0]||{n:0}).n});mx=Math.max(mx,s)});
+h+='<div class="c" style="margin-top:12px"><h2>14 dènye jou yo</h2><div class="bars">';
+days.forEach(function(dy){h+='<div class="bar" title="'+dy+'">';['site','radio','tv'].forEach(function(k){var n=(d.semenn.filter(function(r){return r.day===dy&&r.kind===k})[0]||{n:0}).n;if(n)h+='<i style="height:'+(n/mx*130)+'px;background:'+C[k]+'" title="'+N[k]+': '+n+'"></i>'});h+='</div>'});
+h+='</div><div class="bl">';days.forEach(function(dy){h+='<div>'+dy.slice(8)+'</div>'});
+h+='</div><div class="lg"><span><i style="background:'+C.site+'"></i>Sit</span><span><i style="background:'+C.radio+'"></i>Radyo</span><span><i style="background:'+C.tv+'"></i>TV</span></div></div>';
+h+='<div class="g2"><div class="c"><h2>Paj yo jodi a</h2><table>'+((d.paj||[]).map(function(r){return'<tr><td class="path">'+e(r.path)+'</td><td>'+r.n+'</td></tr>'}).join('')||'<tr><td>—</td></tr>')+'</table></div>';
+h+='<div class="c"><h2>Peyi jodi a</h2><table>'+((d.peyi||[]).map(function(r){return'<tr><td>'+flag(r.country)+' '+e(r.country)+'</td><td>'+r.n+'</td></tr>'}).join('')||'<tr><td>—</td></tr>')+'</table></div></div>';
+h+='<div class="c" style="margin-top:12px"><h2>Moun ki la kounye a</h2><table>'+((d.ann||[]).map(function(r){var s=Math.round((Date.now()-r.last)/1000);return'<tr><td style="width:24px">'+flag(r.country)+'</td><td class="path"><b style="color:'+C[r.kind]+'">'+N[r.kind]+'</b> · '+e(r.path)+'</td><td>'+(s<60?s+' s':Math.round(s/60)+' min')+'</td></tr>'}).join('')||'<tr><td>Pèsonn pou kounye a</td></tr>')+'</table></div>';
+app.innerHTML=h}
+load();setInterval(load,30000);
+})();
+</script></body></html>
