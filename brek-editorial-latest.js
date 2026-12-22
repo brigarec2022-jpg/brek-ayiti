@@ -1,6 +1,6 @@
 // Dernier éditorial de BREK-AYITI, en tête de « À la une » sur la page d'accueil.
 // Pour un nouvel éditorial (label/btn facultatifs) : remplacer simplement l'objet ED ci-dessous (il remplace l'éditorial précédent).
-(()=>{const ED={href:'/tv/note-de-presse-22-decembre/',image:'/tv/note-de-presse-22-decembre/illustration.jpg',date:'22.12.2026',
+(()=>{const ED={href:'/tv/note-de-presse-22-decembre/',image:'/tv/note-de-presse-22-decembre/illustration.jpg?v=2',date:'22.12.2026',
 title:'Sortir de la crise : la feuille de route de BREK-AYITI',
 intro:"L'heure est à l'action, et c'est urgent. Critères du nouveau Premier ministre, pas de président de transition, Comité citoyen de contrôle, arrêt du contrat Vectus Global, nouveau CEP neutre : 18 mois, un nouveau président.",
 introHt:'Lè a rive pou n aji, e se ijan. Kritè pou nouvo Premye minis lan, pa gen prezidan nan tranzisyon an, Komite sitwayen pou kontwole, kanpe kontra Vectus Global la, nouvo CEP net: 18 mwa, yon nouvo prezidan.',
