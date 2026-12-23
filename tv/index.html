@@ -2002,6 +2002,16 @@
         var ip=serCache[kp]||(serCache[kp]={list:P.id, idx:(dp-P.from)+1+(P.skip||0), key:kp, kind:"CINÉMA · "+P.name.toUpperCase(), title:"Film complet — "+P.name, credit:"© V Français", label:"CINÉMA · "+P.name+" — © V Français (YouTube)"});
         return {item:ip, off:s3};
       }
+      /* DÈNYE KRENO LASEMÈN (lendi–vandredi 23:45): fim Allociné nou chwazi youn pa youn; TV a fèmen apre fim nan */
+      var NIGHT={h:23.75, vids:[ /* {yt:"ID", title:"…", credit:"Allociné Films Complets"} */ ]};
+      if(NIGHT.vids.length){ var wd4=new Date(k3+"T12:00:00Z").getUTCDay(), s4=n3-NIGHT.h*3600, k4=k3, dd4=d3;
+        if(n3<4*3600 && wd4>=2 && wd4<=6){ s4=n3+86400-NIGHT.h*3600; k4=dateKeyAdd(k3,-1); dd4=d3-1; wd4=wd4-1; } /* fim nan kontinye apre minwi */
+        if(location.hash==="#tes-fim-nwit"){ s4=(t/1000)%600; wd4=1; dd4=0; k4="tes-n"; }
+        if(wd4>=1 && wd4<=5 && s4>=0 && s4<3*3600 && !serDone["n"+k4]){
+          var wi=0; for(var q=new Date(FILMS.first+"T12:00:00Z"); q.toISOString().slice(0,10)<k4; q.setUTCDate(q.getUTCDate()+1)){ var qd=q.getUTCDay(); if(qd>=1&&qd<=5) wi++; } var NV=NIGHT.vids[((wi%NIGHT.vids.length)+NIGHT.vids.length)%NIGHT.vids.length];
+          var inn=serCache["n"+k4]||(serCache["n"+k4]={yt:NV.yt, dur:3*3600, key:"n"+k4, vend:true, kind:"DERNIÈRE SÉANCE", title:NV.title, credit:"© "+NV.credit, label:"CINÉMA · Dernière séance — "+NV.title+" — © "+NV.credit+" (YouTube)"});
+          return {item:inn, off:s4};
+        } }
       if(FILMS.vids.length){
         /* 2 kreno chak swa: 20:00 (fanmi/aksyon) ak 22:00; tout 10 fim yo pase omwen yon fwa anvan 2027 */
         var SL=[{h:22,ord:[3,9,6,7,8,11,12]},{h:20,ord:[0,1,2,10,4,5,13,14,15]},{h:15,ord:[5,0,1,2,10,4,5,13,14,0,1,2,10,4,5,13]},{h:17,ord:[14],only:0}]; /* 15:00 = redifizyon fim 20:00 ayè a */
