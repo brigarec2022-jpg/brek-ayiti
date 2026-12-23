@@ -1179,6 +1179,7 @@
   /* Salut au drapeau: lendi rive vandredi a 8:00 */
   [1,2,3,4,5].forEach(function(d){ (WEEKLY[d]=WEEKLY[d]||[]).unshift({start:"08:00", dur:4, name:"Salut au drapeau · Hymne au Drapeau", who:"La Dessalinienne, puis Hymne au Drapeau (interprétation R. J. N.) · chaque matin du lundi au vendredi", tag:"DRAPO"}); });
   /* Pwogram timoun (Ubongo, an fransè): playlist yo — mete ID a, liy nan grid la parèt otomatik */
+  /* Lòt lis Ubongo fransè nou resevwa (pou pita: chante, alfabè, chif…): PL1TQMMcilbvOZJsMUz9-9mcxycW6FnuwL, PL1TQMMcilbvOvpsRFz94CobPLE8TIgQfT, PL1TQMMcilbvPb84-7jOI5Gpq5g6Xa1TnK, PL1TQMMcilbvMKEGY6QOQ9GYO3bJQNVcEy */
   var KIDS_GRID=window.KIDS_GRID={wk:"PL1TQMMcilbvM96m-LIjFLH89VNlmgXJ0G", we:"PL1TQMMcilbvPb5NT0CblgaaF-BJMrOKcC"};
   var WEEK_CINEMA = {
     0:{slug:"judex", dayHt:"Dimanch", dayFr:"dimanche", start:"17:00", genre:"Série classique", short:"Judex", total:1329, title:"Judex — série classique du dimanche", shareTitle:"Cinéma RTV BREK — Judex, série classique du dimanche 17h00"},
@@ -1937,7 +1938,8 @@
       var o=hDate(t), key=o.year+"-"+o.month+"-"+o.day, d=new Date(key+"T12:00:00Z").getUTCDay(), we=(d===0||d===6);
       var L=we?{id:KIDS_GRID.we,n:20,kind:"AKILI AND ME",title:"Akili and Me"}:{id:KIDS_GRID.wk,n:27,kind:"LES P’TITS UBONGO",title:"Les P’tits Ubongo"};
       var sec=(+o.hour)*3600+(+o.minute)*60+(+o.second)-KIDS.start;
-      if(location.hash==="#tes-timoun"){ sec=(t/1000)%600; key="tes-k"; }
+      if(location.hash==="#tes-timoun-wikenn"){ we=true; L={id:KIDS_GRID.we,n:20,kind:"AKILI AND ME",title:"Akili and Me"}; }
+      if(location.hash.indexOf("#tes-timoun")===0){ sec=(t/1000)%600; key="tes-k"; }
       if(!L.id || sec<0 || sec>=KIDS.win || serDone["k"+key]) return null;
       var days=Math.max(0,Math.round((Date.parse(key.indexOf("tes")===0?KIDS.first+"T12:00:00Z":key+"T12:00:00Z")-Date.parse(KIDS.first+"T12:00:00Z"))/864e5));
       var it=serCache["k"+key]||(serCache["k"+key]={list:L.id, idx:(days%L.n)+1, key:"k"+key, kind:L.kind, title:L.title+" — dessin animé éducatif", credit:"© Ubongo", label:"TIMOUN · "+L.title+" — © Ubongo (YouTube)"});
