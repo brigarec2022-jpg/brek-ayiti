@@ -1219,6 +1219,7 @@
     }
     if (dateKey === "2026-12-22") grid.push({start:"19:00", dur:35, name:"Documentaire — François Duvalier a-t-il réellement remporté les élections de 1957 ?", who:"© DigitekMedia", tag:"DOCUMENTAIRE"});
     if (dateKey === "2026-12-23") grid.push({start:"19:00", dur:26, name:"Documentaire — Nord Alexis contre Anténor Firmin : la guerre civile haïtienne de 1902", who:"© DigitekMedia", tag:"DOCUMENTAIRE"});
+    if (dateKey === "2026-12-24") grid.push({start:"19:00", dur:19, name:"Documentaire — L’assassinat de Cora, la fille du Président Geffrard (1859)", who:"© DigitekMedia", tag:"DOCUMENTAIRE"});
     var cine = WEEK_CINEMA[day];
     if (cine) grid.push({
       start: cine.start, dur: Math.ceil(cine.total / 60),
@@ -1867,9 +1868,11 @@
     {yt:"uMn_dWB_n1Y", start:Date.parse("2026-12-22T19:00:00-05:00"), dur:2070, kind:"DOCUMENTAIRE", title:"François Duvalier a-t-il réellement remporté les élections de 1957 ?", credit:"© DigitekMedia",
      label:"DOCUMENTAIRE · François Duvalier a-t-il réellement remporté les élections de 1957 ? — © DigitekMedia (YouTube)"},
     {yt:"qSrFR2wU1JU", start:Date.parse("2026-12-23T19:00:00-05:00"), dur:1521, kind:"DOCUMENTAIRE", title:"Nord Alexis contre Anténor Firmin : la guerre civile haïtienne de 1902", credit:"© DigitekMedia",
-     label:"DOCUMENTAIRE · Nord Alexis contre Anténor Firmin : la guerre civile haïtienne de 1902 — © DigitekMedia (YouTube)"}
+     label:"DOCUMENTAIRE · Nord Alexis contre Anténor Firmin : la guerre civile haïtienne de 1902 — © DigitekMedia (YouTube)"},
+    {yt:"i1-frB7QWbU", start:Date.parse("2026-12-24T19:00:00-05:00"), dur:1114, kind:"DOCUMENTAIRE", title:"L’assassinat de Cora, la fille du Président Geffrard (1859)", credit:"© DigitekMedia",
+     label:"DOCUMENTAIRE · L’assassinat de Cora, la fille du Président Geffrard (1859) — © DigitekMedia (YouTube)"}
   ];
-  if(location.hash==="#tes-dokimante"){ DOCS[DOCS.length-1].start=Date.now(); } /* tès: brek-ayiti.pages.dev/tv/#tes-dokimante */
+  if(location.hash==="#tes-dokimante"){ DOCS[1].start=Date.now(); } if(location.hash==="#tes-dokimante-2"){ DOCS[2].start=Date.now(); } /* tès: brek-ayiti.pages.dev/tv/#tes-dokimante */
   var ytf=null;
   function ytCmd(f){ try{ ytf && ytf.contentWindow.postMessage(JSON.stringify({event:"command",func:f,args:[]}),"*"); }catch(e){} }
   function stopYt(){ if(ytf){ ytf.remove(); ytf=null; } player.style.display="block"; }
