@@ -1218,6 +1218,7 @@
       if (WEEKLY[day]) WEEKLY[day].forEach(function(item){ grid.push(item); });
     }
     if (dateKey === "2026-12-22") grid.push({start:"19:00", dur:35, name:"Documentaire — François Duvalier a-t-il réellement remporté les élections de 1957 ?", who:"© DigitekMedia", tag:"DOCUMENTAIRE"});
+    if (dateKey === "2026-12-23") grid.push({start:"19:00", dur:26, name:"Documentaire — Nord Alexis contre Anténor Firmin : la guerre civile haïtienne de 1902", who:"© DigitekMedia", tag:"DOCUMENTAIRE"});
     var cine = WEEK_CINEMA[day];
     if (cine) grid.push({
       start: cine.start, dur: Math.ceil(cine.total / 60),
@@ -1863,10 +1864,12 @@
   var LIVEITEM={src:"live", dur:0, title:""};
   /* DOKIMANTÈ (videyo YouTube piblik, jwe andedan ekran RTV BREK la — embed ofisyèl, kreyatè a site) */
   var DOCS=[
-    {yt:"uMn_dWB_n1Y", start:Date.parse("2026-12-22T19:00:00-05:00"), dur:2070,
-     label:"DOCUMENTAIRE · François Duvalier a-t-il réellement remporté les élections de 1957 ? — © DigitekMedia (YouTube)"}
+    {yt:"uMn_dWB_n1Y", start:Date.parse("2026-12-22T19:00:00-05:00"), dur:2070, kind:"DOCUMENTAIRE", title:"François Duvalier a-t-il réellement remporté les élections de 1957 ?", credit:"© DigitekMedia",
+     label:"DOCUMENTAIRE · François Duvalier a-t-il réellement remporté les élections de 1957 ? — © DigitekMedia (YouTube)"},
+    {yt:"qSrFR2wU1JU", start:Date.parse("2026-12-23T19:00:00-05:00"), dur:1521, kind:"DOCUMENTAIRE", title:"Nord Alexis contre Anténor Firmin : la guerre civile haïtienne de 1902", credit:"© DigitekMedia",
+     label:"DOCUMENTAIRE · Nord Alexis contre Anténor Firmin : la guerre civile haïtienne de 1902 — © DigitekMedia (YouTube)"}
   ];
-  if(location.hash==="#tes-dokimante"){ DOCS[0].start=Date.now(); } /* tès: brek-ayiti.pages.dev/tv/#tes-dokimante */
+  if(location.hash==="#tes-dokimante"){ DOCS[DOCS.length-1].start=Date.now(); } /* tès: brek-ayiti.pages.dev/tv/#tes-dokimante */
   var ytf=null;
   function ytCmd(f){ try{ ytf && ytf.contentWindow.postMessage(JSON.stringify({event:"command",func:f,args:[]}),"*"); }catch(e){} }
   function stopYt(){ if(ytf){ ytf.remove(); ytf=null; } player.style.display="block"; }
@@ -1880,6 +1883,21 @@
       for(var k=0;k<LOOP.length;k++){ if(pos<LOOP[k].dur) return {item:LOOP[k], off:pos, label:(LOOP[k]===GEN?"RTV BREK":"SANSIBILIZASYON BREK")+" · "+LOOP[k].title}; pos-=LOOP[k].dur; }
     }
     return null;
+  }
+  /* Kat ouvèti (tankou nan sinema): parèt sèlman lè dokimantè/fim nan fenk kòmanse, apre sa li disparèt */
+  var intro=null, introT=null;
+  function hideIntro(){ clearTimeout(introT); if(intro){ intro.style.opacity="0"; } }
+  function showIntro(c){
+    hideIntro();
+    var it=c.item, left=12-(c.off||0);
+    if(left<=0.5) return;
+    if(!intro){ intro=document.createElement("div"); intro.style.cssText="position:absolute;z-index:6;left:4%;bottom:16%;max-width:"+(screen.clientWidth<600?"62%":"70%")+";pointer-events:none;opacity:0;transition:opacity 1s;font-family:inherit"; screen.appendChild(intro); }
+    var sm=screen.clientWidth<600;
+    intro.innerHTML='<div style="display:inline-block;background:#c8102e;color:#fff;font-weight:800;letter-spacing:'+(sm?'1px':'3px')+';font-size:'+(sm?'8px':'12px')+';padding:'+(sm?'3px 7px':'4px 10px')+';border-radius:4px">RTV BREK PREZANTE · '+(it.kind||"DOCUMENTAIRE")+'</div>'+
+      '<div style="margin-top:8px;background:rgba(0,0,0,.66);border-left:5px solid #f5c542;padding:'+(sm?'7px 10px':'12px 18px')+';border-radius:6px"><div style="color:#fff;font-weight:800;font-size:'+(sm?'12px':'24px')+';line-height:1.2">'+(it.title||c.label)+'</div>'+
+      (it.credit?'<div style="color:#f5c542;font-weight:600;font-size:'+(sm?'10px':'14px')+';margin-top:5px">'+it.credit+'</div>':'')+'</div>';
+    setTimeout(function(){ intro.style.opacity="1"; },(c.off||0)<1?1200:50);
+    introT=setTimeout(function(){ intro.style.opacity="0"; }, left*1000);
   }
   function setup(){
     screen.classList.remove("film-open"); screen.classList.add("playing");
@@ -1902,7 +1920,9 @@
   }
   function play(c){
     setup();
-    cur=c.item; tag.textContent=c.label; tag.style.display=(c.item===GEN)?"none":"block"; tag.style.opacity="1"; clearTimeout(tag._h); tag._h=setTimeout(function(){ tag.style.opacity="0"; },7000);
+    cur=c.item; tag.textContent=c.label; clearTimeout(tag._h);
+    if(c.yt || c.item===FILM){ tag.style.display="none"; showIntro(c); }
+    else { hideIntro(); tag.style.display=(c.item===GEN)?"none":"block"; tag.style.opacity="1"; tag._h=setTimeout(function(){ tag.style.opacity="0"; },7000); }
     var t=document.getElementById("onair-text"); if(t) t.textContent=c.label;
     player.muted=!soundOn; stopHls(); stopYt();
     if(c.yt){
