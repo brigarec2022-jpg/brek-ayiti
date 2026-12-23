@@ -1217,6 +1217,7 @@
     (function(){ var d=Math.round((Date.parse(dateKey+"T12:00:00Z")-Date.parse("2026-12-23T12:00:00Z"))/864e5); if(d<0) return;
       grid.push({start:"10:30", dur:100, name:"Cinéma RTV BREK — Cœur & Émotions", who:"Drame · film complet en français · © V Français", tag:"CINÉMA"});
       if(d>=9) grid.push({start:"20:00", dur:100, name:"Cinéma RTV BREK — Action & Adrénaline", who:"Grand film du soir · film complet en français · © V Français", tag:"CINÉMA"});
+      var wdg=new Date(dateKey+"T12:00:00Z").getUTCDay(); if(wdg>=1&&wdg<=5) grid.push({start:"23:45", dur:15, name:"Cinéma RTV BREK — Dernière séance", who:"Film complet en français · fin des programmes après le film · © Allociné Films Complets", tag:"CINÉMA"});
       if(new Date(dateKey+"T12:00:00Z").getUTCDay()===6) grid.push({start:"23:45", dur:15, name:"Cinéma RTV BREK — Nuits d’Horreur", who:"Film d’horreur · déconseillé aux enfants · fin des programmes après le film · © V Français", tag:"CINÉMA"});
       if(d>=7){ for(var i=grid.length-1;i>=0;i--) if(grid[i].start==="22:00"&&grid[i].tag==="CINÉMA") grid.splice(i,1);
         grid.push({start:"22:00", dur:100, name:"Cinéma RTV BREK — Frissons & Suspense", who:"Film complet en français · © V Français", tag:"CINÉMA"}); } })();
@@ -2003,13 +2004,14 @@
         return {item:ip, off:s3};
       }
       /* DÈNYE KRENO LASEMÈN (lendi–vandredi 23:45): fim Allociné nou chwazi youn pa youn; TV a fèmen apre fim nan */
-      var NIGHT={h:23.75, vids:[ /* {yt:"ID", title:"…", credit:"Allociné Films Complets"} */ ]};
-      if(NIGHT.vids.length){ var wd4=new Date(k3+"T12:00:00Z").getUTCDay(), s4=n3-NIGHT.h*3600, k4=k3, dd4=d3;
+      var NIGHT={h:23.75, list:"PLWuoXqy3Dr_obA8x1oPPhbjetpuInX2T9", listName:"Les meilleurs films complets", vids:[ /* {yt:"ID", title:"…", credit:"Allociné Films Complets"} — fim chwazi yo pase anvan lis la */ ]};
+      if(NIGHT.vids.length||NIGHT.list){ var wd4=new Date(k3+"T12:00:00Z").getUTCDay(), s4=n3-NIGHT.h*3600, k4=k3, dd4=d3;
         if(n3<4*3600 && wd4>=2 && wd4<=6){ s4=n3+86400-NIGHT.h*3600; k4=dateKeyAdd(k3,-1); dd4=d3-1; wd4=wd4-1; } /* fim nan kontinye apre minwi */
         if(location.hash==="#tes-fim-nwit"){ s4=(t/1000)%600; wd4=1; dd4=0; k4="tes-n"; }
         if(wd4>=1 && wd4<=5 && s4>=0 && s4<3*3600 && !serDone["n"+k4]){
-          var wi=0; if(/^\d{4}-/.test(k4)) for(var q=new Date(FILMS.first+"T12:00:00Z"), qn=0; q.toISOString().slice(0,10)<k4 && qn<4000; qn++, q.setUTCDate(q.getUTCDate()+1)){ var qd=q.getUTCDay(); if(qd>=1&&qd<=5) wi++; } var NV=NIGHT.vids[((wi%NIGHT.vids.length)+NIGHT.vids.length)%NIGHT.vids.length];
-          var inn=serCache["n"+k4]||(serCache["n"+k4]={yt:NV.yt, dur:3*3600, key:"n"+k4, vend:true, kind:"DERNIÈRE SÉANCE", title:NV.title, credit:"© "+NV.credit, label:"CINÉMA · Dernière séance — "+NV.title+" — © "+NV.credit+" (YouTube)"});
+          var wi=0; if(/^\d{4}-/.test(k4)) for(var q=new Date(FILMS.first+"T12:00:00Z"), qn=0; q.toISOString().slice(0,10)<k4 && qn<4000; qn++, q.setUTCDate(q.getUTCDate()+1)){ var qd=q.getUTCDay(); if(qd>=1&&qd<=5) wi++; } var inn=serCache["n"+k4];
+          if(!inn){ if(wi<NIGHT.vids.length){ var NV=NIGHT.vids[wi]; inn=serCache["n"+k4]={yt:NV.yt, dur:3*3600, key:"n"+k4, vend:true, kind:"DERNIÈRE SÉANCE", title:NV.title, credit:"© "+NV.credit, label:"CINÉMA · Dernière séance — "+NV.title+" — © "+NV.credit+" (YouTube)"}; }
+            else inn=serCache["n"+k4]={list:NIGHT.list, idx:(wi-NIGHT.vids.length)+1, key:"n"+k4, kind:"DERNIÈRE SÉANCE", title:"Dernière séance — "+NIGHT.listName, credit:"© Allociné Films Complets", label:"CINÉMA · Dernière séance — © Allociné Films Complets (YouTube)"}; }
           return {item:inn, off:s4};
         } }
       if(FILMS.vids.length){
