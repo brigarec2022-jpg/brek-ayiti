@@ -1221,7 +1221,7 @@
       ? {start:"08:05", dur:25, name:"Akili and Me — dessin animé éducatif (3 à 6 ans)", who:"Lettres, chiffres, dessin · © Ubongo · samedi et dimanche", tag:"TIMOUN"}
       : {start:"08:05", dur:25, name:"Les P’tits Ubongo — dessin animé éducatif", who:"Maths, sciences, vie quotidienne · © Ubongo · du lundi au vendredi après le Salut au drapeau", tag:"TIMOUN"});
     (function(){ var F=window.FILMS_TV; if(!F||!F.vids.length) return; var d=Math.max(0,Math.round((Date.parse(dateKey+"T12:00:00Z")-Date.parse(F.first+"T12:00:00Z"))/864e5));
-      [{h:"20:00",ord:[0,1,2,10,4,5]},{h:"22:00",ord:[3,9,6,7,8]}].forEach(function(S){ var V=F.vids[S.ord[d%S.ord.length]]; if(V) grid.push({start:S.h, dur:Math.min(115,Math.round(V.dur/60)), name:"Cinéma RTV BREK — "+V.title, who:"Film complet en français · © "+V.credit, tag:"CINÉMA"}); }); })();
+      [{h:"20:00",ord:[0,1,2,10,4,5]},{h:"22:00",ord:[3,9,6,7,8,11]}].forEach(function(S){ var V=F.vids[S.ord[d%S.ord.length]]; if(V) grid.push({start:S.h, dur:Math.min(115,Math.round(V.dur/60)), name:"Cinéma RTV BREK — "+V.title, who:"Film complet en français · © "+V.credit, tag:"CINÉMA"}); }); })();
     if (false) grid.push({
       start: cine.start, dur: Math.ceil(cine.total / 60),
       name: "Cinéma RTV BREK — " + cine.short,
@@ -1953,12 +1953,13 @@
     {yt:"rLF8jzWghyQ", dur:7200, title:"Coup pour coup", genre:"", credit:"V Français"},
     {yt:"jKSHDIPU6dI", dur:7200, title:"L’Inconnu", genre:"", credit:"V Français"},
     {yt:"f-VP5rLqQ4s", dur:7200, title:"Jeux stupides", genre:"", credit:"V Français"},
-    {yt:"W6ZuLTP2gik", dur:7200, title:"Jour de congé 2", genre:"Action", credit:"V Français"} ], first:"2026-12-23", start:20*3600, win:150*60};
+    {yt:"W6ZuLTP2gik", dur:7200, title:"Jour de congé 2", genre:"Action", credit:"V Français"},
+    {yt:"4ckyXBt2zs4", dur:7200, title:"Cible parfaite", genre:"Action", credit:"V Français"} ], first:"2026-12-23", start:20*3600, win:150*60};
   window.FILMS_TV=FILMS;
   function filmOff(t){ try{
       if(FILMS.vids.length){
         /* 2 kreno chak swa: 20:00 (fanmi/aksyon) ak 22:00; tout 10 fim yo pase omwen yon fwa anvan 2027 */
-        var SL=[{h:22,ord:[3,9,6,7,8]},{h:20,ord:[0,1,2,10,4,5]}];
+        var SL=[{h:22,ord:[3,9,6,7,8,11]},{h:20,ord:[0,1,2,10,4,5]}];
         var o2=hDate(t), k2=o2.year+"-"+o2.month+"-"+o2.day, now2=(+o2.hour)*3600+(+o2.minute)*60+(+o2.second);
         var d2=Math.max(0,Math.round((Date.parse(k2+"T12:00:00Z")-Date.parse(FILMS.first+"T12:00:00Z"))/864e5));
         for(var si=0; si<SL.length; si++){
