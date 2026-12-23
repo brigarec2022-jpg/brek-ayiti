@@ -1903,6 +1903,11 @@
     if(!serState || !ytf || ev.source!==ytf.contentWindow) return;
     var d; try{ d=typeof ev.data==="string"?JSON.parse(ev.data):ev.data; }catch(e){ return; }
     var info=d&&d.info; if(!info) return;
+    if(serState.item.fill){ /* ranpli: kite lis la jwe youn dèyè lòt; lè lis la fini nèt, pase nan lis swivan an */
+      if(info.playerState===1){ clearTimeout(serState.endT); serState.endT=null; }
+      if(info.playerState===0 && !serState.endT){ serState.endT=setTimeout(function(){ fillSkip++; serState=null; cur=null; tick(); },8000); }
+      return;
+    }
     if(typeof info.playlistIndex==="number"){
       if(!serState.started){ if(info.playlistIndex!==serState.want){ ytf.contentWindow.postMessage(JSON.stringify({event:"command",func:"playVideoAt",args:[serState.want]}),"*"); return; } serState.started=true; }
       else if(info.playlistIndex!==serState.want){ serDone[serState.item.key]=true; serState=null; cur=null; tick(); return; }
@@ -1911,7 +1916,7 @@
     if(serState.started && info.playerState===0){ serDone[serState.item.key]=true; serState=null; cur=null; tick(); }
   });
   function ytCmd(f){ try{ ytf && ytf.contentWindow.postMessage(JSON.stringify({event:"command",func:f,args:[]}),"*"); }catch(e){} }
-  function stopYt(){ serState=null; if(ytf){ ytf.remove(); ytf=null; } player.style.display="block"; }
+  function stopYt(){ if(serState&&serState.endT) clearTimeout(serState.endT); serState=null; if(ytf){ ytf.remove(); ytf=null; } player.style.display="block"; }
   /* MIRE: TV a fèmen chak swa de 00:00 a 06:00 (lè Ayiti) — bann koulè, logo, lè rekòmansman ak revèy */
   var MIRE_FEN=6, MIREITEM={src:"mire",dur:0,title:"Mire"}, mire=null, mireT=null;
   var DRAPO={src:"/tv/spots/salut-au-drapeau.mp4?v=2", dur:41.0, title:"Salut au drapeau"};
@@ -1945,6 +1950,14 @@
       var it=serCache["k"+key]||(serCache["k"+key]={list:L.id, idx:(days%L.n)+1, key:"k"+key, kind:L.kind, title:L.title+" — dessin animé éducatif", credit:"© Ubongo", label:"TIMOUN · "+L.title+" — © Ubongo (YouTube)"});
       return {item:it, off:sec};
     }catch(e){ return null; } }
+  /* RANPLI: pandan pa gen lòt pwogram (seri ak fim yo ap ranje), desen anime Ubongo yo pase tout jounen an youn dèyè lòt.
+     Chak 2 èdtan yon lòt lis; si yon lis fini anvan, TV a pase nan swivan an otomatik. Mete FILL.on=false pou retounen nan spot yo. */
+  var FILL={on:true, lists:[KIDS_GRID.wk, KIDS_GRID.we, "PL1TQMMcilbvOZJsMUz9-9mcxycW6FnuwL","PL1TQMMcilbvOvpsRFz94CobPLE8TIgQfT","PL1TQMMcilbvPb84-7jOI5Gpq5g6Xa1TnK","PL1TQMMcilbvMKEGY6QOQ9GYO3bJQNVcEy","PL1TQMMcilbvNqpqrGCMBDhk9xuj4v0Hly","PL1TQMMcilbvND8-6bXAHuQr0Czj2Q5txv","PL1TQMMcilbvMsmeVuX9Pd97U-9CiWr2tu","PL1TQMMcilbvNtSqU7geJledoxEmJXBfEa"]}, fillSkip=0;
+  function fillItem(t){ try{
+      var o=hDate(t), key=o.year+"-"+o.month+"-"+o.day, day=Math.round(Date.parse(key+"T12:00:00Z")/864e5), blk=Math.floor((+o.hour)/2);
+      var L=FILL.lists.filter(Boolean), n=(day*3+blk+fillSkip)%L.length, k="f"+key+"-"+blk+"-"+fillSkip;
+      return serCache[k]||(serCache[k]={list:L[n], idx:1, key:k, fill:true, kind:"DESSINS ANIMÉS ÉDUCATIFS", title:"Les P’tits Ubongo · Akili and Me", credit:"© Ubongo", label:"TIMOUN · Dessins animés éducatifs — © Ubongo (YouTube)"});
+    }catch(e){ return null; } }
   function haitiHour(t){ try{ return parseInt(new Intl.DateTimeFormat("en-GB",{timeZone:"America/Port-au-Prince",hour:"2-digit",hourCycle:"h23"}).format(new Date(t)),10); }catch(e){ return new Date(t).getHours(); } }
   function showMire(){
     if(!mire){
@@ -1976,6 +1989,7 @@
     var ki=kidsOff(t); if(ki) return {item:ki.item, off:ki.off, label:ki.item.label, yt:true};
     var se=serieOff(t); if(se) return {item:se.item, off:se.off, label:se.item.label, yt:true};
     if(location.hash==="#tes-mire" || haitiHour(t)<MIRE_FEN) return {item:MIREITEM, off:0, label:"RTV BREK · Fin des programmes", mire:true};
+    if(FILL.on){ var fi=fillItem(t); if(fi) return {item:fi, off:0, label:fi.label, yt:true}; }
     if(t>=LOOP_FROM){
       var pos=((t-EPOCH)/1000)%LOOPDUR;
       for(var k=0;k<LOOP.length;k++){ if(pos<LOOP[k].dur) return {item:LOOP[k], off:pos, label:(LOOP[k]===GEN?"RTV BREK":"SANSIBILIZASYON BREK")+" · "+LOOP[k].title}; pos-=LOOP[k].dur; }
