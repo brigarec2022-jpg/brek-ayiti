@@ -1952,8 +1952,17 @@
     }catch(e){ return null; } }
   /* GRAN FIM AK SWA (20:00 lè Ayiti): yon fim konplè chak swa, sèlman soti nan chèn ki gen lisans ofisyèl (ayan dwa yo).
      Pa gen laterè, pa gen fim pou granmoun. Mete ID playlist yo nan FILMS.lists; si lis la vid, kreno a pa parèt. */
-  var FILMS={lists:[], first:"2026-12-23", start:20*3600, win:150*60};
+  var FILMS={lists:[], vids:[ /* {yt:"ID", dur:sekonn, title:"…", genre:"…", credit:"V Français"} */ ], first:"2026-12-23", start:20*3600, win:150*60};
   function filmOff(t){ try{
+      if(FILMS.vids.length){
+        var o2=hDate(t), k2=o2.year+"-"+o2.month+"-"+o2.day, s2=(+o2.hour)*3600+(+o2.minute)*60+(+o2.second)-FILMS.start;
+        var d2=Math.max(0,Math.round((Date.parse(k2+"T12:00:00Z")-Date.parse(FILMS.first+"T12:00:00Z"))/864e5));
+        if(location.hash==="#tes-fim"){ s2=(t/1000)%600; d2=0; k2="tes-f"; }
+        var V=FILMS.vids[d2%FILMS.vids.length];
+        if(s2<0||s2>=V.dur) return null;
+        var iv=serCache["v"+k2]||(serCache["v"+k2]={yt:V.yt, dur:V.dur, kind:"GRAND FILM DU SOIR", title:V.title+(V.genre?" · "+V.genre:""), credit:"© "+V.credit, label:"CINÉMA · "+V.title+" — © "+V.credit+" (YouTube)"});
+        return {item:iv, off:s2};
+      }
       var L=FILMS.lists.filter(function(x){return x&&x.id;}); if(!L.length) return null;
       var o=hDate(t), key=o.year+"-"+o.month+"-"+o.day, sec=(+o.hour)*3600+(+o.minute)*60+(+o.second)-FILMS.start;
       if(location.hash==="#tes-fim"){ sec=(t/1000)%600; key="tes-f"; }
