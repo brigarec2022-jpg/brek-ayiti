@@ -1221,7 +1221,7 @@
     }
     if (dateKey === "2026-12-22") grid.push({start:"19:00", dur:35, name:"Documentaire — François Duvalier a-t-il réellement remporté les élections de 1957 ?", who:"© DigitekMedia", tag:"DOCUMENTAIRE"});
     if (dateKey === "2026-12-23") grid.push({start:"19:00", dur:26, name:"Documentaire — Nord Alexis contre Anténor Firmin : la guerre civile haïtienne de 1902", who:"© DigitekMedia", tag:"DOCUMENTAIRE"});
-    (function(){ var n=Math.round((Date.parse(dateKey+"T12:00:00Z")-Date.parse("2026-12-24T12:00:00Z"))/864e5)+1; if(n>=1&&n<=32) grid.push({start:"18:00", dur:30, name:"Histoire d'Haïti — épisode "+n, who:"Série documentaire · © DigitekMedia · chaque jour à 18h00", tag:"SÉRIE HISTOIRE"}); })();
+    (function(){ var n=Math.round((Date.parse(dateKey+"T12:00:00Z")-Date.parse("2026-12-24T12:00:00Z"))/864e5)+1; if(false&&n>=1&&n<=32) grid.push({start:"18:00", dur:30, name:"Histoire d'Haïti — épisode "+n, who:"Série documentaire · © DigitekMedia · chaque jour à 18h00", tag:"SÉRIE HISTOIRE"}); })();
     if (dateKey === "2026-12-24") grid.push({start:"19:00", dur:19, name:"Documentaire — L’assassinat de Cora, la fille du Président Geffrard (1859)", who:"© DigitekMedia", tag:"DOCUMENTAIRE"});
     if (dateKey === "2026-12-25") grid.push({start:"19:00", dur:28, name:"Documentaire — Toussaint Louverture : l’esclave qui a terrassé l’Empire britannique", who:"© DigitekMedia", tag:"DOCUMENTAIRE"});
     if (dateKey === "2026-12-26") grid.push({start:"19:00", dur:38, name:"Documentaire — Les efforts de Kennedy pour renverser François Duvalier", who:"© DigitekMedia", tag:"DOCUMENTAIRE"});
@@ -1914,12 +1914,13 @@
       if(location.hash==="#tes-drapo"){ var q=(t/1000)%240; return q<len?q:null; }
       if(["Mon","Tue","Wed","Thu","Fri"].indexOf(o.weekday)<0) return null; var sec=(+o.hour)*3600+(+o.minute)*60+(+o.second)-8*3600; return (sec>=0&&sec<len)?sec:null; }catch(e){ return null; } }
   /* SERI « Histoire d'Haïti » (playlist DigitekMedia): yon epizòd chak jou a 18:00, nan lòd playlist la, apati jedi 24 desanm */
-  var SERI={list:"PL0_x9_rkQ4NzAVbyZsZx7ukgDqS5eQ0pO", first:"2026-12-24", hour:18, win:58*60, max:32}, serCache={}, serDone={};
+  var SERI={list:"PL0_x9_rkQ4NzAVbyZsZx7ukgDqS5eQ0pO", first:"2026-12-24", hour:18, win:58*60, max:32, off:true}, serCache={}, serDone={};
   function hDate(t){ var f=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Port-au-Prince",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).formatToParts(new Date(t)),o={}; f.forEach(function(x){o[x.type]=x.value;}); return o; }
   function serieOff(t){ try{
       var o=hDate(t), key=o.year+"-"+o.month+"-"+o.day, sec=(+o.hour-SERI.hour)*3600+(+o.minute)*60+(+o.second);
       var n=Math.round((Date.parse(key+"T12:00:00Z")-Date.parse(SERI.first+"T12:00:00Z"))/864e5)+1;
       if(location.hash==="#tes-seri"){ sec=(t/1000)%600; n=1; key="tes"; }
+      if(SERI.off && location.hash!=="#tes-seri") return null;
       if(n<1||n>SERI.max||sec<0||sec>=SERI.win||serDone[key]) return null;
       var it=serCache[key]||(serCache[key]={list:SERI.list, idx:n, key:key, kind:"HISTOIRE D'HAÏTI", title:"Histoire d'Haïti — épisode "+n, credit:"© DigitekMedia", label:"Histoire d'Haïti — épisode "+n+" — © DigitekMedia (YouTube)"});
       return {item:it, off:sec};
