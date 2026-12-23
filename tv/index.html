@@ -2002,6 +2002,19 @@
     if(!r.item.__film){ r.item.__film=true; r.item.t0=(lastFilmEnd && t-lastFilmEnd<3*60e3)? t : t-r.off*1000; }
     return {item:r.item, off:(t-r.item.t0)/1000};
   }
+  /* FLASH SPÉCIAL: pase nan premye moman lib nan chak fenèt (pa janm koupe yon fim), yon fwa pa fenèt */
+  var FLASHES=[{src:"/tv/spots/flash-bukele-293.mp4", dur:116.5, label:"FLASH SPÉCIAL · El Salvador – Haïti : relève de 293 militaires", win:[["2026-12-23T18:18","2026-12-23T19:00"],["2026-12-23T19:20","2026-12-23T20:00"],["2026-12-23T21:25","2026-12-23T22:00"],["2026-12-24T06:00","2026-12-24T08:00"],["2026-12-24T12:00","2026-12-24T13:00"],["2026-12-24T16:45","2026-12-24T18:00"]]}];
+  function flashOff(t){
+    for(var i=0;i<FLASHES.length;i++){ var F=FLASHES[i];
+      for(var j=0;j<F.win.length;j++){ var a=Date.parse(F.win[j][0]+":00-05:00"), b=Date.parse(F.win[j][1]+":00-05:00"), k="fl"+i+"-"+j;
+        if(location.hash==="#tes-flash"){ a=0; b=8e15; k="fl-tes"; }
+        if(t<a||t>=b) continue;
+        var it=serCache[k]||(serCache[k]={src:F.src, dur:F.dur, title:"Flash spécial", key:k});
+        if(!it.t0) it.t0=t;
+        var off=(t-it.t0)/1000; if(off<F.dur) return {item:it, off:off, label:F.label};
+      } }
+    return null;
+  }
   window.FILMS_TV=FILMS;
   function filmOff(t){ try{
       /* Playlist V Français: « Cœur & Émotions » chak maten 10:30; « Frissons & Suspense » 22:00 depi 30 desanm (lè lòt fim yo ta repete) */
@@ -2135,6 +2148,7 @@
     var hy=drapoOff(t,HYMNE.dur+DRAPO.dur); if(hy!==null && hy>=DRAPO.dur) return {item:HYMNE, off:hy-DRAPO.dur, label:HYMNE.label, yt:true};
     var ki=kidsOff(t); if(ki) return {item:ki.item, off:ki.off, label:ki.item.label, yt:true};
     var gf=filmSticky(t); if(gf) return {item:gf.item, off:gf.off, label:gf.item.label, yt:true};
+    var fl=flashOff(t); if(fl) return fl;
     var se=serieOff(t); if(se) return {item:se.item, off:se.off, label:se.item.label, yt:true};
     if(location.hash==="#tes-mire" || t<closeUntil || haitiHour(t)<MIRE_FEN) return {item:MIREITEM, off:0, label:"RTV BREK · Fin des programmes", mire:true};
     if(FILL.on){ var fi=fillItem(t); if(fi) return {item:fi, off:0, label:fi.label, yt:true}; }
