@@ -1213,6 +1213,8 @@
     if (dateKey === "2026-12-22") grid.push({start:"19:00", dur:35, name:"Documentaire — François Duvalier a-t-il réellement remporté les élections de 1957 ?", who:"© DigitekMedia", tag:"DOCUMENTAIRE"});
     if (dateKey === "2026-12-23") grid.push({start:"19:00", dur:26, name:"Documentaire — Nord Alexis contre Anténor Firmin : la guerre civile haïtienne de 1902", who:"© DigitekMedia", tag:"DOCUMENTAIRE"});
     (function(){ var n=Math.round((Date.parse(dateKey+"T12:00:00Z")-Date.parse("2026-12-24T12:00:00Z"))/864e5)+1; var EP=["épisode 1","épisode 2","épisode 3","épisode 4","épisode 5","épisode 6","épisode 7","épisode 8","épisode 9","épisode 10","la victoire contre Napoléon et l’achat de la Louisiane","la dette d’indépendance imposée par la France","Haïti, Hayti ou Ayiti : le véritable nom du pays"]; if(n>=1&&n<=EP.length) grid.push({start:"18:00", dur:30, name:"Histoire d'Haïti — "+EP[n-1], who:"Série documentaire · © DigitekMedia · chaque jour à 18h00", tag:"SÉRIE HISTOIRE"}); })();
+    var RERUN={"2026-12-23":["François Duvalier a-t-il réellement remporté les élections de 1957 ?",35],"2026-12-24":["Nord Alexis contre Anténor Firmin : la guerre civile haïtienne de 1902",26],"2026-12-25":["L’assassinat de Cora, la fille du Président Geffrard (1859)",19],"2026-12-26":["Toussaint Louverture : l’esclave qui a terrassé l’Empire britannique",28],"2026-12-27":["Les efforts de Kennedy pour renverser François Duvalier",38],"2026-12-28":["Comment la révolution haïtienne a rendu possible l’expansion américaine",29]};
+    if (RERUN[dateKey]) grid.push({start:"13:00", dur:RERUN[dateKey][1], name:"Rediffusion — "+RERUN[dateKey][0], who:"Documentaire d’hier soir · © DigitekMedia", tag:"DOCUMENTAIRE"});
     if (dateKey === "2026-12-24") grid.push({start:"19:00", dur:19, name:"Documentaire — L’assassinat de Cora, la fille du Président Geffrard (1859)", who:"© DigitekMedia", tag:"DOCUMENTAIRE"});
     if (dateKey === "2026-12-25") grid.push({start:"19:00", dur:28, name:"Documentaire — Toussaint Louverture : l’esclave qui a terrassé l’Empire britannique", who:"© DigitekMedia", tag:"DOCUMENTAIRE"});
     if (dateKey === "2026-12-26") grid.push({start:"19:00", dur:38, name:"Documentaire — Les efforts de Kennedy pour renverser François Duvalier", who:"© DigitekMedia", tag:"DOCUMENTAIRE"});
@@ -1228,6 +1230,12 @@
       who: cine.genre + " · " + cine.dayHt.toLowerCase() + " cinéma",
       tag: "CINÉMA"
     });
+    grid.sort(function(a,b){ return toMin(a.start)-toMin(b.start); });
+    /* Pa kite espas vid nan pwogram nan: chak twou ant 6:00 ak minwi = desen anime Ubongo (sa ki pase vre sou ekran an) */
+    (function(){ var t=6*60, add=[];
+      grid.forEach(function(g){ var s=toMin(g.start); if(s-t>=20) add.push({start:pad(Math.floor(t/60))+":"+pad(t%60), dur:s-t, name:"Dessins animés éducatifs — Les P’tits Ubongo · Akili and Me", who:"Pour les enfants · © Ubongo", tag:"TIMOUN"}); t=Math.max(t,s+g.dur); });
+      if(24*60-t>=20) add.push({start:pad(Math.floor(t/60))+":"+pad(t%60), dur:24*60-t, name:"Dessins animés éducatifs — Les P’tits Ubongo · Akili and Me", who:"Pour les enfants · © Ubongo", tag:"TIMOUN"});
+      add.forEach(function(x){ grid.push(x); }); })();
     grid.sort(function(a,b){ return toMin(a.start)-toMin(b.start); });
     return grid;
   }
@@ -2012,7 +2020,8 @@
   function hideMire(){ if(mire){ mire.style.display="none"; clearInterval(mireT); } }
   function current(){
     var t=now();
-    for(var d=0; d<DOCS.length; d++){ var D=DOCS[d]; if(t>=D.start && t<D.start+D.dur*1000) return {item:D, off:(t-D.start)/1000, label:D.label, yt:true}; }
+    for(var d=0; d<DOCS.length; d++){ var D=DOCS[d]; if(t>=D.start && t<D.start+D.dur*1000) return {item:D, off:(t-D.start)/1000, label:D.label, yt:true};
+      var R=D.start+18*3600e3; /* redifizyon nan demen a 13:00 */ if(t>=R && t<R+D.dur*1000){ D._r=D._r||{yt:D.yt, dur:D.dur, kind:"DOCUMENTAIRE · REDIFFUSION", title:D.title, credit:D.credit, label:"REDIFFUSION · "+D.label}; return {item:D._r, off:(t-R)/1000, label:D._r.label, yt:true}; } }
     if(LIVE.on){ LIVEITEM.title=LIVE.title; LIVEITEM.src=LIVE.url; return {item:LIVEITEM, off:0, label:"🔴 AN DIRÈK"+(LIVE.title?" · "+LIVE.title:""), live:true}; }
     if(t>=FILM.start && t<FILM.start+FILM.dur*1000) return {item:FILM, off:(t-FILM.start)/1000, label:FILM.label};
     var dr=drapoOff(t); if(dr!==null) return {item:DRAPO, off:dr, label:"Salut au drapeau · Hymne national"};
