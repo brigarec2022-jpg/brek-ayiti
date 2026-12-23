@@ -1216,6 +1216,7 @@
     var RERUN={"2026-12-23":["François Duvalier a-t-il réellement remporté les élections de 1957 ?",35],"2026-12-24":["Nord Alexis contre Anténor Firmin : la guerre civile haïtienne de 1902",26],"2026-12-25":["L’assassinat de Cora, la fille du Président Geffrard (1859)",19],"2026-12-26":["Toussaint Louverture : l’esclave qui a terrassé l’Empire britannique",28],"2026-12-27":["Les efforts de Kennedy pour renverser François Duvalier",38],"2026-12-28":["Comment la révolution haïtienne a rendu possible l’expansion américaine",29]};
     (function(){ var d=Math.round((Date.parse(dateKey+"T12:00:00Z")-Date.parse("2026-12-23T12:00:00Z"))/864e5); if(d<0) return;
       grid.push({start:"10:30", dur:100, name:"Cinéma RTV BREK — Cœur & Émotions", who:"Drame · film complet en français · © V Français", tag:"CINÉMA"});
+      if(new Date(dateKey+"T12:00:00Z").getUTCDay()===6) grid.push({start:"23:45", dur:15, name:"Cinéma RTV BREK — Nuits d’Horreur", who:"Film d’horreur · déconseillé aux enfants · fin des programmes après le film · © V Français", tag:"CINÉMA"});
       if(d>=7){ for(var i=grid.length-1;i>=0;i--) if(grid[i].start==="22:00"&&grid[i].tag==="CINÉMA") grid.splice(i,1);
         grid.push({start:"22:00", dur:100, name:"Cinéma RTV BREK — Frissons & Suspense", who:"Film complet en français · © V Français", tag:"CINÉMA"}); } })();
     if (dateKey === "2026-12-23") grid.push({start:"17:00", dur:110, name:"Cinéma RTV BREK — À saisir", who:"Film complet en français · © V Français", tag:"CINÉMA"});
@@ -1980,17 +1981,21 @@
     {yt:"A1ePUpClWJ8", dur:7200, title:"La Vieille Pègre sauvage", genre:"", credit:"V Français"},
     {yt:"YvYMkXw6WbA", dur:7200, title:"À saisir", genre:"", credit:"V Français"},
     {yt:"4vG6IWlf_rI", dur:7200, title:"À en perdre la tête", genre:"", credit:"V Français"} ], first:"2026-12-23", start:20*3600, win:150*60};
+  function dateKeyAdd(k,n){ var d=new Date(k+"T12:00:00Z"); d.setUTCDate(d.getUTCDate()+n); return d.toISOString().slice(0,10); }
   window.FILMS_TV=FILMS;
   function filmOff(t){ try{
       /* Playlist V Français: « Cœur & Émotions » chak maten 10:30; « Frissons & Suspense » 22:00 depi 30 desanm (lè lòt fim yo ta repete) */
       var PLS=[{h:10.5, id:"PLDJMYHBRWsiI", name:"Cœur & Émotions", from:0},{h:22, id:"PLH5MWjE-Xd8M", name:"Frissons & Suspense", from:7, skip:1 /* 1ye nan lis la = Enterre-le, deja pase 25 desanm */},
-        {h:23.75, id:"", name:"Nuits d’Horreur", from:0, sat:true} /* samdi swa sèlman, lè timoun yo ap dòmi; mete ID playlist la */];
+        {h:23.75, id:"PLQHmuSR2oqPg", name:"Nuits d’Horreur", from:0, sat:true} /* samdi swa sèlman, lè timoun yo ap dòmi; mete ID playlist la */];
       var o3=hDate(t), k3=o3.year+"-"+o3.month+"-"+o3.day, n3=(+o3.hour)*3600+(+o3.minute)*60+(+o3.second);
       var d3=Math.max(0,Math.round((Date.parse(k3+"T12:00:00Z")-Date.parse(FILMS.first+"T12:00:00Z"))/864e5));
       for(var pi=0; pi<PLS.length; pi++){ var P=PLS[pi], s3=n3-P.h*3600, kp="p"+k3+"-"+pi, dp=d3;
         if(location.hash==="#tes-fim-lis"+pi){ s3=(t/1000)%600; dp=P.from; kp="tes-p"+pi; }
         if(!P.id) continue;
-        if(P.sat){ if(new Date(k3+"T12:00:00Z").getUTCDay()!==6 && location.hash.indexOf("#tes-fim-lis")!==0) continue; dp=Math.floor(dp/7); }
+        if(P.sat){ var wd=new Date(k3+"T12:00:00Z").getUTCDay();
+          if(wd===0 && n3<4*3600 && location.hash.indexOf("#tes-fim-lis")!==0){ s3=n3+86400-P.h*3600; dp=dp-1; kp="p"+dateKeyAdd(k3,-1)+"-"+pi; } /* fim samdi swa a kontinye apre minwi */
+          else if(wd!==6 && location.hash.indexOf("#tes-fim-lis")!==0) continue;
+          dp=Math.floor(dp/7); }
         if(dp<P.from||s3<0||s3>=150*60||serDone[kp]) continue;
         var ip=serCache[kp]||(serCache[kp]={list:P.id, idx:(dp-P.from)+1+(P.skip||0), key:kp, kind:"CINÉMA · "+P.name.toUpperCase(), title:"Film complet — "+P.name, credit:"© V Français", label:"CINÉMA · "+P.name+" — © V Français (YouTube)"});
         return {item:ip, off:s3};
