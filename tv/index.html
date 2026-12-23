@@ -1882,11 +1882,35 @@
   var ytf=null;
   function ytCmd(f){ try{ ytf && ytf.contentWindow.postMessage(JSON.stringify({event:"command",func:f,args:[]}),"*"); }catch(e){} }
   function stopYt(){ if(ytf){ ytf.remove(); ytf=null; } player.style.display="block"; }
+  /* MIRE: TV a fèmen chak swa de 00:00 a 06:00 (lè Ayiti) — bann koulè, logo, lè rekòmansman ak revèy */
+  var MIRE_FEN=6, MIREITEM={src:"mire",dur:0,title:"Mire"}, mire=null, mireT=null;
+  function haitiHour(t){ try{ return parseInt(new Intl.DateTimeFormat("en-GB",{timeZone:"America/Port-au-Prince",hour:"2-digit",hourCycle:"h23"}).format(new Date(t)),10); }catch(e){ return new Date(t).getHours(); } }
+  function showMire(){
+    if(!mire){
+      mire=document.createElement("div");
+      mire.style.cssText="position:absolute;inset:0;z-index:8;background:#000;overflow:hidden;font-family:inherit;container-type:inline-size";
+      var r=function(cols,h,fl){ return '<div style="display:flex;height:'+h+'">'+cols.map(function(c,i){return '<div style="flex:'+(fl?fl[i]:1)+';background:'+c+'"></div>';}).join("")+'</div>'; };
+      mire.innerHTML=r(["#c0c0c0","#c0c000","#00c0c0","#00c000","#c000c0","#c00000","#0000c0"],"66.7%")+
+        r(["#0000c0","#131313","#c000c0","#131313","#00c0c0","#131313","#c0c0c0"],"8.3%")+
+        r(["#00214c","#fff","#32006a","#131313","#090909","#131313","#1d1d1d","#131313"],"25%",[1.25,1.25,1.25,1.25,.33,.34,.33,1])+
+        '<div style="position:absolute;left:50%;top:30.5%;transform:translate(-50%,-50%);width:16cqw;height:16cqw;border-radius:50%;background:#000;box-shadow:0 0 0 .45cqw #fff;display:flex;align-items:center;justify-content:center"><img src="/tv/logo-rtv-brek.jpg" alt="" style="width:94%;height:94%;border-radius:50%"></div>'+
+        '<div style="position:absolute;left:50%;top:52%;transform:translateX(-50%);background:rgba(0,0,0,.85);border:.22cqw solid #fff;padding:.9cqw 2.6cqw;text-align:center;color:#fff;white-space:nowrap"><div style="font-weight:900;font-size:2.4cqw;letter-spacing:.2cqw">FIN DES PROGRAMMES</div><div style="font-weight:700;font-size:1.55cqw;color:#f5c542;margin-top:.3cqw">Reprise à '+MIRE_FEN+':00 · lè Ayiti</div></div>'+
+        '<div style="position:absolute;left:3cqw;bottom:2.5cqw;font-weight:800;font-size:1.8cqw;color:#fff;letter-spacing:.15cqw">RTV BREK</div>'+
+        '<div data-clock style="position:absolute;right:3cqw;bottom:2.1cqw;font-weight:800;font-size:2.5cqw;color:#fff;background:#000;padding:.3cqw .9cqw;border:.16cqw solid #fff;font-variant-numeric:tabular-nums"></div>';
+      screen.appendChild(mire);
+    }
+    mire.style.display="block";
+    var ck=mire.querySelector("[data-clock]");
+    var tickC=function(){ try{ ck.textContent=new Intl.DateTimeFormat("fr-FR",{timeZone:"America/Port-au-Prince",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).format(new Date(now())); }catch(e){} };
+    tickC(); clearInterval(mireT); mireT=setInterval(tickC,1000);
+  }
+  function hideMire(){ if(mire){ mire.style.display="none"; clearInterval(mireT); } }
   function current(){
     var t=now();
     for(var d=0; d<DOCS.length; d++){ var D=DOCS[d]; if(t>=D.start && t<D.start+D.dur*1000) return {item:D, off:(t-D.start)/1000, label:D.label, yt:true}; }
     if(LIVE.on){ LIVEITEM.title=LIVE.title; LIVEITEM.src=LIVE.url; return {item:LIVEITEM, off:0, label:"🔴 AN DIRÈK"+(LIVE.title?" · "+LIVE.title:""), live:true}; }
     if(t>=FILM.start && t<FILM.start+FILM.dur*1000) return {item:FILM, off:(t-FILM.start)/1000, label:FILM.label};
+    if(location.hash==="#tes-mire" || haitiHour(t)<MIRE_FEN) return {item:MIREITEM, off:0, label:"RTV BREK · Fin des programmes", mire:true};
     if(t>=LOOP_FROM){
       var pos=((t-EPOCH)/1000)%LOOPDUR;
       for(var k=0;k<LOOP.length;k++){ if(pos<LOOP[k].dur) return {item:LOOP[k], off:pos, label:(LOOP[k]===GEN?"RTV BREK":"SANSIBILIZASYON BREK")+" · "+LOOP[k].title}; pos-=LOOP[k].dur; }
@@ -1934,6 +1958,8 @@
     else { hideIntro(); tag.style.display=(c.item===GEN)?"none":"block"; tag.style.opacity="1"; tag._h=setTimeout(function(){ tag.style.opacity="0"; },7000); }
     var t=document.getElementById("onair-text"); if(t) t.textContent=c.label;
     selfVol=true; player.muted=!soundOn; selfVol=false; stopHls(); stopYt();
+    if(c.mire){ try{ player.pause(); }catch(e){} player.removeAttribute("src"); player.style.display="none"; hideIntro(); tag.style.display="none"; if(btn) btn.style.display="none"; showMire(); return; }
+    hideMire();
     if(c.yt){
       try{ player.pause(); }catch(e){} player.removeAttribute("src"); player.style.display="none";
       ytf=document.createElement("iframe");
