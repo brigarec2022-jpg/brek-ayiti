@@ -1950,6 +1950,18 @@
       var it=serCache["k"+key]||(serCache["k"+key]={list:L.id, idx:(days%L.n)+1, key:"k"+key, kind:L.kind, title:L.title+" — dessin animé éducatif", credit:"© Ubongo", label:"TIMOUN · "+L.title+" — © Ubongo (YouTube)"});
       return {item:it, off:sec};
     }catch(e){ return null; } }
+  /* GRAN FIM AK SWA (20:00 lè Ayiti): yon fim konplè chak swa, sèlman soti nan chèn ki gen lisans ofisyèl (ayan dwa yo).
+     Pa gen laterè, pa gen fim pou granmoun. Mete ID playlist yo nan FILMS.lists; si lis la vid, kreno a pa parèt. */
+  var FILMS={lists:[], first:"2026-12-23", start:20*3600, win:150*60};
+  function filmOff(t){ try{
+      var L=FILMS.lists.filter(function(x){return x&&x.id;}); if(!L.length) return null;
+      var o=hDate(t), key=o.year+"-"+o.month+"-"+o.day, sec=(+o.hour)*3600+(+o.minute)*60+(+o.second)-FILMS.start;
+      if(location.hash==="#tes-fim"){ sec=(t/1000)%600; key="tes-f"; }
+      if(sec<0||sec>=FILMS.win||serDone["g"+key]) return null;
+      var d=Math.max(0,Math.round((Date.parse((key.indexOf("tes")===0?FILMS.first:key)+"T12:00:00Z")-Date.parse(FILMS.first+"T12:00:00Z"))/864e5));
+      var Ls=L[d%L.length], it=serCache["g"+key]||(serCache["g"+key]={list:Ls.id, idx:(Math.floor(d/L.length)%Ls.n)+1, key:"g"+key, kind:"GRAND FILM DU SOIR", title:"Le grand film du soir", credit:"© "+Ls.credit, label:"CINÉMA · Grand film du soir — © "+Ls.credit+" (YouTube)"});
+      return {item:it, off:sec};
+    }catch(e){ return null; } }
   /* RANPLI: pandan pa gen lòt pwogram (seri ak fim yo ap ranje), desen anime Ubongo yo pase tout jounen an youn dèyè lòt.
      Chak 2 èdtan yon lòt lis; si yon lis fini anvan, TV a pase nan swivan an otomatik. Mete FILL.on=false pou retounen nan spot yo. */
   var FILL={on:true, lists:[KIDS_GRID.wk, KIDS_GRID.we, "PL1TQMMcilbvOZJsMUz9-9mcxycW6FnuwL","PL1TQMMcilbvOvpsRFz94CobPLE8TIgQfT","PL1TQMMcilbvPb84-7jOI5Gpq5g6Xa1TnK","PL1TQMMcilbvMKEGY6QOQ9GYO3bJQNVcEy","PL1TQMMcilbvNqpqrGCMBDhk9xuj4v0Hly","PL1TQMMcilbvND8-6bXAHuQr0Czj2Q5txv","PL1TQMMcilbvMsmeVuX9Pd97U-9CiWr2tu","PL1TQMMcilbvNtSqU7geJledoxEmJXBfEa"]}, fillSkip=0;
@@ -1987,6 +1999,7 @@
     var dr=drapoOff(t); if(dr!==null) return {item:DRAPO, off:dr, label:"Salut au drapeau · Hymne national"};
     var hy=drapoOff(t,HYMNE.dur+DRAPO.dur); if(hy!==null && hy>=DRAPO.dur) return {item:HYMNE, off:hy-DRAPO.dur, label:HYMNE.label, yt:true};
     var ki=kidsOff(t); if(ki) return {item:ki.item, off:ki.off, label:ki.item.label, yt:true};
+    var gf=filmOff(t); if(gf) return {item:gf.item, off:gf.off, label:gf.item.label, yt:true};
     var se=serieOff(t); if(se) return {item:se.item, off:se.off, label:se.item.label, yt:true};
     if(location.hash==="#tes-mire" || haitiHour(t)<MIRE_FEN) return {item:MIREITEM, off:0, label:"RTV BREK · Fin des programmes", mire:true};
     if(FILL.on){ var fi=fillItem(t); if(fi) return {item:fi, off:0, label:fi.label, yt:true}; }
