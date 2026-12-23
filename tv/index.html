@@ -1903,6 +1903,7 @@
     if(!serState || !ytf || ev.source!==ytf.contentWindow) return;
     var d; try{ d=typeof ev.data==="string"?JSON.parse(ev.data):ev.data; }catch(e){ return; }
     var info=d&&d.info; if(!info) return;
+    if(serState.item.vend){ if(info.playerState===0){ serDone[serState.item.key]=true; serState=null; cur=null; tick(); } return; }
     if(serState.item.fill){ /* ranpli: kite lis la jwe youn dèyè lòt; lè lis la fini nèt, pase nan lis swivan an */
       if(info.playerState===1){ clearTimeout(serState.endT); serState.endT=null; }
       if(info.playerState===0 && !serState.endT){ serState.endT=setTimeout(function(){ fillSkip++; serState=null; cur=null; tick(); },8000); }
@@ -1955,15 +1956,16 @@
   var FILMS={lists:[], vids:[ /* {yt:"ID", dur:sekonn, title:"…", genre:"…", credit:"V Français"} */
     {yt:"QvnzUc4dAq4", dur:5544, title:"L’Extase de l’or", genre:"Action", credit:"V Français"},
     {yt:"X8-Az3H0Yew", dur:5637, title:"Le Hollandais", genre:"Western", credit:"V Français"},
-    {yt:"vGBucBQ-Sg0", dur:4803, title:"Jour de congé", genre:"Action", credit:"V Français"} ], first:"2026-12-23", start:20*3600, win:150*60};
+    {yt:"vGBucBQ-Sg0", dur:4803, title:"Jour de congé", genre:"Action", credit:"V Français"},
+    {yt:"KCQJroP199Q", dur:7200, title:"Parasite Noir", genre:"", credit:"V Français"} /* dire pa konfime: TV a detekte fen fim nan */ ], first:"2026-12-23", start:20*3600, win:150*60};
   function filmOff(t){ try{
       if(FILMS.vids.length){
         var o2=hDate(t), k2=o2.year+"-"+o2.month+"-"+o2.day, s2=(+o2.hour)*3600+(+o2.minute)*60+(+o2.second)-FILMS.start;
         var d2=Math.max(0,Math.round((Date.parse(k2+"T12:00:00Z")-Date.parse(FILMS.first+"T12:00:00Z"))/864e5));
         if(location.hash==="#tes-fim"){ s2=(t/1000)%600; d2=0; k2="tes-f"; }
         var V=FILMS.vids[d2%FILMS.vids.length];
-        if(s2<0||s2>=V.dur) return null;
-        var iv=serCache["v"+k2]||(serCache["v"+k2]={yt:V.yt, dur:V.dur, kind:"GRAND FILM DU SOIR", title:V.title+(V.genre?" · "+V.genre:""), credit:"© "+V.credit, label:"CINÉMA · "+V.title+" — © "+V.credit+" (YouTube)"});
+        if(s2<0||s2>=V.dur||serDone["v"+k2]) return null;
+        var iv=serCache["v"+k2]||(serCache["v"+k2]={yt:V.yt, dur:V.dur, key:"v"+k2, vend:true, kind:"GRAND FILM DU SOIR", title:V.title+(V.genre?" · "+V.genre:""), credit:"© "+V.credit, label:"CINÉMA · "+V.title+" — © "+V.credit+" (YouTube)"});
         return {item:iv, off:s2};
       }
       var L=FILMS.lists.filter(function(x){return x&&x.id;}); if(!L.length) return null;
@@ -2070,8 +2072,9 @@
       if(c.item.list){
         ytf.src="https://www.youtube-nocookie.com/embed/videoseries?list="+c.item.list+"&index="+(c.item.idx-1)+"&autoplay=1&mute="+(soundOn?0:1)+"&playsinline=1&rel=0&modestbranding=1&enablejsapi=1";
         serWatch(c);
-      } else
-      ytf.src="https://www.youtube-nocookie.com/embed/"+c.item.yt+"?autoplay=1&mute="+(soundOn?0:1)+"&playsinline=1&rel=0&modestbranding=1&enablejsapi=1&start="+Math.floor(c.off);
+      } else {
+      if(c.item.vend) serWatch(c);
+      ytf.src="https://www.youtube-nocookie.com/embed/"+c.item.yt+"?autoplay=1&mute="+(soundOn?0:1)+"&playsinline=1&rel=0&modestbranding=1&enablejsapi=1&start="+Math.floor(c.off); }
       ytf.allow="autoplay; encrypted-media; picture-in-picture; fullscreen"; ytf.setAttribute("allowfullscreen","");
       ytf.style.cssText="position:absolute;inset:0;width:100%;height:100%;border:0;z-index:5;background:#000";
       ytf.onload=function(){ if(soundOn){ ytCmd("unMute"); ytCmd("playVideo"); } };
