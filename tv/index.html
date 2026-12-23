@@ -1904,7 +1904,7 @@
     var sm=screen.clientWidth<600;
     intro.innerHTML='<div style="display:inline-block;background:#c8102e;color:#fff;font-weight:800;letter-spacing:'+(sm?'1px':'3px')+';font-size:'+(sm?'8px':'12px')+';padding:'+(sm?'3px 7px':'4px 10px')+';border-radius:4px">RTV BREK PREZANTE · '+(it.kind||"DOCUMENTAIRE")+'</div>'+
       '<div style="margin-top:8px;background:rgba(0,0,0,.66);border-left:5px solid #f5c542;padding:'+(sm?'7px 10px':'12px 18px')+';border-radius:6px"><div style="color:#fff;font-weight:800;font-size:'+(sm?'12px':'24px')+';line-height:1.2">'+(it.title||c.label)+'</div>'+
-      (it.credit?'<div style="color:#f5c542;font-weight:600;font-size:'+(sm?'10px':'14px')+';margin-top:5px">'+it.credit+'</div>':'')+'</div>';
+      (it.credit?'<div style="color:#f5c542;font-weight:600;font-size:'+(sm?'10px':'14px')+';margin-top:5px">'+it.credit+'</div>':'')+(it.note?'<div style="color:#e9e2d0;font-style:italic;font-weight:500;font-size:'+(sm?'9px':'13px')+';margin-top:7px;border-top:1px solid rgba(255,255,255,.2);padding-top:6px">'+it.note+'</div>':'')+'</div>';
     setTimeout(function(){ intro.style.opacity="1"; },(c.off||0)<1?1200:50);
     introT=setTimeout(function(){ intro.style.opacity="0"; }, left*1000);
   }
