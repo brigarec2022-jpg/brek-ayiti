@@ -2064,7 +2064,8 @@
     for(var d=0; d<DOCS.length; d++){ var D=DOCS[d]; if(t>=D.start && t<D.start+D.dur*1000) return {item:D, off:(t-D.start)/1000, label:D.label, yt:true};
       var R=D.start+18*3600e3; /* redifizyon nan demen a 13:00 */ if(t>=R && t<R+D.dur*1000){ D._r=D._r||{yt:D.yt, dur:D.dur, kind:"DOCUMENTAIRE · REDIFFUSION", title:D.title, credit:D.credit, label:"REDIFFUSION · "+D.label}; return {item:D._r, off:(t-R)/1000, label:D._r.label, yt:true}; } }
     if(LIVE.on){ LIVEITEM.title=LIVE.title; LIVEITEM.src=LIVE.url; return {item:LIVEITEM, off:0, label:"🔴 AN DIRÈK"+(LIVE.title?" · "+LIVE.title:""), live:true}; }
-    if(t<progUntil || location.hash==="#tes-pwogram") return {item:PROGITEM, off:0, label:"RTV BREK · À suivre", prog:true};
+    if(location.hash==="#tes-pwogram" && !window.__progTested){ window.__progTested=1; progUntil=t+PROG_SEC*1000; try{ history.replaceState(null,"",location.pathname); }catch(e){} }
+    if(t<progUntil) return {item:PROGITEM, off:0, label:"RTV BREK · À suivre", prog:true};
     if(t>=FILM.start && t<FILM.start+FILM.dur*1000) return {item:FILM, off:(t-FILM.start)/1000, label:FILM.label};
     var dr=drapoOff(t); if(dr!==null) return {item:DRAPO, off:dr, label:"Salut au drapeau · Hymne national"};
     var hy=drapoOff(t,HYMNE.dur+DRAPO.dur); if(hy!==null && hy>=DRAPO.dur) return {item:HYMNE, off:hy-DRAPO.dur, label:HYMNE.label, yt:true};
