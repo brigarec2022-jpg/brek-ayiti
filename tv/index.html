@@ -1176,6 +1176,8 @@
      samdi 20h00 grand film L'Atalante, dimanch 17h00 série classique
      Judex, 20h00 grand film Le Transporteur, avec Jason Statham. Lè a se randevou a :
      fim yo rete disponib nan station an tout tan. */
+  /* Salut au drapeau: lendi rive vandredi a 8:00 */
+  [1,2,3,4,5].forEach(function(d){ (WEEKLY[d]=WEEKLY[d]||[]).unshift({start:"08:00", dur:1, name:"Salut au drapeau", who:"Hymne national · chaque matin du lundi au vendredi", tag:"DRAPO"}); });
   var WEEK_CINEMA = {
     0:{slug:"judex", dayHt:"Dimanch", dayFr:"dimanche", start:"17:00", genre:"Série classique", short:"Judex", total:1329, title:"Judex — série classique du dimanche", shareTitle:"Cinéma RTV BREK — Judex, série classique du dimanche 17h00"},
     1:{slug:"charade", dayHt:"Lendi", dayFr:"lundi", start:"20:00", genre:"Policier · comédie", short:"Charade", total:6525, title:"Charade", shareTitle:"Cinéma RTV BREK — Charade, Cary Grant et Audrey Hepburn, 1963, en français"},
@@ -1884,6 +1886,10 @@
   function stopYt(){ if(ytf){ ytf.remove(); ytf=null; } player.style.display="block"; }
   /* MIRE: TV a fèmen chak swa de 00:00 a 06:00 (lè Ayiti) — bann koulè, logo, lè rekòmansman ak revèy */
   var MIRE_FEN=6, MIREITEM={src:"mire",dur:0,title:"Mire"}, mire=null, mireT=null;
+  var DRAPO={src:"/tv/spots/salut-au-drapeau.mp4", dur:41.0, title:"Salut au drapeau"};
+  function drapoOff(t){ try{ var f=new Intl.DateTimeFormat("en-GB",{timeZone:"America/Port-au-Prince",weekday:"short",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).formatToParts(new Date(t)), o={}; f.forEach(function(x){o[x.type]=x.value;});
+      if(location.hash==="#tes-drapo") return ((t/1000)%60<41)?(t/1000)%60:null;
+      if(["Mon","Tue","Wed","Thu","Fri"].indexOf(o.weekday)<0) return null; var sec=(+o.hour)*3600+(+o.minute)*60+(+o.second)-8*3600; return (sec>=0&&sec<DRAPO.dur)?sec:null; }catch(e){ return null; } }
   function haitiHour(t){ try{ return parseInt(new Intl.DateTimeFormat("en-GB",{timeZone:"America/Port-au-Prince",hour:"2-digit",hourCycle:"h23"}).format(new Date(t)),10); }catch(e){ return new Date(t).getHours(); } }
   function showMire(){
     if(!mire){
@@ -1910,6 +1916,7 @@
     for(var d=0; d<DOCS.length; d++){ var D=DOCS[d]; if(t>=D.start && t<D.start+D.dur*1000) return {item:D, off:(t-D.start)/1000, label:D.label, yt:true}; }
     if(LIVE.on){ LIVEITEM.title=LIVE.title; LIVEITEM.src=LIVE.url; return {item:LIVEITEM, off:0, label:"🔴 AN DIRÈK"+(LIVE.title?" · "+LIVE.title:""), live:true}; }
     if(t>=FILM.start && t<FILM.start+FILM.dur*1000) return {item:FILM, off:(t-FILM.start)/1000, label:FILM.label};
+    var dr=drapoOff(t); if(dr!==null) return {item:DRAPO, off:dr, label:"Salut au drapeau · Hymne national"};
     if(location.hash==="#tes-mire" || haitiHour(t)<MIRE_FEN) return {item:MIREITEM, off:0, label:"RTV BREK · Fin des programmes", mire:true};
     if(t>=LOOP_FROM){
       var pos=((t-EPOCH)/1000)%LOOPDUR;
