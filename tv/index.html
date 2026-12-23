@@ -1952,7 +1952,9 @@
     }catch(e){ return null; } }
   /* GRAN FIM AK SWA (20:00 lè Ayiti): yon fim konplè chak swa, sèlman soti nan chèn ki gen lisans ofisyèl (ayan dwa yo).
      Pa gen laterè, pa gen fim pou granmoun. Mete ID playlist yo nan FILMS.lists; si lis la vid, kreno a pa parèt. */
-  var FILMS={lists:[], vids:[ /* {yt:"ID", dur:sekonn, title:"…", genre:"…", credit:"V Français"} */ ], first:"2026-12-23", start:20*3600, win:150*60};
+  var FILMS={lists:[], vids:[ /* {yt:"ID", dur:sekonn, title:"…", genre:"…", credit:"V Français"} */
+    {yt:"QvnzUc4dAq4", dur:5544, title:"L’Extase de l’or", genre:"Action", credit:"V Français"},
+    {yt:"X8-Az3H0Yew", dur:5637, title:"Le Hollandais", genre:"Western", credit:"V Français"} ], first:"2026-12-23", start:20*3600, win:150*60};
   function filmOff(t){ try{
       if(FILMS.vids.length){
         var o2=hDate(t), k2=o2.year+"-"+o2.month+"-"+o2.day, s2=(+o2.hour)*3600+(+o2.minute)*60+(+o2.second)-FILMS.start;
