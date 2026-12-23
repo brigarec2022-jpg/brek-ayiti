@@ -2031,7 +2031,7 @@
     tickC(); clearInterval(mireT); mireT=setInterval(tickC,1000);
   }
   /* KAT « À SUIVRE »: apre chak fim, pwogram TV a parèt sou ekran an pandan 25 segonn */
-  var PROGITEM={src:"prog",dur:0,title:"Programme"}, progUntil=0, progEl=null, progT=null, PROG_SEC=25;
+  var PROGITEM={src:"prog",dur:0,title:"Programme"}, progAud=null, progUntil=0, progEl=null, progT=null, PROG_SEC=25;
   function showProg(){
     if(!progEl){ progEl=document.createElement("div"); progEl.style.cssText="position:absolute;inset:0;z-index:8;overflow:hidden;font-family:inherit;container-type:inline-size;color:#fff;background:radial-gradient(120% 90% at 85% 0%,#1d3a8a 0%,#0b1636 45%,#050a1c 100%)"; screen.appendChild(progEl); }
     var L=(window.__nextProgs?window.__nextProgs(5):[]);
@@ -2051,11 +2051,13 @@
       '<div style="position:absolute;left:5cqw;right:5cqw;bottom:2.6cqw;display:flex;align-items:center;gap:1.2cqw;font-size:1.35cqw;color:#9fb2e8;font-weight:700"><span>Programme complet : brek-ayiti.pages.dev/tv</span><span style="flex:1"></span><span>Lè Ayiti</span></div>'+
       '<div data-bar style="position:absolute;left:0;bottom:0;height:.5cqw;width:100%;background:#f5c542;transform-origin:left;transform:scaleX(1);transition:transform '+PROG_SEC+'s linear"></div>';
     progEl.style.display="block";
+    /* Mizik « RTV Brek Interlude » anba kat la (25 s, fondi nan fen an), respekte chwa son telespektatè a */
+    try{ if(!progAud){ progAud=new Audio("/tv/spots/interlude-a-suivre.mp3"); progAud.preload="auto"; } progAud.currentTime=0; progAud.volume=0.9; progAud.muted=!soundOn; var pq=progAud.play(); if(pq&&pq.catch) pq.catch(function(){}); }catch(e){}
     var ck=progEl.querySelector("[data-clock]"), tc=function(){ try{ ck.textContent=new Intl.DateTimeFormat("fr-FR",{timeZone:"America/Port-au-Prince",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(new Date(now())); }catch(e){} };
     tc(); clearInterval(progT); progT=setInterval(tc,1000);
     requestAnimationFrame(function(){ requestAnimationFrame(function(){ progEl.querySelectorAll("[data-r]").forEach(function(r){ r.style.opacity="1"; r.style.transform="none"; }); var b=progEl.querySelector("[data-bar]"); if(b) b.style.transform="scaleX(0)"; }); });
   }
-  function hideProg(){ if(progEl){ progEl.style.display="none"; clearInterval(progT); } }
+  function hideProg(){ if(progEl){ progEl.style.display="none"; clearInterval(progT); } try{ if(progAud){ progAud.pause(); } }catch(e){} }
   function hideMire(){ if(mire){ mire.style.display="none"; clearInterval(mireT); } }
   function current(){
     var t=now();
@@ -2099,7 +2101,7 @@
     if(!btn){
       btn=document.createElement("button"); btn.type="button"; btn.textContent="🔇"; btn.title="Touche ekran an pou son an"; btn.setAttribute("aria-label","Aktive son an");
       btn.style.cssText="position:absolute;z-index:7;right:8px;bottom:56px;width:30px;height:30px;padding:0;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:15px;line-height:30px;cursor:pointer;opacity:.75;transition:opacity .8s";
-      var sonOn=function(){ if(!needTap) return; needTap=false; var was=soundOn&&!player.muted; soundOn=true; try{localStorage.setItem("rtvSon","1")}catch(e){} selfVol=true; player.muted=false; selfVol=false; ytCmd("unMute"); if(!was){ ytCmd("playVideo"); var q=player.play(); if(q&&q.catch) q.catch(function(){}); } btn.style.display="none"; };
+      var sonOn=function(){ if(!needTap) return; needTap=false; var was=soundOn&&!player.muted; soundOn=true; try{localStorage.setItem("rtvSon","1")}catch(e){} selfVol=true; player.muted=false; selfVol=false; ytCmd("unMute"); try{ if(progAud && progEl && progEl.style.display==="block"){ progAud.muted=false; if(progAud.paused){ var pa=progAud.play(); if(pa&&pa.catch) pa.catch(function(){}); } } }catch(e){} if(!was){ ytCmd("playVideo"); var q=player.play(); if(q&&q.catch) q.catch(function(){}); } btn.style.display="none"; };
       btn.onclick=function(e){ e.stopPropagation(); needTap=true; sonOn(); };
       screen.addEventListener("click", sonOn); screen.addEventListener("touchend", sonOn, {passive:true});
       setTimeout(function(){ btn.style.opacity="0"; btn.style.pointerEvents="none"; }, 6000);
