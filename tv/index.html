@@ -1221,6 +1221,7 @@
     }
     if (dateKey === "2026-12-22") grid.push({start:"19:00", dur:35, name:"Documentaire — François Duvalier a-t-il réellement remporté les élections de 1957 ?", who:"© DigitekMedia", tag:"DOCUMENTAIRE"});
     if (dateKey === "2026-12-23") grid.push({start:"19:00", dur:26, name:"Documentaire — Nord Alexis contre Anténor Firmin : la guerre civile haïtienne de 1902", who:"© DigitekMedia", tag:"DOCUMENTAIRE"});
+    (function(){ var n=Math.round((Date.parse(dateKey+"T12:00:00Z")-Date.parse("2026-12-24T12:00:00Z"))/864e5)+1; if(n>=1&&n<=32) grid.push({start:"18:00", dur:30, name:"Histoire d'Haïti — épisode "+n, who:"Série documentaire · © DigitekMedia · chaque jour à 18h00", tag:"SÉRIE HISTOIRE"}); })();
     if (dateKey === "2026-12-24") grid.push({start:"19:00", dur:19, name:"Documentaire — L’assassinat de Cora, la fille du Président Geffrard (1859)", who:"© DigitekMedia", tag:"DOCUMENTAIRE"});
     if (dateKey === "2026-12-25") grid.push({start:"19:00", dur:28, name:"Documentaire — Toussaint Louverture : l’esclave qui a terrassé l’Empire britannique", who:"© DigitekMedia", tag:"DOCUMENTAIRE"});
     if (dateKey === "2026-12-26") grid.push({start:"19:00", dur:38, name:"Documentaire — Les efforts de Kennedy pour renverser François Duvalier", who:"© DigitekMedia", tag:"DOCUMENTAIRE"});
@@ -1888,8 +1889,23 @@
   ];
   if(location.hash==="#tes-dokimante"){ DOCS[1].start=Date.now(); } if(location.hash==="#tes-dokimante-2"){ DOCS[2].start=Date.now(); } if(location.hash==="#tes-dokimante-3"){ DOCS[3].start=Date.now(); } if(location.hash==="#tes-dokimante-4"){ DOCS[4].start=Date.now(); } if(location.hash==="#tes-dokimante-5"){ DOCS[5].start=Date.now(); } /* tès: brek-ayiti.pages.dev/tv/#tes-dokimante */
   var ytf=null;
+  var serState=null;
+  function serWatch(c){ serState={item:c.item, want:c.item.idx-1, off:c.off, seeked:false, started:false};
+    var hello=function(){ try{ ytf && ytf.contentWindow.postMessage(JSON.stringify({event:"listening",id:1,channel:"widget"}),"*"); }catch(e){} };
+    setTimeout(hello,800); setTimeout(hello,2000); setTimeout(hello,4000); }
+  window.addEventListener("message",function(ev){
+    if(!serState || !ytf || ev.source!==ytf.contentWindow) return;
+    var d; try{ d=typeof ev.data==="string"?JSON.parse(ev.data):ev.data; }catch(e){ return; }
+    var info=d&&d.info; if(!info) return;
+    if(typeof info.playlistIndex==="number"){
+      if(!serState.started){ if(info.playlistIndex!==serState.want){ ytf.contentWindow.postMessage(JSON.stringify({event:"command",func:"playVideoAt",args:[serState.want]}),"*"); return; } serState.started=true; }
+      else if(info.playlistIndex!==serState.want){ serDone[serState.item.key]=true; serState=null; cur=null; tick(); return; }
+    }
+    if(serState.started && !serState.seeked && serState.off>8 && info.playerState===1){ serState.seeked=true; ytf.contentWindow.postMessage(JSON.stringify({event:"command",func:"seekTo",args:[serState.off,true]}),"*"); }
+    if(serState.started && info.playerState===0){ serDone[serState.item.key]=true; serState=null; cur=null; tick(); }
+  });
   function ytCmd(f){ try{ ytf && ytf.contentWindow.postMessage(JSON.stringify({event:"command",func:f,args:[]}),"*"); }catch(e){} }
-  function stopYt(){ if(ytf){ ytf.remove(); ytf=null; } player.style.display="block"; }
+  function stopYt(){ serState=null; if(ytf){ ytf.remove(); ytf=null; } player.style.display="block"; }
   /* MIRE: TV a fèmen chak swa de 00:00 a 06:00 (lè Ayiti) — bann koulè, logo, lè rekòmansman ak revèy */
   var MIRE_FEN=6, MIREITEM={src:"mire",dur:0,title:"Mire"}, mire=null, mireT=null;
   var DRAPO={src:"/tv/spots/salut-au-drapeau.mp4?v=2", dur:41.0, title:"Salut au drapeau"};
@@ -1897,6 +1913,17 @@
   function drapoOff(t,len){ len=len||DRAPO.dur; try{ var f=new Intl.DateTimeFormat("en-GB",{timeZone:"America/Port-au-Prince",weekday:"short",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).formatToParts(new Date(t)), o={}; f.forEach(function(x){o[x.type]=x.value;});
       if(location.hash==="#tes-drapo"){ var q=(t/1000)%240; return q<len?q:null; }
       if(["Mon","Tue","Wed","Thu","Fri"].indexOf(o.weekday)<0) return null; var sec=(+o.hour)*3600+(+o.minute)*60+(+o.second)-8*3600; return (sec>=0&&sec<len)?sec:null; }catch(e){ return null; } }
+  /* SERI « Histoire d'Haïti » (playlist DigitekMedia): yon epizòd chak jou a 18:00, nan lòd playlist la, apati jedi 24 desanm */
+  var SERI={list:"PL0_x9_rkQ4NzAVbyZsZx7ukgDqS5eQ0pO", first:"2026-12-24", hour:18, win:58*60, max:32}, serCache={}, serDone={};
+  function hDate(t){ var f=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Port-au-Prince",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).formatToParts(new Date(t)),o={}; f.forEach(function(x){o[x.type]=x.value;}); return o; }
+  function serieOff(t){ try{
+      var o=hDate(t), key=o.year+"-"+o.month+"-"+o.day, sec=(+o.hour-SERI.hour)*3600+(+o.minute)*60+(+o.second);
+      var n=Math.round((Date.parse(key+"T12:00:00Z")-Date.parse(SERI.first+"T12:00:00Z"))/864e5)+1;
+      if(location.hash==="#tes-seri"){ sec=(t/1000)%600; n=1; key="tes"; }
+      if(n<1||n>SERI.max||sec<0||sec>=SERI.win||serDone[key]) return null;
+      var it=serCache[key]||(serCache[key]={list:SERI.list, idx:n, key:key, kind:"HISTOIRE D'HAÏTI", title:"Histoire d'Haïti — épisode "+n, credit:"© DigitekMedia", label:"Histoire d'Haïti — épisode "+n+" — © DigitekMedia (YouTube)"});
+      return {item:it, off:sec};
+    }catch(e){ return null; } }
   function haitiHour(t){ try{ return parseInt(new Intl.DateTimeFormat("en-GB",{timeZone:"America/Port-au-Prince",hour:"2-digit",hourCycle:"h23"}).format(new Date(t)),10); }catch(e){ return new Date(t).getHours(); } }
   function showMire(){
     if(!mire){
@@ -1925,6 +1952,7 @@
     if(t>=FILM.start && t<FILM.start+FILM.dur*1000) return {item:FILM, off:(t-FILM.start)/1000, label:FILM.label};
     var dr=drapoOff(t); if(dr!==null) return {item:DRAPO, off:dr, label:"Salut au drapeau · Hymne national"};
     var hy=drapoOff(t,HYMNE.dur+DRAPO.dur); if(hy!==null && hy>=DRAPO.dur) return {item:HYMNE, off:hy-DRAPO.dur, label:HYMNE.label, yt:true};
+    var se=serieOff(t); if(se) return {item:se.item, off:se.off, label:se.item.label, yt:true};
     if(location.hash==="#tes-mire" || haitiHour(t)<MIRE_FEN) return {item:MIREITEM, off:0, label:"RTV BREK · Fin des programmes", mire:true};
     if(t>=LOOP_FROM){
       var pos=((t-EPOCH)/1000)%LOOPDUR;
@@ -1978,6 +2006,10 @@
     if(c.yt){
       try{ player.pause(); }catch(e){} player.removeAttribute("src"); player.style.display="none";
       ytf=document.createElement("iframe");
+      if(c.item.list){
+        ytf.src="https://www.youtube-nocookie.com/embed/videoseries?list="+c.item.list+"&index="+(c.item.idx-1)+"&autoplay=1&mute="+(soundOn?0:1)+"&playsinline=1&rel=0&modestbranding=1&enablejsapi=1";
+        serWatch(c);
+      } else
       ytf.src="https://www.youtube-nocookie.com/embed/"+c.item.yt+"?autoplay=1&mute="+(soundOn?0:1)+"&playsinline=1&rel=0&modestbranding=1&enablejsapi=1&start="+Math.floor(c.off);
       ytf.allow="autoplay; encrypted-media; picture-in-picture; fullscreen"; ytf.setAttribute("allowfullscreen","");
       ytf.style.cssText="position:absolute;inset:0;width:100%;height:100%;border:0;z-index:5;background:#000";
