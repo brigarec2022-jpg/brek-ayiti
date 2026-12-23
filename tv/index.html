@@ -1178,6 +1178,8 @@
      fim yo rete disponib nan station an tout tan. */
   /* Salut au drapeau: lendi rive vandredi a 8:00 */
   [1,2,3,4,5].forEach(function(d){ (WEEKLY[d]=WEEKLY[d]||[]).unshift({start:"08:00", dur:4, name:"Salut au drapeau · Hymne au Drapeau", who:"La Dessalinienne, puis Hymne au Drapeau (interprétation R. J. N.) · chaque matin du lundi au vendredi", tag:"DRAPO"}); });
+  /* Pwogram timoun (Ubongo, an fransè): playlist yo — mete ID a, liy nan grid la parèt otomatik */
+  var KIDS_GRID=window.KIDS_GRID={wk:"", we:""};
   var WEEK_CINEMA = {
     0:{slug:"judex", dayHt:"Dimanch", dayFr:"dimanche", start:"17:00", genre:"Série classique", short:"Judex", total:1329, title:"Judex — série classique du dimanche", shareTitle:"Cinéma RTV BREK — Judex, série classique du dimanche 17h00"},
     1:{slug:"charade", dayHt:"Lendi", dayFr:"lundi", start:"20:00", genre:"Policier · comédie", short:"Charade", total:6525, title:"Charade", shareTitle:"Cinéma RTV BREK — Charade, Cary Grant et Audrey Hepburn, 1963, en français"},
@@ -1226,6 +1228,9 @@
     if (dateKey === "2026-12-25") grid.push({start:"19:00", dur:28, name:"Documentaire — Toussaint Louverture : l’esclave qui a terrassé l’Empire britannique", who:"© DigitekMedia", tag:"DOCUMENTAIRE"});
     if (dateKey === "2026-12-26") grid.push({start:"19:00", dur:38, name:"Documentaire — Les efforts de Kennedy pour renverser François Duvalier", who:"© DigitekMedia", tag:"DOCUMENTAIRE"});
     if (dateKey === "2026-12-27") grid.push({start:"19:00", dur:29, name:"Documentaire — Comment la révolution haïtienne a rendu possible l’expansion américaine", who:"© DigitekMedia", tag:"DOCUMENTAIRE"});
+    if (KIDS_GRID[day===0||day===6?"we":"wk"]) grid.push(day===0||day===6
+      ? {start:"08:05", dur:25, name:"Akili and Me — dessin animé éducatif (3 à 6 ans)", who:"Lettres, chiffres, dessin · © Ubongo · samedi et dimanche", tag:"TIMOUN"}
+      : {start:"08:05", dur:25, name:"Les P’tits Ubongo — dessin animé éducatif", who:"Maths, sciences, vie quotidienne · © Ubongo · du lundi au vendredi après le Salut au drapeau", tag:"TIMOUN"});
     var cine = WEEK_CINEMA[day];
     if (cine) grid.push({
       start: cine.start, dur: Math.ceil(cine.total / 60),
@@ -1925,6 +1930,19 @@
       var it=serCache[key]||(serCache[key]={list:SERI.list, idx:SERI.order[n-1]+1, key:key, kind:"HISTOIRE D'HAÏTI", title:"Histoire d'Haïti — "+SERI.ep[n-1], credit:"© DigitekMedia", label:"Histoire d'Haïti — "+SERI.ep[n-1]+" — © DigitekMedia (YouTube)"});
       return {item:it, off:sec};
     }catch(e){ return null; } }
+  /* TIMOUN 8:05 (lè Ayiti): semèn = Les P'tits Ubongo, wikenn = Akili and Me; yon epizòd diferan chak jou, nan lòd playlist la */
+  var KIDS_GRID=window.KIDS_GRID||{};
+  var KIDS={first:"2026-12-24", start:8*3600+5*60, win:30*60};
+  function kidsOff(t){ try{
+      var o=hDate(t), key=o.year+"-"+o.month+"-"+o.day, d=new Date(key+"T12:00:00Z").getUTCDay(), we=(d===0||d===6);
+      var L=we?{id:KIDS_GRID.we,n:20,kind:"AKILI AND ME",title:"Akili and Me"}:{id:KIDS_GRID.wk,n:27,kind:"LES P’TITS UBONGO",title:"Les P’tits Ubongo"};
+      var sec=(+o.hour)*3600+(+o.minute)*60+(+o.second)-KIDS.start;
+      if(location.hash==="#tes-timoun"){ sec=(t/1000)%600; key="tes-k"; }
+      if(!L.id || sec<0 || sec>=KIDS.win || serDone["k"+key]) return null;
+      var days=Math.max(0,Math.round((Date.parse(key.indexOf("tes")===0?KIDS.first+"T12:00:00Z":key+"T12:00:00Z")-Date.parse(KIDS.first+"T12:00:00Z"))/864e5));
+      var it=serCache["k"+key]||(serCache["k"+key]={list:L.id, idx:(days%L.n)+1, key:"k"+key, kind:L.kind, title:L.title+" — dessin animé éducatif", credit:"© Ubongo", label:"TIMOUN · "+L.title+" — © Ubongo (YouTube)"});
+      return {item:it, off:sec};
+    }catch(e){ return null; } }
   function haitiHour(t){ try{ return parseInt(new Intl.DateTimeFormat("en-GB",{timeZone:"America/Port-au-Prince",hour:"2-digit",hourCycle:"h23"}).format(new Date(t)),10); }catch(e){ return new Date(t).getHours(); } }
   function showMire(){
     if(!mire){
@@ -1953,6 +1971,7 @@
     if(t>=FILM.start && t<FILM.start+FILM.dur*1000) return {item:FILM, off:(t-FILM.start)/1000, label:FILM.label};
     var dr=drapoOff(t); if(dr!==null) return {item:DRAPO, off:dr, label:"Salut au drapeau · Hymne national"};
     var hy=drapoOff(t,HYMNE.dur+DRAPO.dur); if(hy!==null && hy>=DRAPO.dur) return {item:HYMNE, off:hy-DRAPO.dur, label:HYMNE.label, yt:true};
+    var ki=kidsOff(t); if(ki) return {item:ki.item, off:ki.off, label:ki.item.label, yt:true};
     var se=serieOff(t); if(se) return {item:se.item, off:se.off, label:se.item.label, yt:true};
     if(location.hash==="#tes-mire" || haitiHour(t)<MIRE_FEN) return {item:MIREITEM, off:0, label:"RTV BREK · Fin des programmes", mire:true};
     if(t>=LOOP_FROM){
