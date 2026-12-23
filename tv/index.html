@@ -1841,7 +1841,9 @@
 
   var player=document.getElementById("player"), screen=document.getElementById("screen");
   if(!player||!screen) return;
-  var cur=null, soundOn=false, btn=null, tag=null;
+  var cur=null, soundOn=false, btn=null, tag=null, selfVol=false, needTap=true;
+  /* Son an: si moun nan louvri son an (bouton, touche ekran an, oswa kontwòl videyo a), li rete louvri pou tout spot ak emisyon k ap swiv yo */
+  player.addEventListener("volumechange",function(){ if(selfVol) return; soundOn=!player.muted; try{localStorage.setItem("rtvSon",soundOn?"1":"0")}catch(e){} if(soundOn&&btn) btn.style.display="none"; });
 
   function now(){ return Date.now(); }
   /* MÒD AN DIRÈK (HLS .m3u8, pa egz. OBS) — kontwole pa /tv/live.json {"on":true,"url":"…m3u8","title":"…"}
@@ -1913,8 +1915,8 @@
     if(!btn){
       btn=document.createElement("button"); btn.type="button"; btn.textContent="🔇"; btn.title="Touche ekran an pou son an"; btn.setAttribute("aria-label","Aktive son an");
       btn.style.cssText="position:absolute;z-index:7;right:8px;bottom:56px;width:30px;height:30px;padding:0;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:15px;line-height:30px;cursor:pointer;opacity:.75;transition:opacity .8s";
-      var sonOn=function(){ if(soundOn) return; soundOn=true; player.muted=false; ytCmd("unMute"); ytCmd("playVideo"); var q=player.play(); if(q&&q.catch) q.catch(function(){}); btn.style.display="none"; };
-      btn.onclick=function(e){ e.stopPropagation(); sonOn(); };
+      var sonOn=function(){ if(!needTap) return; needTap=false; var was=soundOn&&!player.muted; soundOn=true; try{localStorage.setItem("rtvSon","1")}catch(e){} selfVol=true; player.muted=false; selfVol=false; ytCmd("unMute"); if(!was){ ytCmd("playVideo"); var q=player.play(); if(q&&q.catch) q.catch(function(){}); } btn.style.display="none"; };
+      btn.onclick=function(e){ e.stopPropagation(); needTap=true; sonOn(); };
       screen.addEventListener("click", sonOn); screen.addEventListener("touchend", sonOn, {passive:true});
       setTimeout(function(){ btn.style.opacity="0"; btn.style.pointerEvents="none"; }, 6000);
       screen.appendChild(btn);
@@ -1931,7 +1933,7 @@
     if(c.yt || c.item===FILM){ tag.style.display="none"; showIntro(c); }
     else { hideIntro(); tag.style.display=(c.item===GEN)?"none":"block"; tag.style.opacity="1"; tag._h=setTimeout(function(){ tag.style.opacity="0"; },7000); }
     var t=document.getElementById("onair-text"); if(t) t.textContent=c.label;
-    player.muted=!soundOn; stopHls(); stopYt();
+    selfVol=true; player.muted=!soundOn; selfVol=false; stopHls(); stopYt();
     if(c.yt){
       try{ player.pause(); }catch(e){} player.removeAttribute("src"); player.style.display="none";
       ytf=document.createElement("iframe");
@@ -1956,7 +1958,10 @@
     player.src=c.item.src; player.preload="auto";
     var off=c.off;
     player.addEventListener("loadedmetadata",function(){ try{ if(off>2) player.currentTime=Math.min(off,(player.duration||c.item.dur)-1);}catch(e){} },{once:true});
-    var p=player.play(); if(p&&p.catch) p.catch(function(){});
+    var p=player.play(); if(p&&p.catch) p.catch(function(err){
+      if(soundOn && err && err.name==="NotAllowedError"){ selfVol=true; player.muted=true; selfVol=false; var p2=player.play(); if(p2&&p2.catch) p2.catch(function(){});
+        needTap=true; if(btn){ btn.style.display="block"; btn.style.opacity=".85"; btn.style.pointerEvents="auto"; } }
+    });
   }
   player.addEventListener("ended",function(){ if(cur===LIVEITEM){ LIVE.on=false; stopHls(); } cur=null; tick(); });
   player.addEventListener("error",function(){ if(cur===LIVEITEM){ LIVE.on=false; stopHls(); cur=null; setTimeout(tick,500); } });
