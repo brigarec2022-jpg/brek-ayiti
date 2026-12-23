@@ -1473,6 +1473,14 @@
   }
   /* pwogram jodi a antre nan segman PWOGRAM la, san koupe segman k ap woule a */
   var lastProgKey = "";
+  /* Pou kat « À suivre » apre yon fim: pwochen pwogram yo (san blòk desen anime yo), ak demen si jounen an fini */
+  window.__nextProgs = function(n){
+    var now=new Date(), hp=haitiParts(now), nm=hp.h*60+hp.m, out=[];
+    var keep=function(x){ return !/^Dessins animés éducatifs —/.test(x.name); };
+    todaysGrid(hp.day,hp.dateKey).forEach(function(x){ if(keep(x) && toMin(x.start)>=nm) out.push({start:x.start,name:x.name,tag:x.tag||"",when:""}); });
+    if(out.length<n){ todaysGrid((hp.day+1)%7, dateKeyPlus(hp.dateKey,1)).forEach(function(x){ if(keep(x) && out.length<n) out.push({start:x.start,name:x.name,tag:x.tag||"",when:"Demain"}); }); }
+    return out.slice(0,n);
+  };
   window.__buildTicker = function(grid, currentIdx, nextIdx){
     var key = grid.map(function(g){ return g.start + g.name; }).join("|") + "#" + currentIdx + "#" + nextIdx;
     if (key === lastProgKey) return;
@@ -1901,7 +1909,7 @@
     if(!serState || !ytf || ev.source!==ytf.contentWindow) return;
     var d; try{ d=typeof ev.data==="string"?JSON.parse(ev.data):ev.data; }catch(e){ return; }
     var info=d&&d.info; if(!info) return;
-    if(serState.item.vend){ if(info.playerState===0){ serDone[serState.item.key]=true; serState=null; cur=null; tick(); } return; }
+    if(serState.item.vend){ if(info.playerState===0){ serDone[serState.item.key]=true; serState=null; progUntil=now()+PROG_SEC*1000; cur=null; tick(); } return; }
     if(serState.item.fill){ /* ranpli: kite lis la jwe youn dèyè lòt; lè lis la fini nèt, pase nan lis swivan an */
       if(info.playerState===1){ clearTimeout(serState.endT); serState.endT=null; }
       if(info.playerState===0 && !serState.endT){ serState.endT=setTimeout(function(){ fillSkip++; serState=null; cur=null; tick(); },8000); }
@@ -2021,12 +2029,39 @@
     var tickC=function(){ try{ ck.textContent=new Intl.DateTimeFormat("fr-FR",{timeZone:"America/Port-au-Prince",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).format(new Date(now())); }catch(e){} };
     tickC(); clearInterval(mireT); mireT=setInterval(tickC,1000);
   }
+  /* KAT « À SUIVRE »: apre chak fim, pwogram TV a parèt sou ekran an pandan 25 segonn */
+  var PROGITEM={src:"prog",dur:0,title:"Programme"}, progUntil=0, progEl=null, progT=null, PROG_SEC=25;
+  function showProg(){
+    if(!progEl){ progEl=document.createElement("div"); progEl.style.cssText="position:absolute;inset:0;z-index:8;overflow:hidden;font-family:inherit;container-type:inline-size;color:#fff;background:radial-gradient(120% 90% at 85% 0%,#1d3a8a 0%,#0b1636 45%,#050a1c 100%)"; screen.appendChild(progEl); }
+    var L=(window.__nextProgs?window.__nextProgs(5):[]);
+    var esc=function(x){ return String(x).replace(/[&<>]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;"}[c];}); };
+    var rows=L.map(function(x,i){ var nm=esc(x.name.replace(/^(Cinéma RTV BREK|Documentaire) — /,"")); return '<div style="display:flex;align-items:center;gap:2.2cqw;padding:1.05cqw 0;border-top:.12cqw solid rgba(255,255,255,'+(i?'.12':'0')+');opacity:0;transform:translateX(3cqw);transition:all .6s '+(0.35+i*0.18)+'s" data-r>'+
+      '<div style="min-width:12cqw;text-align:right"><div style="font-weight:900;font-size:3.6cqw;color:'+(i?'#f5c542':'#fff')+';font-variant-numeric:tabular-nums;line-height:1">'+x.start+'</div>'+(x.when?'<div style="font-size:1.3cqw;color:#9fb2e8;font-weight:700;letter-spacing:.2cqw;margin-top:.3cqw">'+x.when.toUpperCase()+'</div>':'')+'</div>'+
+      '<div style="width:.5cqw;align-self:stretch;border-radius:1cqw;background:'+(i?'rgba(245,197,66,.55)':'#c8102e')+'"></div>'+
+      '<div style="flex:1;min-width:0"><div style="font-size:1.35cqw;font-weight:800;letter-spacing:.25cqw;color:#9fb2e8">'+esc(x.tag||"PROGRAMME")+(i===0?' · <span style="color:#ff5a6e">ENSUITE</span>':'')+'</div>'+
+      '<div style="font-weight:800;font-size:'+(i?'2.5cqw':'3.1cqw')+';line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+nm+'</div></div></div>'; }).join("");
+    progEl.innerHTML=
+      '<div style="position:absolute;left:0;top:0;bottom:0;width:1.1cqw;background:linear-gradient(#00209f 0 50%,#d21034 50% 100%)"></div>'+
+      '<div style="position:absolute;left:5cqw;right:5cqw;top:4.2cqw;display:flex;align-items:center;gap:1.6cqw">'+
+        '<img src="/tv/logo-rtv-brek.jpg" alt="" style="width:6.2cqw;height:6.2cqw;border-radius:50%;box-shadow:0 0 0 .25cqw rgba(255,255,255,.85)">'+
+        '<div><div style="font-weight:900;font-size:1.6cqw;letter-spacing:.45cqw;color:#f5c542">RTV BREK</div><div style="font-weight:900;font-size:3.4cqw;letter-spacing:.12cqw;line-height:1">À SUIVRE</div></div>'+
+        '<div style="flex:1"></div><div data-clock style="font-weight:800;font-size:2.6cqw;font-variant-numeric:tabular-nums;background:rgba(0,0,0,.35);border:.14cqw solid rgba(255,255,255,.35);padding:.4cqw 1.2cqw;border-radius:.8cqw"></div></div>'+
+      '<div style="position:absolute;left:5cqw;right:5cqw;top:14.5cqw">'+rows+'</div>'+
+      '<div style="position:absolute;left:5cqw;right:5cqw;bottom:2.6cqw;display:flex;align-items:center;gap:1.2cqw;font-size:1.35cqw;color:#9fb2e8;font-weight:700"><span>Programme complet : brek-ayiti.pages.dev/tv</span><span style="flex:1"></span><span>Lè Ayiti</span></div>'+
+      '<div data-bar style="position:absolute;left:0;bottom:0;height:.5cqw;width:100%;background:#f5c542;transform-origin:left;transform:scaleX(1);transition:transform '+PROG_SEC+'s linear"></div>';
+    progEl.style.display="block";
+    var ck=progEl.querySelector("[data-clock]"), tc=function(){ try{ ck.textContent=new Intl.DateTimeFormat("fr-FR",{timeZone:"America/Port-au-Prince",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(new Date(now())); }catch(e){} };
+    tc(); clearInterval(progT); progT=setInterval(tc,1000);
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){ progEl.querySelectorAll("[data-r]").forEach(function(r){ r.style.opacity="1"; r.style.transform="none"; }); var b=progEl.querySelector("[data-bar]"); if(b) b.style.transform="scaleX(0)"; }); });
+  }
+  function hideProg(){ if(progEl){ progEl.style.display="none"; clearInterval(progT); } }
   function hideMire(){ if(mire){ mire.style.display="none"; clearInterval(mireT); } }
   function current(){
     var t=now();
     for(var d=0; d<DOCS.length; d++){ var D=DOCS[d]; if(t>=D.start && t<D.start+D.dur*1000) return {item:D, off:(t-D.start)/1000, label:D.label, yt:true};
       var R=D.start+18*3600e3; /* redifizyon nan demen a 13:00 */ if(t>=R && t<R+D.dur*1000){ D._r=D._r||{yt:D.yt, dur:D.dur, kind:"DOCUMENTAIRE · REDIFFUSION", title:D.title, credit:D.credit, label:"REDIFFUSION · "+D.label}; return {item:D._r, off:(t-R)/1000, label:D._r.label, yt:true}; } }
     if(LIVE.on){ LIVEITEM.title=LIVE.title; LIVEITEM.src=LIVE.url; return {item:LIVEITEM, off:0, label:"🔴 AN DIRÈK"+(LIVE.title?" · "+LIVE.title:""), live:true}; }
+    if(t<progUntil || location.hash==="#tes-pwogram") return {item:PROGITEM, off:0, label:"RTV BREK · À suivre", prog:true};
     if(t>=FILM.start && t<FILM.start+FILM.dur*1000) return {item:FILM, off:(t-FILM.start)/1000, label:FILM.label};
     var dr=drapoOff(t); if(dr!==null) return {item:DRAPO, off:dr, label:"Salut au drapeau · Hymne national"};
     var hy=drapoOff(t,HYMNE.dur+DRAPO.dur); if(hy!==null && hy>=DRAPO.dur) return {item:HYMNE, off:hy-DRAPO.dur, label:HYMNE.label, yt:true};
@@ -2082,6 +2117,8 @@
     else { hideIntro(); tag.style.display=(c.item===GEN)?"none":"block"; tag.style.opacity="1"; tag._h=setTimeout(function(){ tag.style.opacity="0"; },7000); }
     var t=document.getElementById("onair-text"); if(t) t.textContent=c.label;
     selfVol=true; player.muted=!soundOn; selfVol=false; stopHls(); stopYt();
+    if(c.prog){ try{ player.pause(); }catch(e){} player.removeAttribute("src"); player.style.display="none"; hideIntro(); hideMire(); tag.style.display="none"; showProg(); return; }
+    hideProg();
     if(c.mire){ try{ player.pause(); }catch(e){} player.removeAttribute("src"); player.style.display="none"; hideIntro(); tag.style.display="none"; if(btn) btn.style.display="none"; showMire(); return; }
     hideMire();
     if(c.yt){
