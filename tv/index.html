@@ -1983,13 +1983,13 @@
   window.FILMS_TV=FILMS;
   function filmOff(t){ try{
       /* Playlist V Français: « Cœur & Émotions » chak maten 10:30; « Frissons & Suspense » 22:00 depi 30 desanm (lè lòt fim yo ta repete) */
-      var PLS=[{h:10.5, id:"PLDJMYHBRWsiI", name:"Cœur & Émotions", from:0},{h:22, id:"PLH5MWjE-Xd8M", name:"Frissons & Suspense", from:7}];
+      var PLS=[{h:10.5, id:"PLDJMYHBRWsiI", name:"Cœur & Émotions", from:0},{h:22, id:"PLH5MWjE-Xd8M", name:"Frissons & Suspense", from:7, skip:1 /* 1ye nan lis la = Enterre-le, deja pase 25 desanm */}];
       var o3=hDate(t), k3=o3.year+"-"+o3.month+"-"+o3.day, n3=(+o3.hour)*3600+(+o3.minute)*60+(+o3.second);
       var d3=Math.max(0,Math.round((Date.parse(k3+"T12:00:00Z")-Date.parse(FILMS.first+"T12:00:00Z"))/864e5));
       for(var pi=0; pi<PLS.length; pi++){ var P=PLS[pi], s3=n3-P.h*3600, kp="p"+k3+"-"+pi, dp=d3;
         if(location.hash==="#tes-fim-lis"+pi){ s3=(t/1000)%600; dp=P.from; kp="tes-p"+pi; }
         if(dp<P.from||s3<0||s3>=150*60||serDone[kp]) continue;
-        var ip=serCache[kp]||(serCache[kp]={list:P.id, idx:(dp-P.from)+1, key:kp, kind:"CINÉMA · "+P.name.toUpperCase(), title:"Film complet — "+P.name, credit:"© V Français", label:"CINÉMA · "+P.name+" — © V Français (YouTube)"});
+        var ip=serCache[kp]||(serCache[kp]={list:P.id, idx:(dp-P.from)+1+(P.skip||0), key:kp, kind:"CINÉMA · "+P.name.toUpperCase(), title:"Film complet — "+P.name, credit:"© V Français", label:"CINÉMA · "+P.name+" — © V Français (YouTube)"});
         return {item:ip, off:s3};
       }
       if(FILMS.vids.length){
