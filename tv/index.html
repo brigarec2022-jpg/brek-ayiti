@@ -1234,6 +1234,7 @@
     (function(){ var d=Math.round((Date.parse(dateKey+"T12:00:00Z")-Date.parse("2026-12-23T12:00:00Z"))/864e5); if(d<0) return;
       var AS={"2026-12-25":"Est-il vrai que Jésus est né à Noël ?","2026-12-27":"L’homme n’est pas unique","2026-12-29":"Le Berceau de l’humanité"};
       grid.push(AS[dateKey]? {start:"08:35", dur:55, name:"Documentaire ARTE — "+AS[dateKey], who:"Documentaire · © ARTE", tag:"DOCUMENTAIRE"} : {start:"08:35", dur:55, name:"Documentaire ARTE — La biodiversité en danger", who:"Nature et environnement · © ARTE", tag:"DOCUMENTAIRE"});
+      if(d>=1&&d<=8) grid.push({start:"17:00", dur:45, name:"Eritaj Albert — épisode "+d, who:"Feuilleton haïtien · © Studio Kreyòl TV", tag:"FEUILLETON"});
       grid.push({start:"10:30", dur:100, name:"Cinéma RTV BREK — Cœur & Émotions", who:"Drame · film complet en français · © V Français", tag:"CINÉMA"});
       if(d>=9) grid.push({start:"20:00", dur:100, name:"Cinéma RTV BREK — Action & Adrénaline", who:"Grand film du soir · film complet en français · © V Français", tag:"CINÉMA"});
       var wdg=new Date(dateKey+"T12:00:00Z").getUTCDay(); if(wdg===0) grid.push({start:"23:45", dur:15, name:"Cinéma RTV BREK — Films complets, nouveautés", who:"Film complet en français · fin des programmes après le film · © Allociné Films Complets", tag:"CINÉMA"});
@@ -2046,7 +2047,8 @@
       /* DOKIMANTÈ ARTE chak maten 8:35 (apre desen anime 8:05 la): lis yo vire youn apre lòt, yon dokimantè diferan chak jou */
       var ARTE=[{id:"PLEdgk2hdAGWM", name:"La biodiversité en danger"}];
       var ARTE1=[{yt:"z0xZeuJOzk8", title:"Est-il vrai que Jésus est né à Noël ?"},{yt:"stCxLxBMjYA", title:"L’homme n’est pas unique"},{yt:"L7-Xa016jWk", title:"Le Berceau de l’humanité"}]; /* dokimantè ARTE youn pa youn: yo pase youn jou sou de, ant lis yo */
-      var PLS=[{h:8+35/60, arte:true, from:0, credit:"ARTE"},{h:10.5, id:"PLDJMYHBRWsiI", name:"Cœur & Émotions", from:0},{h:22, id:"PLH5MWjE-Xd8M", name:"Frissons & Suspense", from:7, skip:1 /* 1ye nan lis la = Enterre-le, deja pase 25 desanm */},
+      var PLS=[{h:8+35/60, arte:true, from:0, credit:"ARTE"},
+        {h:17, id:"PLBURaC9_HS7pi2x3NVruKY6ipBrbzgVlo", name:"Eritaj Albert", from:1, credit:"Studio Kreyòl TV", serie:true, n:8}, /* feyton ayisyen, 1 epizòd chak jou 17:00 depi 24 desanm */{h:10.5, id:"PLDJMYHBRWsiI", name:"Cœur & Émotions", from:0},{h:22, id:"PLH5MWjE-Xd8M", name:"Frissons & Suspense", from:7, skip:1 /* 1ye nan lis la = Enterre-le, deja pase 25 desanm */},
         {h:20, id:"PLRjuq5ip2tuI", name:"Action & Adrénaline", from:9}, /* 20:00 depi 1ye janvye 2027, lè lis fim inivèsèl yo fini */
         {h:23.75, id:"PLQHmuSR2oqPg", name:"Nuits d’Horreur", from:0, sat:true, wday:6},
         {h:23.75, id:"PLWuoXqy3Dr_rA5EIsbakEUIhBP2UF3tD2", name:"Films complets — Nouveautés", from:0, sat:true, wday:0, credit:"Allociné Films Complets"} /* dimanch swa */ /* samdi swa sèlman, lè timoun yo ap dòmi; mete ID playlist la */];
@@ -2063,8 +2065,8 @@
           if(wd===(P.wday+1)%7 && n3<4*3600 && location.hash.indexOf("#tes-fim-lis")!==0){ s3=n3+86400-P.h*3600; dp=dp-1; kp="p"+dateKeyAdd(k3,-1)+"-"+pi; } /* fim samdi swa a kontinye apre minwi */
           else if(wd!==P.wday && location.hash.indexOf("#tes-fim-lis")!==0) continue;
           dp=Math.floor(dp/7); }
-        if(dp<P.from||s3<0||s3>=150*60||serDone[kp]) continue;
-        var ip=serCache[kp]||(serCache[kp]={list:P.id, idx:P.idxOverride||((dp-P.from)+1+(P.skip||0)), key:kp, closing:P.h>=23.5, kind:(P.doc?"DOCUMENTAIRE · ":"CINÉMA · ")+P.name.toUpperCase(), title:(P.doc?"Documentaire — ":"Film complet — ")+P.name, credit:"© "+(P.credit||"V Français"), label:"CINÉMA · "+P.name+" — © "+(P.credit||"V Français")+" (YouTube)"});
+        if(dp<P.from||s3<0||s3>=150*60||serDone[kp]||(P.n&&dp-P.from>=P.n)) continue;
+        var ip=serCache[kp]||(serCache[kp]={list:P.id, idx:P.idxOverride||((dp-P.from)+1+(P.skip||0)), key:kp, closing:P.h>=23.5, kind:(P.serie?"FEUILLETON HAÏTIEN · ":P.doc?"DOCUMENTAIRE · ":"CINÉMA · ")+P.name.toUpperCase(), title:P.serie?(P.name+" — épisode "+((dp-P.from)+1)):(P.doc?"Documentaire — ":"Film complet — ")+P.name, credit:"© "+(P.credit||"V Français"), label:"CINÉMA · "+P.name+" — © "+(P.credit||"V Français")+" (YouTube)"});
         return {item:ip, off:s3};
       }
       /* DÈNYE KRENO LASEMÈN (lendi–vandredi 23:45): fim Allociné nou chwazi youn pa youn; TV a fèmen apre fim nan */
