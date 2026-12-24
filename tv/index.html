@@ -942,8 +942,10 @@
 </style>
 <link rel="manifest" href="/tv/manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="RTV BREK">
 <style>
-#tvInstall{display:none;align-items:center;gap:.45em;margin-left:auto;background:#c8102e;color:#fff;border:0;border-radius:999px;padding:.55em 1.05em;font:inherit;font-weight:800;font-size:.92rem;cursor:pointer;box-shadow:0 4px 14px rgba(200,16,46,.35)}
+#tvInstall{display:none;align-items:center;gap:.45em;margin-left:auto;background:#c8102e;color:#fff;border:0;border-radius:999px;padding:.5em .85em;font:inherit;font-weight:800;font-size:.85rem;cursor:pointer;box-shadow:0 4px 14px rgba(200,16,46,.35);white-space:nowrap}
 #tvInstall:hover{filter:brightness(1.08)}
+#tvSub{display:inline-flex;align-items:center;gap:.4em;margin-left:auto;background:#fff;color:#c8102e;border:0;border-radius:999px;padding:.5em .85em;font:inherit;font-weight:800;font-size:.85rem;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25);white-space:nowrap}
+#tvSub:disabled{opacity:.85;cursor:default}#tvSub+#tvInstall{margin-left:.5em}
 #tvInstallHelp{display:none;position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:99;max-width:min(92vw,520px);background:#0b1636;color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:16px 18px;font-size:.95rem;line-height:1.45;box-shadow:0 12px 40px rgba(0,0,0,.5)}
 #tvInstallHelp b{color:#f5c542}#tvInstallHelp button{float:right;background:none;border:0;color:#fff;font-size:1.3rem;cursor:pointer;margin:-6px -6px 0 8px}
 </style>
@@ -965,7 +967,8 @@
     <a class="link" href="#programme">Pwogram TV</a>
     <a class="link" href="#cinema">Cinéma</a>
     <a class="link" href="#brek-sport">BREK-Sport</a>
-    <button id="tvInstall" type="button" aria-label="Installer l’application RTV BREK">📲 Installer l’app</button>
+    <button id="tvSub" type="button" aria-label="S’abonner à RTV BREK">🔔 S’abonner</button>
+    <button id="tvInstall" type="button" aria-label="Installer l’application RTV BREK">📲 App</button>
     <button class="share-btn " type="button" data-share-anchor="" data-share-title="Station TV RTV BREK — la voix de la Révolution Classique" aria-label="Pataje — kopye lyen dirèk la : Station TV RTV BREK — la voix de la Révolution Classique"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"></path></svg>Pataje</button>
     <a class="radio" href="https://brek-ayiti.pages.dev/radio" target="_blank" rel="noopener">Écouter la radio</a>
   </nav>
@@ -2322,6 +2325,23 @@
   document.addEventListener('fullscreenchange',function(){ wake(); });
   document.addEventListener('webkitfullscreenchange',function(){ wake(); });
   document.addEventListener('keydown',function(e){ if((e.key==='f'||e.key==='F')&&!/INPUT|TEXTAREA/.test((e.target||{}).tagName||'')) fb.click(); });
+})();
+</script>
+<script>
+/* S'ABONNER: notifikasyon pou nouvo pwogram, flash ak gwo fim (OneSignal, menm abònman ak sit BREK la). Pa gen non, imèl ni nimewo ki mande. */
+(function(){var b=document.getElementById('tvSub'),APP='b3b391f3-132b-4477-9efb-f941226f22fd',ready=null;
+ function set(x,d){b.textContent=x;b.disabled=!!d;}
+ function os(){ if(ready) return ready; ready=new Promise(function(res,rej){ window.OneSignalDeferred=window.OneSignalDeferred||[];
+   OneSignalDeferred.push(async function(o){ try{ await o.init({appId:APP,serviceWorkerPath:'/OneSignalSDKWorker.js',serviceWorkerParam:{scope:'/'},notifyButton:{enable:false}}); res(o);}catch(e){rej(e);} });
+   if(!document.querySelector('script[data-brek-onesignal]')){ var sc=document.createElement('script'); sc.src='https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js'; sc.defer=true; sc.dataset.brekOnesignal='true'; sc.onerror=function(){rej(Error('net'));}; document.head.appendChild(sc); }
+   setTimeout(function(){rej(Error('timeout'));},15000); }); ready.catch(function(){ready=null;}); return ready; }
+ function ui(o){ var on=o&&o.User.PushSubscription.optedIn; if(on) set('🔔 Abonné ✓',true); else if(typeof Notification!=='undefined'&&Notification.permission==='denied') set('🔕 Notifications bloquées'); else set('🔔 S’abonner'); }
+ if(typeof Notification!=='undefined'&&Notification.permission==='granted') os().then(ui).catch(function(){});
+ b.onclick=async function(){ try{ set('…',true); var o=await os();
+   if(!o.Notifications.isPushSupported()){ set(/iphone|ipad/i.test(navigator.userAgent)?'📲 Installez l’app d’abord':'Non disponible ici'); b.disabled=false; return; }
+   if(!o.Notifications.permission) await o.Notifications.requestPermission();
+   await o.User.PushSubscription.optIn(); try{ o.User.addTag('tv','1'); }catch(e){}
+   setTimeout(function(){ui(o);},1500); }catch(e){ set('Réessayer'); b.disabled=false; } };
 })();
 </script>
 <div id="tvInstallHelp" role="dialog" aria-live="polite"><button type="button" aria-label="Fermer" onclick="this.parentNode.style.display='none'">×</button><div id="tvInstallTxt"></div></div>
