@@ -42,6 +42,60 @@ function treeHTML(n){
   ${n.fonction?`<span class="rz-count ok">${esc(n.fonction)}</span>`:""}${n.titre==="fondateur"?`<span class="rz-count ok">Fondateur</span>`:n.titre==="cofondateur"?`<span class="rz-count">Cofondateur</span>`:""}<span class="rz-count ${full?"ok":""}">${n.kids.length}/12</span>${n.size>1?`<small class="muted">· ${fmt(n.size-1)} dans sa chaîne</small>`:""}`
  return n.kids.length?`<details${n.depth<1?" open":""}><summary>${head}</summary>${n.kids.map(treeHTML).join("")}</details>`:`<div class="rz-leaf">${head}</div>`}
 
+
+function person(cx,cy,r,col){ // ti silwèt moun nan yon sèk
+ const k=r/30
+ return `<g transform="translate(${cx} ${cy}) scale(${k})"><circle cx="0" cy="-7" r="8.5" fill="${col}"/><path d="M-15 15c0-9 6.5-14 15-14s15 5 15 14z" fill="${col}"/></g>`}
+function constellation(focus,parent){
+ // sant = manm nan; wonn 1 = 12 moun li envite; wonn 2 = 144 moun yo envite
+ const W=820,C=W/2,R1=200,R2=345,ST={valide:"#b9002c",en_attente:"#c58a00",rejete:"#6b6b6b"}
+ const kids=focus.kids.slice(0,12)
+ let links="",n2="",n1=""
+ for(let i=0;i<12;i++){const a=(-90+i*30)*Math.PI/180,x=C+R1*Math.cos(a),y=C+R1*Math.sin(a),k=kids[i]
+  links+=`<line x1="${C}" y1="${C}" x2="${x}" y2="${y}" stroke="#c9a227" stroke-width="1.6" stroke-dasharray="${k?"0":"5 6"}" opacity="${k?.9:.45}"/>`
+  for(let j=0;j<12;j++){const b=(-90+i*30+(j-5.5)*2.25)*Math.PI/180,x2=C+R2*Math.cos(b),y2=C+R2*Math.sin(b),g=k&&k.kids[j]
+   if(g) links+=`<line x1="${x}" y1="${y}" x2="${x2}" y2="${y2}" stroke="#c9a227" stroke-width=".8" opacity=".55"/>`
+   n2+=g?`<g class="rz-n" data-id="${g.id}"><circle cx="${x2}" cy="${y2}" r="6.3" fill="${ST[g.statut]||"#999"}" stroke="#fff" stroke-width="1.2"/><title>${esc(g.prenom)} ${esc(g.nom)} · ${g.kids.length}/12</title></g>`
+        :`<circle cx="${x2}" cy="${y2}" r="4.2" fill="none" stroke="#cdb27b" stroke-width="1" opacity=".7"/>`}
+  n1+=k?`<g class="rz-n" data-id="${k.id}"><circle cx="${x}" cy="${y}" r="33" fill="#fff" stroke="${ST[k.statut]||"#999"}" stroke-width="4"/>${person(x,y+2,26,ST[k.statut]||"#999")}
+     <rect x="${x-19}" y="${y+24}" width="38" height="18" rx="9" fill="${k.kids.length>=12?"#c9a227":"#14110f"}"/><text x="${x}" y="${y+37}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">${k.kids.length}/12</text>
+     <text x="${x}" y="${y-41}" text-anchor="middle" font-size="12.5" font-weight="600" fill="#2a2420">${esc(k.prenom)}</text><title>${esc(k.prenom)} ${esc(k.nom)} · ${esc(k.departement||"")} · ${k.size-1} dans sa chaîne</title></g>`
+   :`<g><circle cx="${x}" cy="${y}" r="27" fill="#fbf5e6" stroke="#cdb27b" stroke-width="2" stroke-dasharray="5 5"/><text x="${x}" y="${y+7}" text-anchor="middle" font-size="22" fill="#cdb27b">+</text></g>`}
+ const filled1=kids.length,filled2=kids.reduce((m,k)=>m+Math.min(12,k.kids.length),0)
+ return `<div class="rz-cst">${parent?`<button class="secondary rz-back" data-id="${parent.id}">← ${esc(parent.prenom)} ${esc(parent.nom)}</button>`:""}
+ <svg viewBox="0 0 ${W} ${W}" role="img" aria-label="Constellation du réseau BREK">
+  <defs><radialGradient id="cstBg"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#f3e7cc"/></radialGradient></defs>
+  <circle cx="${C}" cy="${C}" r="${R2+26}" fill="url(#cstBg)"/>
+  <circle cx="${C}" cy="${C}" r="${R1}" fill="none" stroke="#e6d6b0" stroke-width="1"/><circle cx="${C}" cy="${C}" r="${R2}" fill="none" stroke="#e6d6b0" stroke-width="1"/>
+  ${links}${n2}${n1}
+  <circle cx="${C}" cy="${C}" r="62" fill="#14110f" stroke="#c9a227" stroke-width="6"/>${person(C,C-4,44,"#c9a227")}
+  <text x="${C}" y="${C+92}" text-anchor="middle" font-size="17" font-weight="700" fill="#14110f">${esc(focus.prenom)} ${esc(focus.nom)}</text>
+  <text x="${C}" y="${C+112}" text-anchor="middle" font-size="13" fill="#72695d">${focus.titre==="fondateur"?"Fondateur · ":focus.titre==="cofondateur"?"Cofondateur · ":""}${fmt(focus.size-1)} dans sa chaîne</text>
+ </svg>
+ <div class="stat"><div><b>${filled1}/12</b>invités directs</div><div><b>${filled2}/144</b>2e cercle</div><div><b>${fmt(focus.size-1)}</b>toute sa chaîne</div></div>
+ <p class="muted">Touchez une personne pour voir son propre cercle de 12. Rouge : validé · jaune : en attente · « + » : place libre.</p></div>`}
+
+function pyramid(perLevel,nRoots){
+ // piramid jenerasyon yo: 1 → 12 → 144 → 1 728 → 20 736; chak etaj ranpli selon pwogrè li
+ const NOM=["Fondateur","Cofondateurs","2e génération","3e génération","4e génération","5e génération","6e génération"]
+ const L=perLevel.slice(0,Math.max(5,perLevel.filter(([,v])=>v).length)),n=L.length
+ const W=680,TH=62,G=6,top=70,base=W-20,h=n*(TH+G)+16
+ const wAt=y=>top+(base-top)*y/(n*(TH+G))
+ let out=`<svg viewBox="0 0 ${W} ${h}" class="rz-pyr" role="img" aria-label="Pyramide des générations BREK"><defs>
+  <linearGradient id="pyF" x1="0" x2="1"><stop offset="0" stop-color="#8f0021"/><stop offset="1" stop-color="#d4002e"/></linearGradient>
+  <linearGradient id="pyB" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#2a2420"/><stop offset="1" stop-color="#14110f"/></linearGradient></defs>`
+ L.forEach(([d,v],i)=>{const t=nRoots*12**d,p=Math.min(1,v/t),y0=8+i*(TH+G),y1=y0+TH
+  const a=wAt(i*(TH+G)),b=wAt(i*(TH+G)+TH),xa=(W-a)/2,xb=(W-b)/2
+  const poly=`${xa},${y0} ${xa+a},${y0} ${xb+b},${y1} ${xb},${y1}`
+  const fw=v?(xa-xb)+Math.max(16,b*p):0,done=v>=t,tc=done?"#1a1410":"#fff",sc=done?"#3a2c10":"#f3e3b5"
+  out+=`<clipPath id="pyc${i}"><polygon points="${poly}"/></clipPath>
+   <polygon points="${poly}" fill="url(#pyB)"/>
+   <rect x="${xb}" y="${y0}" width="${fw}" height="${TH}" fill="${done?"#c9a227":"url(#pyF)"}" clip-path="url(#pyc${i})"/>
+   <polygon points="${poly}" fill="none" stroke="#c9a227" stroke-width="1.4"/>
+   <text x="${W/2}" y="${y0+25}" text-anchor="middle" font-size="${i?15:13}" font-weight="700" fill="${tc}">${i?`N${d} · `:""}${esc(NOM[d]||`Génération ${d}`)}</text>
+   <text x="${W/2}" y="${y0+46}" text-anchor="middle" font-size="14" fill="${sc}">${fmt(v)} / ${fmt(t)}${i?` · ${(p*100).toFixed(p<.1&&p>0?1:0)} %`:""}${done?" ✓":""}</text>`})
+ return out+`</svg>`}
+
 export function render(root,rows,{onlyValid=false}={}){
  const all=rows||[],data=onlyValid?all.filter(r=>r.statut==="valide"):all
  const roots=buildTree(data),total=data.length
@@ -60,14 +114,16 @@ export function render(root,rows,{onlyValid=false}={}){
  <p class="privacy">Chaque nouveau membre s’ajoute ici tout seul, sous la personne qui l’a invité. Ces données restent dans le système de BREK et ne sont visibles que par les administrateurs.</p>
  <label class="oath"><input type="checkbox" id="rz-valid" ${onlyValid?"checked":""}><span>Ne compter que les membres validés</span></label>
  <div class="stat"><div><b>${fmt(total)}</b>membres</div><div><b>${fmt(data.filter(r=>r.statut==="valide").length)}</b>validés</div><div><b>${fmt(data.filter(r=>r.statut==="en_attente").length)}</b>en attente</div><div><b>${fmt(chefs)}</b>chefs de douze (12/12)</div><div><b>${fmt(actifs)}</b>ont déjà invité</div></div>
+ <section class="panel"><h2>La pyramide des générations</h2>
+  <p class="muted">1 → 12 → 144 → 1 728 → 20 736. Chaque étage se remplit en rouge au fil des adhésions ; il devient or quand il est complet.</p>
+  ${pyramid(perLevel,nRoots)}</section>
  <section class="panel"><h2>La chaîne de 12, niveau par niveau</h2>
   <table class="rz-table"><thead><tr><th>Niveau</th><th>Membres</th><th>Cible</th><th>Atteint</th></tr></thead><tbody>
   ${perLevel.map(([d,v])=>{const t=nRoots*12**d;return `<tr><th>N${d}${d===0?" · fondateurs":""}</th><td>${fmt(v)}</td><td>${fmt(t)}</td><td><span class="rz-prog"><i style="--w:${Math.min(100,v/t*100).toFixed(1)}%"></i></span> ${(v/t*100).toFixed(v/t<.1?1:0)} %</td></tr>`}).join("")}
   </tbody></table>
   <p class="muted">Cible = ${fmt(nRoots)} personne(s) au niveau 0 × 12 à chaque niveau.</p></section>
- <section class="panel"><h2>Diagramme du réseau</h2>
-  <p class="muted">Niveaux 0 à 3. Vert : validé · jaune : en attente · rouge : refusé. Touchez un point pour voir le nom.</p>
-  ${svgTree(roots)||`<p class="muted">Aucun membre pour l’instant.</p>`}</section>
+ <section class="panel"><h2>Le cercle de 12</h2>
+  <div id="rz-cst">${roots.length?constellation(roots[0],null):`<p class="muted">Aucun membre pour l’instant.</p>`}</div></section>
  <section class="panel"><h2>Arbre généalogique</h2>
   <p class="muted">Ouvrez une branche pour voir les personnes invitées par chaque membre.</p>
   <div class="rz-tree">${roots.map(treeHTML).join("")||`<p class="muted">Aucun membre pour l’instant.</p>`}</div></section>
@@ -75,6 +131,10 @@ export function render(root,rows,{onlyValid=false}={}){
   <details class="rz-com"><summary>Voir les communes</summary>${dept.filter(d=>d[1]&&DEPTS.includes(d[0])).map(([d])=>`<h3>${esc(d)}</h3>${bars(communes(d),0)}`).join("")}</details></section>
  <section class="panel"><h2>Âge</h2>${bars(ages,total)}</section>
  <section class="panel"><h2>Sexe</h2>${bars(sx,total)}</section>`
+ const box=root.querySelector("#rz-cst")
+ if(box){const ix=new Map(flat.map(n=>[String(n.id),n])),par=new Map();flat.forEach(n=>n.kids.forEach(k=>par.set(String(k.id),n)))
+  box.addEventListener("click",e=>{const g=e.target.closest("[data-id]");if(!g)return;const f=ix.get(String(g.dataset.id));if(!f)return
+   box.innerHTML=constellation(f,par.get(String(f.id))||null);box.scrollIntoView({behavior:"smooth",block:"start"})})}
  const sv=root.querySelector(".rz-svg");if(sv){const c=sv.querySelector("circle[r=\"11\"]")||sv.querySelector("circle");if(c)sv.scrollLeft=Math.max(0,+c.getAttribute("cx")-sv.clientWidth/2)}
  root.querySelector("#rz-valid").onchange=e=>render(root,all,{onlyValid:e.target.checked})
 }

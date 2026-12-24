@@ -69,3 +69,6 @@ h1{font-size:clamp(28px,6vw,44px);margin:8px 0 10px;color:#2a1d14}
 .dc-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#3ddc84;margin-right:6px;animation:dcp 1.2s ease-in-out infinite}@keyframes dcp{50%{opacity:.25}}
 .dc-foot{text-align:center;color:#e2bd5c;font:italic 700 16px Georgia,serif;margin-top:10px}
 .dcard .actions{justify-content:center}
+
+.rz-pyr{display:block;width:100%;max-width:680px;height:auto;margin:6px auto 2px;font-family:inherit}
+.rz-cst svg{display:block;width:100%;max-width:720px;height:auto;margin:0 auto}.rz-cst .rz-n{cursor:pointer}.rz-cst .rz-n:hover circle{filter:brightness(1.15)}.rz-back{margin-bottom:6px}

@@ -350,7 +350,7 @@ async function viewAdmin(){
    const box=document.getElementById("rz")
    const {data,error}=await sb.rpc("admin_reseau")
    if(error){box.innerHTML=`<p class="error">Le réseau n’est pas encore activé dans la base de données (fonction admin_reseau). ${esc(error.message)}</p>`;return}
-   const rz=await import("/membre/rezo.js?v=20261220e");rz.render(box,data||[]);return}
+   const rz=await import("/membre/rezo.js?v=20261224a");rz.render(box,data||[]);return}
   const {data,error}=await sb.rpc("admin_membres",{p_statut:tab})
   const fx={};try{const {data:rz}=await sb.rpc("admin_reseau");(rz||[]).forEach(r=>{if(r.fonction)fx[r.id]=r.fonction})}catch{}
   app.innerHTML=`<div class="eyebrow">Administration</div><h1>Gestion des membres — Contrôle des adhésions</h1>
