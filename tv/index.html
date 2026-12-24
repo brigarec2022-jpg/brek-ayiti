@@ -1935,13 +1935,14 @@
   if(location.hash==="#tes-dokimante"){ DOCS[1].start=Date.now(); } if(location.hash==="#tes-dokimante-2"){ DOCS[2].start=Date.now(); } if(location.hash==="#tes-dokimante-3"){ DOCS[3].start=Date.now(); } if(location.hash==="#tes-dokimante-4"){ DOCS[4].start=Date.now(); } if(location.hash==="#tes-dokimante-5"){ DOCS[5].start=Date.now(); } /* tès: brek-ayiti.pages.dev/tv/#tes-dokimante */
   var ytf=null;
   var serState=null;
-  function serWatch(c){ serState={item:c.item, want:c.item.idx-1, off:c.off, seeked:false, started:false};
+  function serWatch(c){ serState={item:c.item, want:c.item.idx-1, off:c.off, seeked:!!c.item.doc, started:false, errs:0}; /* dokimantè: pa sote nan mitan, kòmanse nan tèt */
     var hello=function(){ try{ ytf && ytf.contentWindow.postMessage(JSON.stringify({event:"listening",id:1,channel:"widget"}),"*"); }catch(e){} };
     setTimeout(hello,800); setTimeout(hello,2000); setTimeout(hello,4000); }
   window.addEventListener("message",function(ev){
     if(!serState || !ytf || ev.source!==ytf.contentWindow) return;
     var d; try{ d=typeof ev.data==="string"?JSON.parse(ev.data):ev.data; }catch(e){ return; }
     if(d && d.event==="onError"){ /* videyo bloke (limit laj, retire, entèdi andedan sit): pase nan pwogram swivan an */
+      if(serState.item.doc && serState.item.list && ++serState.errs<6){ ytCmd("nextVideo"); return; } /* lis dokimantè: sote videyo ki bloke a sèlman */
       var bad=serState.item; serDone[bad.key]=true; serState=null; cur=null; tick(); return; }
     var info=d&&d.info; if(!info) return;
     if(serState.item.vend){ if(info.playerState===0){ endItem(serState.item); } return; }
@@ -1950,6 +1951,14 @@
       if(info.playerState===0 && !serState.endT){ serState.endT=setTimeout(function(){ fillSkip++; serState=null; cur=null; tick(); },8000); }
       return;
     }
+    if(serState.item.doc && serState.item.list){ /* dokimantè ARTE: tout lis la jwe youn dèyè lòt pandan 55 minit kreno a */
+      var D=serState.item, over=now()-(D.t0||now())>=55*60e3;
+      if(info.playerState===1 && serState.endT){ clearTimeout(serState.endT); serState.endT=null; }
+      if(typeof info.playlistIndex==="number"){
+        if(!serState.started){ if(info.playlistIndex!==serState.want){ ytCmd2("playVideoAt",[serState.want]); return; } serState.started=true; return; }
+        if(info.playlistIndex!==serState.want){ if(over){ endItem(D); return; } serState.want=info.playlistIndex; } }
+      if(serState.started && info.playerState===0 && !serState.endT){ serState.endT=setTimeout(function(){ if(serState&&serState.item===D) endItem(D); },6000); } /* lis la fini nèt */
+      return; }
     if(typeof info.playlistIndex==="number"){
       if(!serState.started){ if(info.playlistIndex!==serState.want){ ytf.contentWindow.postMessage(JSON.stringify({event:"command",func:"playVideoAt",args:[serState.want]}),"*"); return; } serState.started=true; }
       else if(info.playlistIndex!==serState.want){ endItem(serState.item); return; }
@@ -1957,6 +1966,7 @@
     if(serState.started && !serState.seeked && serState.off>8 && info.playerState===1){ serState.seeked=true; ytf.contentWindow.postMessage(JSON.stringify({event:"command",func:"seekTo",args:[serState.off,true]}),"*"); }
     if(serState.started && info.playerState===0){ endItem(serState.item); }
   });
+  function ytCmd2(f,a){ try{ ytf && ytf.contentWindow.postMessage(JSON.stringify({event:"command",func:f,args:a}),"*"); }catch(e){} }
   function ytCmd(f){ try{ ytf && ytf.contentWindow.postMessage(JSON.stringify({event:"command",func:f,args:[]}),"*"); }catch(e){} }
   function stopYt(){ if(serState&&serState.endT) clearTimeout(serState.endT); serState=null; if(ytf){ ytf.remove(); ytf=null; } player.style.display="block"; }
   /* MIRE: TV a fèmen chak swa de 00:00 a 06:00 (lè Ayiti) — bann koulè, logo, lè rekòmansman ak revèy */
@@ -2074,8 +2084,8 @@
           if(wd===(P.wday+1)%7 && n3<4*3600 && location.hash.indexOf("#tes-fim-lis")!==0){ s3=n3+86400-P.h*3600; dp=dp-1; kp="p"+dateKeyAdd(k3,-1)+"-"+pi; } /* fim samdi swa a kontinye apre minwi */
           else if(wd!==P.wday && location.hash.indexOf("#tes-fim-lis")!==0) continue;
           dp=Math.floor(dp/7); }
-        if(dp<P.from||s3<0||s3>=150*60||serDone[kp]||(P.n&&dp-P.from>=P.n)) continue;
-        var ip=serCache[kp]||(serCache[kp]={list:P.id, idx:P.idxOverride||((dp-P.from)+1+(P.skip||0)), key:kp, closing:P.h>=23.5, kind:(P.sport?"BREK-SPORT · ":P.serie?"FEUILLETON HAÏTIEN · ":P.doc?"DOCUMENTAIRE · ":"CINÉMA · ")+P.name.toUpperCase(), title:P.sport?"Match complet — FIFA":P.serie?(P.name+" — épisode "+((dp-P.from)+1)):(P.doc?"Documentaire — ":"Film complet — ")+P.name, credit:"© "+(P.credit||"V Français"), label:"CINÉMA · "+P.name+" — © "+(P.credit||"V Français")+" (YouTube)"});
+        if(dp<P.from||s3<0||s3>=(P.doc?55:150)*60||serDone[kp]||(P.n&&dp-P.from>=P.n)) continue;
+        var ip=serCache[kp]||(serCache[kp]={doc:!!P.doc, list:P.id, idx:P.idxOverride||((dp-P.from)+1+(P.skip||0)), key:kp, closing:P.h>=23.5, kind:(P.sport?"BREK-SPORT · ":P.serie?"FEUILLETON HAÏTIEN · ":P.doc?"DOCUMENTAIRE · ":"CINÉMA · ")+P.name.toUpperCase(), title:P.sport?"Match complet — FIFA":P.serie?(P.name+" — épisode "+((dp-P.from)+1)):(P.doc?"Documentaire — ":"Film complet — ")+P.name, credit:"© "+(P.credit||"V Français"), label:(P.doc?"DOCUMENTAIRE · ":P.sport?"BREK-SPORT · ":"CINÉMA · ")+P.name+" — © "+(P.credit||"V Français")+" (YouTube)"});
         return {item:ip, off:s3};
       }
       /* DÈNYE KRENO LASEMÈN (lendi–vandredi 23:45): fim Allociné nou chwazi youn pa youn; TV a fèmen apre fim nan */
