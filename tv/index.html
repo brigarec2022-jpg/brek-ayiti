@@ -2021,17 +2021,21 @@
   /* FLASH SPÉCIAL: pase nan premye moman lib nan chak fenèt (pa janm koupe yon fim), yon fwa pa fenèt */
   var FLASH_GEN={src:"/tv/generique-rtv-brek.mp4", dur:56.19}; /* jenerik RTV BREK la pase anvan chak flash */
   var FLASHES=[{src:"/tv/spots/flash-bukele-293.mp4?v=2", dur:116.5, label:"FLASH SPÉCIAL · El Salvador – Haïti : relève de 293 militaires", win:[["2026-12-23T18:18","2026-12-23T19:00"],["2026-12-23T19:20","2026-12-23T20:00"],["2026-12-23T21:25","2026-12-23T22:00"],["2026-12-24T06:00","2026-12-24T08:00"],["2026-12-24T12:00","2026-12-24T13:00"],["2026-12-24T16:45","2026-12-24T18:00"]]}];
+  /* Flash la jwe an 3 pati, youn apre lòt, selon lè chak videyo FINI vre (pa selon lè sou mont lan):
+     jenerik konplè → flash la → fen jenerik la (kat « Le Journal »). Konsa anyen pa koupe menm si koneksyon an lan. */
+  var FLASH_END_FROM=47, flashRun=null;
+  function flashItem(){ if(!flashRun) return null; var ph=flashRun.phase, it=flashRun.items[ph];
+    if(now()-flashRun.since > (it.dur+90)*1000){ flashNext(); return flashItem(); } /* sekirite si videyo a bloke */
+    return {item:it, off:(ph===2?FLASH_END_FROM:0), label:(ph===1?flashRun.label:"RTV BREK · Flash spécial")}; }
+  function flashNext(){ if(!flashRun) return; flashRun.phase++; flashRun.since=now(); if(flashRun.phase>2){ serDone[flashRun.k]=true; flashRun=null; } }
   function flashOff(t){
+    if(flashRun) return flashItem();
     for(var i=0;i<FLASHES.length;i++){ var F=FLASHES[i];
       for(var j=0;j<F.win.length;j++){ var a=Date.parse(F.win[j][0]+":00-05:00"), b=Date.parse(F.win[j][1]+":00-05:00"), k="fl"+i+"-"+j;
         if(location.hash==="#tes-flash"){ a=0; b=8e15; k="fl-tes"; }
-        if(t<a||t>=b) continue;
-        var it=serCache[k]||(serCache[k]={src:F.src, dur:F.dur, title:"Flash spécial", key:k});
-        var ig=serCache[k+"g"]||(serCache[k+"g"]={src:FLASH_GEN.src, dur:FLASH_GEN.dur, title:"RTV BREK", key:k+"g"});
-        if(!it.t0) it.t0=t;
-        var off=(t-it.t0)/1000;
-        if(off<FLASH_GEN.dur) return {item:ig, off:off, label:"RTV BREK · Flash spécial"};
-        if(off<FLASH_GEN.dur+F.dur) return {item:it, off:off-FLASH_GEN.dur, label:F.label};
+        if(t<a||t>=b||serDone[k]) continue;
+        flashRun={k:k, phase:0, since:t, label:F.label, items:[{src:FLASH_GEN.src, dur:FLASH_GEN.dur, title:"RTV BREK"},{src:F.src, dur:F.dur, title:"Flash spécial"},{src:FLASH_GEN.src, dur:FLASH_GEN.dur-FLASH_END_FROM, title:"RTV BREK"}]};
+        return flashItem();
       } }
     return null;
   }
@@ -2167,6 +2171,7 @@
     var dr=drapoOff(t); if(dr!==null) return {item:DRAPO, off:dr, label:"Salut au drapeau · Hymne national"};
     var hy=drapoOff(t,HYMNE.dur+DRAPO.dur); if(hy!==null && hy>=DRAPO.dur) return {item:HYMNE, off:hy-DRAPO.dur, label:HYMNE.label, yt:true};
     var ki=kidsOff(t); if(ki) return {item:ki.item, off:ki.off, label:ki.item.label, yt:true};
+    if(flashRun){ var fr=flashItem(); if(fr) return fr; } /* yon flash ki kòmanse fini anvan nenpòt lòt bagay */
     var gf=filmSticky(t); if(gf) return {item:gf.item, off:gf.off, label:gf.item.label, yt:true};
     var fl=flashOff(t); if(fl) return fl;
     var se=serieOff(t); if(se) return {item:se.item, off:se.off, label:se.item.label, yt:true};
@@ -2257,7 +2262,7 @@
         needTap=true; if(btn){ btn.style.display="block"; btn.style.opacity=".85"; btn.style.pointerEvents="auto"; } }
     });
   }
-  player.addEventListener("ended",function(){ if(cur===LIVEITEM){ LIVE.on=false; stopHls(); } cur=null; tick(); });
+  player.addEventListener("ended",function(){ if(cur===LIVEITEM){ LIVE.on=false; stopHls(); } if(flashRun && cur===flashRun.items[flashRun.phase]) flashNext(); cur=null; tick(); });
   player.addEventListener("error",function(){ if(cur===LIVEITEM){ LIVE.on=false; stopHls(); cur=null; setTimeout(tick,500); } });
   window.BREK_TV={setLiveMode:setLiveMode, resync:function(){ cur=null; tick(); }};
   function tick(){
