@@ -2272,10 +2272,13 @@
   var ua=navigator.userAgent, ios=/iphone|ipad|ipod/i.test(ua)||(/Macintosh/.test(ua)&&'ontouchend' in document), tvbox=/SMART-TV|SmartTV|Tizen|Web0S|webOS|NetCast|BRAVIA|AFT|CrKey|GoogleTV|Android TV/i.test(ua);
   window.addEventListener('beforeinstallprompt',function(e){ e.preventDefault(); defer=e; b.style.display='inline-flex'; });
   window.addEventListener('appinstalled',function(){ b.style.display='none'; h.style.display='none'; });
-  if(ios||tvbox) b.style.display='inline-flex';
+  b.style.display='inline-flex'; /* toujou vizib (sòf si l deja enstale) */
+  var android=/Android/i.test(ua)&&!tvbox;
   b.onclick=function(){
     if(defer){ defer.prompt(); defer.userChoice.finally(function(){ defer=null; b.style.display='none'; }); return; }
     tx.innerHTML = ios ? '<b>Sur iPhone / iPad :</b> touchez le bouton <b>Partager</b> (le carré avec une flèche), puis <b>« Sur l’écran d’accueil »</b>. RTV BREK s’ouvrira ensuite comme une application.'
+      : (!tvbox && !android) ? '<b>Sur ordinateur (Chrome ou Edge) :</b> cliquez sur l’icône <b>⊕ Installer</b> à droite de la barre d’adresse, ou ouvrez le menu <b>⋮</b> puis <b>« Caster, enregistrer et partager » → « Installer la page en tant qu’application »</b>. Ensuite RTV BREK s’ouvre depuis le bureau, en plein écran.'
+      : android ? '<b>Sur Android :</b> ouvrez le menu <b>⋮</b> de Chrome, puis <b>« Ajouter à l’écran d’accueil »</b> ou <b>« Installer l’application »</b>.'
       : '<b>Sur la télévision :</b> ouvrez le menu du navigateur et choisissez <b>« Ajouter aux favoris »</b> ou <b>« Ajouter à l’écran d’accueil »</b>. Sur une Android TV ou une clé (Fire TV, Chromecast), installez Chrome puis utilisez <b>« Installer l’application »</b>.';
     h.style.display='block';
   };
