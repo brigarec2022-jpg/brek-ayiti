@@ -1234,6 +1234,7 @@
     if (dateKey === "2026-12-28") grid.push({start:"13:30", dur:90, name:"Cinéma haïtien — Pwofon regrè", who:"Film haïtien en 4 parties · © Bèl Fim", tag:"CINÉMA"});
     if (dateKey === "2026-12-29") grid.push({start:"13:30", dur:90, name:"Cinéma haïtien — Madanm mwen se bòs mwen", who:"Film haïtien en 6 parties · © Bèl Fim", tag:"CINÉMA"});
     if (dateKey === "2026-12-28") grid.push({start:"19:00", dur:60, name:"Documentaire — Haïti, la colonie la plus riche du monde : pourquoi elle s’est effondrée, de 1492 à 2026", who:"Histoire · © GENÈSE", tag:"DOCUMENTAIRE"});
+    if (dateKey === "2026-12-29") grid.push({start:"19:00", dur:60, name:"Documentaire — Toute l’histoire de l’Algérie : la terre que les empires n’ont jamais domptée", who:"Histoire · © GENÈSE", tag:"DOCUMENTAIRE"});
     if (dateKey === "2026-12-24") grid.push({start:"13:30", dur:90, name:"Cinéma haïtien — Manman’m oubyen bonè’m", who:"Film haïtien en 4 parties · © Bèl Fim", tag:"CINÉMA"});
     if (dateKey === "2026-12-23") grid.push({start:"19:00", dur:26, name:"Documentaire — Nord Alexis contre Anténor Firmin : la guerre civile haïtienne de 1902", who:"© DigitekMedia", tag:"DOCUMENTAIRE"});
     (function(){ var n=Math.round((Date.parse(dateKey+"T12:00:00Z")-Date.parse("2026-12-24T12:00:00Z"))/864e5)+1; var EP=["épisode 1","épisode 2","épisode 3","épisode 4","épisode 5","épisode 6","épisode 7","épisode 8","épisode 9","épisode 10","la victoire contre Napoléon et l’achat de la Louisiane","la dette d’indépendance imposée par la France","Haïti, Hayti ou Ayiti : le véritable nom du pays"]; if(n>=1&&n<=EP.length) grid.push({start:"18:00", dur:30, name:"Histoire d'Haïti — "+EP[n-1], who:"Série documentaire · © DigitekMedia · chaque jour à 18h00", tag:"SÉRIE HISTOIRE"}); })();
@@ -2071,7 +2072,8 @@
         {date:"2026-12-25", h:13.5, list:"PLHdv0R_RRzsQ", title:"Mefyans", credit:"Bèl Fim"},
         {date:"2026-12-28", h:13.5, list:"PLbD6a2iwmBh4", title:"Pwofon regrè", credit:"Bèl Fim"},
         {date:"2026-12-29", h:13.5, list:"PL39MIt7l68AJW6ibfc9L7tpk__m2wDyRE", title:"Madanm mwen se bòs mwen", credit:"Bèl Fim"},
-        {date:"2026-12-28", h:19, yt:"ZkFPc79IXK4", title:"Haïti, la colonie la plus riche du monde : pourquoi elle s’est effondrée, de 1492 à 2026", credit:"GENÈSE", doc:true}]; /* dokimantè long: fim 20:00 la tann li fini */
+        {date:"2026-12-28", h:19, yt:"ZkFPc79IXK4", title:"Haïti, la colonie la plus riche du monde : pourquoi elle s’est effondrée, de 1492 à 2026", credit:"GENÈSE", doc:true},
+        {date:"2026-12-29", h:19, yt:"vvwk61RjiAg", title:"Toute l’histoire de l’Algérie : la terre que les empires n’ont jamais domptée", credit:"GENÈSE", doc:true}]; /* dokimantè long: fim 20:00 la tann li fini */
       var oo=hDate(t), ko=oo.year+"-"+oo.month+"-"+oo.day, no=(+oo.hour)*3600+(+oo.minute)*60+(+oo.second);
       for(var oi=0; oi<ONE.length; oi++){ var OE=ONE[oi], so=no-OE.h*3600, kso="o"+OE.date+"-"+oi;
         if(location.hash==="#tes-fim-ayisyen"){ OE.date=ko; so=(t/1000)%600; kso="tes-o"; }
