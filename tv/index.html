@@ -2253,7 +2253,7 @@
   }
   function play(c){
     setup();
-    cur=c.item; tag.textContent=c.label; clearTimeout(tag._h);
+    cur=c.item; tag.textContent=c.label; window.__tvNow=c.label||""; clearTimeout(tag._h);
     if(c.yt || c.item===FILM){ tag.style.display="none"; showIntro(c); }
     else { hideIntro(); tag.style.display=(c.item===GEN)?"none":"block"; tag.style.opacity="1"; tag._h=setTimeout(function(){ tag.style.opacity="0"; },7000); }
     var t=document.getElementById("onair-text"); if(t) t.textContent=c.label;
@@ -2344,6 +2344,17 @@
    if(!o.Notifications.permission) await o.Notifications.requestPermission();
    await o.User.PushSubscription.optIn(); try{ o.User.addTag('tv','1'); }catch(e){}
    setTimeout(function(){ui(o);},1500); }catch(e){ set('Réessayer'); b.disabled=false; } };
+})();
+</script>
+<script>
+/* MIZAJOU OTOMATIK: TV ki rete louvri plizyè jou pran nouvo vèsyon pwogram nan poukont li.
+   Chak 10 minit li tcheke si paj la chanje sou sèvè a; si wi, li rechaje l nan yon moman ki pa fim, pa dokimantè. */
+(function(){ var tag=null;
+  function sig(r){ return r.headers.get('etag')||r.headers.get('last-modified')||''; }
+  function safe(){ try{ var l=window.__tvNow||''; return !/CINÉMA|DOCUMENTAIRE|FEUILLETON|BREK-SPORT|HISTOIRE|Salut au drapeau|Hymne/i.test(l); }catch(e){ return true; } }
+  function check(){ fetch('/tv/',{method:'HEAD',cache:'no-store'}).then(function(r){ var g=sig(r); if(!g) return; if(tag===null){ tag=g; return; }
+      if(g!==tag){ var tries=0; (function wait(){ if(safe()||tries++>36) location.reload(); else setTimeout(wait,60000); })(); } }).catch(function(){}); }
+  check(); setInterval(check,10*60*1000);
 })();
 </script>
 <div id="tvInstallHelp" role="dialog" aria-live="polite"><button type="button" aria-label="Fermer" onclick="this.parentNode.style.display='none'">×</button><div id="tvInstallTxt"></div></div>
