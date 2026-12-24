@@ -1,0 +1,17 @@
+{
+  "name": "RTV BREK — Télévision de la Révolution Classique",
+  "short_name": "RTV BREK",
+  "description": "RTV BREK en direct : documentaires, films, dessins animés éducatifs et flash info.",
+  "start_url": "/tv/?app=1",
+  "scope": "/tv/",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "any",
+  "background_color": "#050a1c",
+  "theme_color": "#c8102e",
+  "lang": "fr",
+  "icons": [
+    {"src": "/tv/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+    {"src": "/tv/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}
