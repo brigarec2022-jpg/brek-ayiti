@@ -1232,7 +1232,7 @@
     (function(){ var n=Math.round((Date.parse(dateKey+"T12:00:00Z")-Date.parse("2026-12-24T12:00:00Z"))/864e5)+1; var EP=["épisode 1","épisode 2","épisode 3","épisode 4","épisode 5","épisode 6","épisode 7","épisode 8","épisode 9","épisode 10","la victoire contre Napoléon et l’achat de la Louisiane","la dette d’indépendance imposée par la France","Haïti, Hayti ou Ayiti : le véritable nom du pays"]; if(n>=1&&n<=EP.length) grid.push({start:"18:00", dur:30, name:"Histoire d'Haïti — "+EP[n-1], who:"Série documentaire · © DigitekMedia · chaque jour à 18h00", tag:"SÉRIE HISTOIRE"}); })();
     var RERUN={"2026-12-23":["François Duvalier a-t-il réellement remporté les élections de 1957 ?",35],"2026-12-24":["Nord Alexis contre Anténor Firmin : la guerre civile haïtienne de 1902",26],"2026-12-25":["L’assassinat de Cora, la fille du Président Geffrard (1859)",19],"2026-12-26":["Toussaint Louverture : l’esclave qui a terrassé l’Empire britannique",28],"2026-12-27":["Les efforts de Kennedy pour renverser François Duvalier",38],"2026-12-28":["Comment la révolution haïtienne a rendu possible l’expansion américaine",29]};
     (function(){ var d=Math.round((Date.parse(dateKey+"T12:00:00Z")-Date.parse("2026-12-23T12:00:00Z"))/864e5); if(d<0) return;
-      var AS={"2026-12-25":"L’homme n’est pas unique"};
+      var AS={"2026-12-25":"L’homme n’est pas unique","2026-12-27":"Le Berceau de l’humanité"};
       grid.push(AS[dateKey]? {start:"08:35", dur:55, name:"Documentaire ARTE — "+AS[dateKey], who:"Documentaire · © ARTE", tag:"DOCUMENTAIRE"} : {start:"08:35", dur:55, name:"Documentaire ARTE — La biodiversité en danger", who:"Nature et environnement · © ARTE", tag:"DOCUMENTAIRE"});
       grid.push({start:"10:30", dur:100, name:"Cinéma RTV BREK — Cœur & Émotions", who:"Drame · film complet en français · © V Français", tag:"CINÉMA"});
       if(d>=9) grid.push({start:"20:00", dur:100, name:"Cinéma RTV BREK — Action & Adrénaline", who:"Grand film du soir · film complet en français · © V Français", tag:"CINÉMA"});
@@ -2045,7 +2045,7 @@
       /* Playlist V Français: « Cœur & Émotions » chak maten 10:30; « Frissons & Suspense » 22:00 depi 30 desanm (lè lòt fim yo ta repete) */
       /* DOKIMANTÈ ARTE chak maten 8:35 (apre desen anime 8:05 la): lis yo vire youn apre lòt, yon dokimantè diferan chak jou */
       var ARTE=[{id:"PLEdgk2hdAGWM", name:"La biodiversité en danger"}];
-      var ARTE1=[{yt:"stCxLxBMjYA", title:"L’homme n’est pas unique"}]; /* dokimantè ARTE youn pa youn: yo pase youn jou sou de, ant lis yo */
+      var ARTE1=[{yt:"stCxLxBMjYA", title:"L’homme n’est pas unique"},{yt:"L7-Xa016jWk", title:"Le Berceau de l’humanité"}]; /* dokimantè ARTE youn pa youn: yo pase youn jou sou de, ant lis yo */
       var PLS=[{h:8+35/60, arte:true, from:0, credit:"ARTE"},{h:10.5, id:"PLDJMYHBRWsiI", name:"Cœur & Émotions", from:0},{h:22, id:"PLH5MWjE-Xd8M", name:"Frissons & Suspense", from:7, skip:1 /* 1ye nan lis la = Enterre-le, deja pase 25 desanm */},
         {h:20, id:"PLRjuq5ip2tuI", name:"Action & Adrénaline", from:9}, /* 20:00 depi 1ye janvye 2027, lè lis fim inivèsèl yo fini */
         {h:23.75, id:"PLQHmuSR2oqPg", name:"Nuits d’Horreur", from:0, sat:true, wday:6},
