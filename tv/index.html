@@ -2143,10 +2143,10 @@
     var L=(window.__nextProgs?window.__nextProgs(5):[]);
     var esc=function(x){ return String(x).replace(/[&<>]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;"}[c];}); };
     var rows=L.map(function(x,i){ var nm=esc(x.name.replace(/^(Cinéma RTV BREK|Documentaire) — /,"")); return '<div style="display:flex;align-items:center;gap:2.2cqw;padding:1.05cqw 0;border-top:.12cqw solid rgba(255,255,255,'+(i?'.12':'0')+');opacity:0;transform:translateX(3cqw);transition:all .6s '+(0.35+i*0.18)+'s" data-r>'+
-      '<div style="min-width:12cqw;text-align:right"><div style="font-weight:900;font-size:3.6cqw;color:'+(i?'#f5c542':'#fff')+';font-variant-numeric:tabular-nums;line-height:1">'+x.start+'</div>'+(x.when?'<div style="font-size:1.3cqw;color:#9fb2e8;font-weight:700;letter-spacing:.2cqw;margin-top:.3cqw">'+x.when.toUpperCase()+'</div>':'')+'</div>'+
+      '<div style="min-width:12cqw;text-align:right"><div style="font-weight:900;font-size:3.6cqw;color:'+(i?'#f5c542':'#fff')+';font-variant-numeric:tabular-nums;line-height:1" data-ty="'+x.start+'"></div>'+(x.when?'<div style="font-size:1.3cqw;color:#9fb2e8;font-weight:700;letter-spacing:.2cqw;margin-top:.3cqw">'+x.when.toUpperCase()+'</div>':'')+'</div>'+
       '<div style="width:.5cqw;align-self:stretch;border-radius:1cqw;background:'+(i?'rgba(245,197,66,.55)':'#c8102e')+'"></div>'+
       '<div style="flex:1;min-width:0"><div style="font-size:1.35cqw;font-weight:800;letter-spacing:.25cqw;color:#9fb2e8">'+esc(x.tag||"PROGRAMME")+(i===0?' · <span style="color:#ff5a6e">ENSUITE</span>':'')+'</div>'+
-      '<div style="font-weight:800;font-size:'+(i?'2.5cqw':'3.1cqw')+';line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+nm+'</div></div></div>'; }).join("");
+      '<div style="font-weight:800;font-size:'+(i?'2.5cqw':'3.1cqw')+';line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" data-ty="'+nm.replace(/"/g,"&quot;")+'"></div></div></div>'; }).join("");
     progEl.innerHTML=
       '<div style="position:absolute;left:0;top:0;bottom:0;width:1.1cqw;background:linear-gradient(#00209f 0 50%,#d21034 50% 100%)"></div>'+
       '<div style="position:absolute;left:5cqw;right:5cqw;top:4.2cqw;display:flex;align-items:center;gap:1.6cqw">'+
@@ -2161,9 +2161,30 @@
     try{ if(!progAud){ progAud=new Audio("/tv/spots/interlude-a-suivre.mp3"); progAud.preload="auto"; } progAud.currentTime=0; progAud.volume=0.9; progAud.muted=!soundOn; var pq=progAud.play(); if(pq&&pq.catch) pq.catch(function(){}); }catch(e){}
     var ck=progEl.querySelector("[data-clock]"), tc=function(){ try{ ck.textContent=new Intl.DateTimeFormat("fr-FR",{timeZone:"America/Port-au-Prince",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(new Date(now())); }catch(e){} };
     tc(); clearInterval(progT); progT=setInterval(tc,1000);
-    requestAnimationFrame(function(){ requestAnimationFrame(function(){ progEl.querySelectorAll("[data-r]").forEach(function(r){ r.style.opacity="1"; r.style.transform="none"; }); var b=progEl.querySelector("[data-bar]"); if(b) b.style.transform="scaleX(0)"; }); });
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){ typeRows(); var b=progEl.querySelector("[data-bar]"); if(b) b.style.transform="scaleX(0)"; }); });
   }
-  function hideProg(){ if(progEl){ progEl.style.display="none"; clearInterval(progT); } try{ if(progAud){ progAud.pause(); } }catch(e){} }
+  /* Ekriti machin a ekri: chak liy parèt youn apre lòt, lèt pa lèt, pandan mizik la ap jwe */
+  var typeT=null;
+  function typeRows(){
+    clearTimeout(typeT); if(!progEl) return;
+    var rows=[].slice.call(progEl.querySelectorAll("[data-r]")), ri=0;
+    var tmp=document.createElement("textarea");
+    var dec=function(h){ tmp.innerHTML=h; return tmp.value; };
+    function nextRow(){
+      if(ri>=rows.length) return;
+      var r=rows[ri++]; r.style.transition="opacity .25s"; r.style.opacity="1"; r.style.transform="none";
+      var fields=[].slice.call(r.querySelectorAll("[data-ty]")), fi=0;
+      function nextField(){
+        if(fi>=fields.length){ typeT=setTimeout(nextRow,260); return; }
+        var el=fields[fi++], full=dec(el.getAttribute("data-ty")), n=0;
+        (function step(){ n++; el.textContent=full.slice(0,n); el.style.borderRight=n<full.length?".25cqw solid #f5c542":"0";
+          if(n<full.length) typeT=setTimeout(step, fi===1?55:32); else typeT=setTimeout(nextField,120); })();
+      }
+      nextField();
+    }
+    typeT=setTimeout(nextRow,500);
+  }
+  function hideProg(){ clearTimeout(typeT); if(progEl){ progEl.style.display="none"; clearInterval(progT); } try{ if(progAud){ progAud.pause(); } }catch(e){} }
   function hideMire(){ if(mire){ mire.style.display="none"; clearInterval(mireT); } }
   function current(){
     var t=now();
