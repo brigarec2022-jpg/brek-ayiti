@@ -1235,7 +1235,7 @@
     var RERUN={"2026-12-23":["François Duvalier a-t-il réellement remporté les élections de 1957 ?",35],"2026-12-24":["Nord Alexis contre Anténor Firmin : la guerre civile haïtienne de 1902",26],"2026-12-25":["L’assassinat de Cora, la fille du Président Geffrard (1859)",19],"2026-12-26":["Toussaint Louverture : l’esclave qui a terrassé l’Empire britannique",28],"2026-12-27":["Les efforts de Kennedy pour renverser François Duvalier",38],"2026-12-28":["Comment la révolution haïtienne a rendu possible l’expansion américaine",29]};
     (function(){ var d=Math.round((Date.parse(dateKey+"T12:00:00Z")-Date.parse("2026-12-23T12:00:00Z"))/864e5); if(d<0) return;
       var AS={"2026-12-25":"Est-il vrai que Jésus est né à Noël ?","2026-12-27":"L’homme n’est pas unique","2026-12-29":"Le Berceau de l’humanité"};
-      grid.push(AS[dateKey]? {start:"08:35", dur:55, name:"Documentaire ARTE — "+AS[dateKey], who:"Documentaire · © ARTE", tag:"DOCUMENTAIRE"} : {start:"08:35", dur:55, name:"Documentaire ARTE — La biodiversité en danger", who:"Nature et environnement · © ARTE", tag:"DOCUMENTAIRE"});
+      grid.push(AS[dateKey]? {start:"08:35", dur:55, name:"Documentaire ARTE — "+AS[dateKey], who:"Documentaire · © ARTE", tag:"DOCUMENTAIRE"} : null); grid=grid.filter(Boolean); /* lis « La biodiversité en danger » retire: YouTube bloke l ann Ayiti */
       var wsp=new Date(dateKey+"T12:00:00Z").getUTCDay(); if(wsp===6||wsp===0) grid.push({start:"13:40", dur:110, name:"BREK-Sport — Match complet", who:"Football · grands matchs de la Coupe du monde · © FIFA", tag:"SPORT"});
       if(d>=1&&d<=8) grid.push({start:"17:00", dur:45, name:"Eritaj Albert — épisode "+d, who:"Feuilleton haïtien · © Studio Kreyòl TV", tag:"FEUILLETON"});
       grid.push({start:"10:30", dur:100, name:"Cinéma RTV BREK — Cœur & Émotions", who:"Drame · film complet en français · © V Français", tag:"CINÉMA"});
@@ -1935,16 +1935,17 @@
   if(location.hash==="#tes-dokimante"){ DOCS[1].start=Date.now(); } if(location.hash==="#tes-dokimante-2"){ DOCS[2].start=Date.now(); } if(location.hash==="#tes-dokimante-3"){ DOCS[3].start=Date.now(); } if(location.hash==="#tes-dokimante-4"){ DOCS[4].start=Date.now(); } if(location.hash==="#tes-dokimante-5"){ DOCS[5].start=Date.now(); } /* tès: brek-ayiti.pages.dev/tv/#tes-dokimante */
   var ytf=null;
   var serState=null;
-  function serWatch(c){ serState={item:c.item, want:c.item.idx-1, off:c.off, seeked:!!c.item.doc, started:false, errs:0}; /* dokimantè: pa sote nan mitan, kòmanse nan tèt */
+  function serWatch(c){ var wd={}; clearTimeout(window.__ytWd); window.__ytWd=setTimeout(function(){ if(serState===wd.s && !wd.s.playing){ serDone[wd.s.item.key]=true; serState=null; cur=null; tick(); } },45000); /* videyo ki pa janm kòmanse jwe (bloke nan peyi a, elatriye): pase nan pwogram swivan */
+    serState={item:c.item, want:c.item.idx-1, off:c.off, seeked:!!c.item.doc, started:false, errs:0}; /* dokimantè: pa sote nan mitan, kòmanse nan tèt */
     var hello=function(){ try{ ytf && ytf.contentWindow.postMessage(JSON.stringify({event:"listening",id:1,channel:"widget"}),"*"); }catch(e){} };
-    setTimeout(hello,800); setTimeout(hello,2000); setTimeout(hello,4000); }
+    wd.s=serState; setTimeout(hello,800); setTimeout(hello,2000); setTimeout(hello,4000); }
   window.addEventListener("message",function(ev){
     if(!serState || !ytf || ev.source!==ytf.contentWindow) return;
     var d; try{ d=typeof ev.data==="string"?JSON.parse(ev.data):ev.data; }catch(e){ return; }
     if(d && d.event==="onError"){ /* videyo bloke (limit laj, retire, entèdi andedan sit): pase nan pwogram swivan an */
-      if(serState.item.doc && serState.item.list && ++serState.errs<6){ ytCmd("nextVideo"); return; } /* lis dokimantè: sote videyo ki bloke a sèlman */
-      var bad=serState.item; serDone[bad.key]=true; serState=null; cur=null; tick(); return; }
+            var bad=serState.item; serDone[bad.key]=true; serState=null; cur=null; tick(); return; }
     var info=d&&d.info; if(!info) return;
+    if(info.playerState===1) serState.playing=true;
     if(serState.item.vend){ if(info.playerState===0){ endItem(serState.item); } return; }
     if(serState.item.fill){ /* ranpli: kite lis la jwe youn dèyè lòt; lè lis la fini nèt, pase nan lis swivan an */
       if(info.playerState===1){ clearTimeout(serState.endT); serState.endT=null; }
@@ -2062,7 +2063,7 @@
   function filmOff(t){ try{
       /* Playlist V Français: « Cœur & Émotions » chak maten 10:30; « Frissons & Suspense » 22:00 depi 30 desanm (lè lòt fim yo ta repete) */
       /* DOKIMANTÈ ARTE chak maten 8:35 (apre desen anime 8:05 la): lis yo vire youn apre lòt, yon dokimantè diferan chak jou */
-      var ARTE=[{id:"PLEdgk2hdAGWM", name:"La biodiversité en danger"}];
+      var ARTE=[]; /* « La biodiversité en danger » (PLEdgk2hdAGWM) retire 24 des.: « pa disponib nan peyi w » ann Ayiti */
       var ARTE1=[{yt:"z0xZeuJOzk8", title:"Est-il vrai que Jésus est né à Noël ?"},{yt:"stCxLxBMjYA", title:"L’homme n’est pas unique"},{yt:"L7-Xa016jWk", title:"Le Berceau de l’humanité"}]; /* dokimantè ARTE youn pa youn: yo pase youn jou sou de, ant lis yo */
       var PLS=[{h:8+35/60, arte:true, from:0, credit:"ARTE"},
         {h:13+40/60, id:"PLCGIzmTE4d0g2ZpaT5jiaOXSjt9KixbDw", name:"BREK-Sport · Match complet", from:0, credit:"FIFA", sport:true, wdays:[6,0]}, /* samdi ak dimanch 13:40: match konplè chèn YouTube ofisyèl FIFA */
@@ -2075,7 +2076,7 @@
       for(var pi=0; pi<PLS.length; pi++){ var P=PLS[pi], s3=n3-P.h*3600, kp="p"+k3+"-"+pi, dp=d3;
         if(P.arte){ var da=Math.max(0,d3-1), sg=(da%2===1)?ARTE1[(da-1)/2]:null;
           if(sg){ if(s3>=0 && s3<150*60 && !serDone[kp]){ var ia=serCache[kp]||(serCache[kp]={yt:sg.yt, dur:3*3600, key:kp, vend:true, kind:"DOCUMENTAIRE · ARTE", title:sg.title, credit:"© ARTE", label:"DOCUMENTAIRE · "+sg.title+" — © ARTE (YouTube)"}); return {item:ia, off:s3}; } continue; }
-          var nl=da-Math.min(ARTE1.length, Math.ceil(da/2)); /* jou lis yo sèlman */
+          if(!ARTE.length) continue; var nl=da-Math.min(ARTE1.length, Math.ceil(da/2)); /* jou lis yo sèlman */
           var AL=ARTE[nl%ARTE.length]; P={h:P.h, id:AL.id, name:AL.name, from:0, credit:"ARTE", doc:true, idxOverride:Math.floor(nl/ARTE.length)+1}; } /* kòmanse 24 desanm */
         if(location.hash==="#tes-fim-lis"+pi){ s3=(t/1000)%600; dp=P.from; kp="tes-p"+pi; }
         if(!P.id) continue;
