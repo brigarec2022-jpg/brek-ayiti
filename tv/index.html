@@ -2037,6 +2037,7 @@
       for(var j=0;j<F.win.length;j++){ var a=Date.parse(F.win[j][0]+":00-05:00"), b=Date.parse(F.win[j][1]+":00-05:00"), k="fl"+i+"-"+j;
         if(location.hash==="#tes-flash"){ a=0; b=8e15; k="fl-tes"; }
         if(t<a||t>=b||serDone[k]) continue;
+        try{ if(k!=="fl-tes" && localStorage.getItem("rtvFlash:"+F.src+":"+k)){ serDone[k]=true; continue; } localStorage.setItem("rtvFlash:"+F.src+":"+k,"1"); }catch(e){} /* yon sèl fwa pa fenèt, menm si moun nan rechaje paj la */
         flashRun={k:k, phase:0, since:t, label:F.label, items:[{src:FLASH_GEN.src, dur:FLASH_GEN.dur, title:"RTV BREK"},{src:F.src, dur:F.dur, title:"Flash spécial"},{src:FLASH_GEN.src, dur:FLASH_GEN.dur-FLASH_END_FROM, title:"RTV BREK"}]};
         return flashItem();
       } }
