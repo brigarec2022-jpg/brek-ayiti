@@ -1067,13 +1067,12 @@
   <!-- ============ BREK-SPORT ============ -->
   <section id="brek-sport" style="padding:40px 20px;max-width:1100px;margin:0 auto">
     <h2 style="font-family:'Barlow Condensed',sans-serif;font-size:2.2rem;margin:0 0 6px;text-transform:uppercase">BREK-Sport</h2>
-    <p style="margin:0 0 18px;opacity:.85;line-height:1.55">Foutbòl an dirèk ak match pou gade ankò, gratis e legal, sou FIFA+ (sèvis ofisyèl FIFA, kounye a sou DAZN). Ou bezwen yon kont FIFA+ gratis. Chak dimanch a midi, BREK-Sport sou Radio BREK : rezilta, analiz ak pèspektiv espò nasyonal la.</p>
+    <p style="margin:0 0 18px;opacity:.85;line-height:1.55">Gwo match foutbòl konplè yo pase <b>dirèkteman sou RTV BREK</b>, san kont, san enskripsyon: chak <b>samdi ak dimanch a 13:40</b>, lè Ayiti. Match yo soti nan chèn YouTube ofisyèl FIFA a.</p>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px">
-      <a href="https://www.dazn.com/" target="_blank" rel="noopener" style="display:block;padding:18px;border-radius:10px;background:#141414;border:1px solid #333;color:#fff;text-decoration:none"><b style="color:#e0b04a;font-size:1.05rem">⚽ Match an dirèk</b><br><span style="opacity:.85">Plis pase 270 konpetisyon atravè lemonn, gratis sou FIFA+ / DAZN.</span></a>
-      <a href="https://www.dazn.com/" target="_blank" rel="noopener" style="display:block;padding:18px;border-radius:10px;background:#141414;border:1px solid #333;color:#fff;text-decoration:none"><b style="color:#e0b04a;font-size:1.05rem">🏆 Koup di Mond yo</b><br><span style="opacity:.85">Achiv match ak gòl Koup di Mond yo depi 1966.</span></a>
-      <a href="https://brek-ayiti.pages.dev/radio" target="_blank" rel="noopener" style="display:block;padding:18px;border-radius:10px;background:#141414;border:1px solid #333;color:#fff;text-decoration:none"><b style="color:#e0b04a;font-size:1.05rem">📻 BREK-Sport sou Radio BREK</b><br><span style="opacity:.85">Chak dimanch a midi : rezilta nasyonal ak entènasyonal.</span></a>
+      <a href="#direct" style="display:block;padding:18px;border-radius:10px;background:#141414;border:1px solid #333;color:#fff;text-decoration:none"><b style="font-size:1.1rem">⚽ Match konplè sou RTV BREK</b><br><span style="opacity:.75">Samdi ak dimanch, 13:40 · Koup di Mond ak gwo match istorik yo</span></a>
+      <a href="https://brek-ayiti.pages.dev/radio" target="_blank" rel="noopener" style="display:block;padding:18px;border-radius:10px;background:#141414;border:1px solid #333;color:#fff;text-decoration:none"><b style="font-size:1.1rem">📻 BREK-Sport sou Radio BREK</b><br><span style="opacity:.75">Chak dimanch a midi: rezilta, analiz ak pèspektiv espò nasyonal la</span></a>
     </div>
-    <p style="margin:14px 0 0;font-size:.85rem;opacity:.6">FIFA+ ak DAZN se sèvis ekstèn ; RTV BREK pa redifize match yo, li mennen w sou sous ofisyèl la.</p>
+    <p style="margin:14px 0 0;font-size:.85rem;opacity:.6">Imaj match yo: © FIFA, sou chèn YouTube ofisyèl li.</p>
   </section>
 
   <section id="cinema">
@@ -1234,6 +1233,7 @@
     (function(){ var d=Math.round((Date.parse(dateKey+"T12:00:00Z")-Date.parse("2026-12-23T12:00:00Z"))/864e5); if(d<0) return;
       var AS={"2026-12-25":"Est-il vrai que Jésus est né à Noël ?","2026-12-27":"L’homme n’est pas unique","2026-12-29":"Le Berceau de l’humanité"};
       grid.push(AS[dateKey]? {start:"08:35", dur:55, name:"Documentaire ARTE — "+AS[dateKey], who:"Documentaire · © ARTE", tag:"DOCUMENTAIRE"} : {start:"08:35", dur:55, name:"Documentaire ARTE — La biodiversité en danger", who:"Nature et environnement · © ARTE", tag:"DOCUMENTAIRE"});
+      var wsp=new Date(dateKey+"T12:00:00Z").getUTCDay(); if(wsp===6||wsp===0) grid.push({start:"13:40", dur:110, name:"BREK-Sport — Match complet", who:"Football · grands matchs de la Coupe du monde · © FIFA", tag:"SPORT"});
       if(d>=1&&d<=8) grid.push({start:"17:00", dur:45, name:"Eritaj Albert — épisode "+d, who:"Feuilleton haïtien · © Studio Kreyòl TV", tag:"FEUILLETON"});
       grid.push({start:"10:30", dur:100, name:"Cinéma RTV BREK — Cœur & Émotions", who:"Drame · film complet en français · © V Français", tag:"CINÉMA"});
       if(d>=9) grid.push({start:"20:00", dur:100, name:"Cinéma RTV BREK — Action & Adrénaline", who:"Grand film du soir · film complet en français · © V Français", tag:"CINÉMA"});
@@ -2050,6 +2050,7 @@
       var ARTE=[{id:"PLEdgk2hdAGWM", name:"La biodiversité en danger"}];
       var ARTE1=[{yt:"z0xZeuJOzk8", title:"Est-il vrai que Jésus est né à Noël ?"},{yt:"stCxLxBMjYA", title:"L’homme n’est pas unique"},{yt:"L7-Xa016jWk", title:"Le Berceau de l’humanité"}]; /* dokimantè ARTE youn pa youn: yo pase youn jou sou de, ant lis yo */
       var PLS=[{h:8+35/60, arte:true, from:0, credit:"ARTE"},
+        {h:13+40/60, id:"PLCGIzmTE4d0g2ZpaT5jiaOXSjt9KixbDw", name:"BREK-Sport · Match complet", from:0, credit:"FIFA", sport:true, wdays:[6,0]}, /* samdi ak dimanch 13:40: match konplè chèn YouTube ofisyèl FIFA */
         {h:17, id:"PLBURaC9_HS7pi2x3NVruKY6ipBrbzgVlo", name:"Eritaj Albert", from:1, credit:"Studio Kreyòl TV", serie:true, n:8}, /* feyton ayisyen, 1 epizòd chak jou 17:00 depi 24 desanm */{h:10.5, id:"PLDJMYHBRWsiI", name:"Cœur & Émotions", from:0},{h:22, id:"PLH5MWjE-Xd8M", name:"Frissons & Suspense", from:7, skip:1 /* 1ye nan lis la = Enterre-le, deja pase 25 desanm */},
         {h:20, id:"PLRjuq5ip2tuI", name:"Action & Adrénaline", from:9}, /* 20:00 depi 1ye janvye 2027, lè lis fim inivèsèl yo fini */
         {h:23.75, id:"PLQHmuSR2oqPg", name:"Nuits d’Horreur", from:0, sat:true, wday:6},
@@ -2063,12 +2064,13 @@
           var AL=ARTE[nl%ARTE.length]; P={h:P.h, id:AL.id, name:AL.name, from:0, credit:"ARTE", doc:true, idxOverride:Math.floor(nl/ARTE.length)+1}; } /* kòmanse 24 desanm */
         if(location.hash==="#tes-fim-lis"+pi){ s3=(t/1000)%600; dp=P.from; kp="tes-p"+pi; }
         if(!P.id) continue;
+        if(P.wdays){ var wq=new Date(k3+"T12:00:00Z").getUTCDay(); if(P.wdays.indexOf(wq)<0 && location.hash!=="#tes-sport") continue; var we2=0; for(var q2=new Date(FILMS.first+"T12:00:00Z"),c2=0; q2.toISOString().slice(0,10)<k3 && c2<4000; c2++, q2.setUTCDate(q2.getUTCDate()+1)){ if(P.wdays.indexOf(q2.getUTCDay())>=0) we2++; } dp=we2; if(location.hash==="#tes-sport"){ s3=(t/1000)%600; kp="tes-s"; } }
         if(P.sat){ var wd=new Date(k3+"T12:00:00Z").getUTCDay();
           if(wd===(P.wday+1)%7 && n3<4*3600 && location.hash.indexOf("#tes-fim-lis")!==0){ s3=n3+86400-P.h*3600; dp=dp-1; kp="p"+dateKeyAdd(k3,-1)+"-"+pi; } /* fim samdi swa a kontinye apre minwi */
           else if(wd!==P.wday && location.hash.indexOf("#tes-fim-lis")!==0) continue;
           dp=Math.floor(dp/7); }
         if(dp<P.from||s3<0||s3>=150*60||serDone[kp]||(P.n&&dp-P.from>=P.n)) continue;
-        var ip=serCache[kp]||(serCache[kp]={list:P.id, idx:P.idxOverride||((dp-P.from)+1+(P.skip||0)), key:kp, closing:P.h>=23.5, kind:(P.serie?"FEUILLETON HAÏTIEN · ":P.doc?"DOCUMENTAIRE · ":"CINÉMA · ")+P.name.toUpperCase(), title:P.serie?(P.name+" — épisode "+((dp-P.from)+1)):(P.doc?"Documentaire — ":"Film complet — ")+P.name, credit:"© "+(P.credit||"V Français"), label:"CINÉMA · "+P.name+" — © "+(P.credit||"V Français")+" (YouTube)"});
+        var ip=serCache[kp]||(serCache[kp]={list:P.id, idx:P.idxOverride||((dp-P.from)+1+(P.skip||0)), key:kp, closing:P.h>=23.5, kind:(P.sport?"BREK-SPORT · ":P.serie?"FEUILLETON HAÏTIEN · ":P.doc?"DOCUMENTAIRE · ":"CINÉMA · ")+P.name.toUpperCase(), title:P.sport?"Match complet — FIFA":P.serie?(P.name+" — épisode "+((dp-P.from)+1)):(P.doc?"Documentaire — ":"Film complet — ")+P.name, credit:"© "+(P.credit||"V Français"), label:"CINÉMA · "+P.name+" — © "+(P.credit||"V Français")+" (YouTube)"});
         return {item:ip, off:s3};
       }
       /* DÈNYE KRENO LASEMÈN (lendi–vandredi 23:45): fim Allociné nou chwazi youn pa youn; TV a fèmen apre fim nan */
