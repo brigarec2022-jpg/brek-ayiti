@@ -1941,6 +1941,8 @@
   window.addEventListener("message",function(ev){
     if(!serState || !ytf || ev.source!==ytf.contentWindow) return;
     var d; try{ d=typeof ev.data==="string"?JSON.parse(ev.data):ev.data; }catch(e){ return; }
+    if(d && d.event==="onError"){ /* videyo bloke (limit laj, retire, entèdi andedan sit): pase nan pwogram swivan an */
+      var bad=serState.item; serDone[bad.key]=true; serState=null; cur=null; tick(); return; }
     var info=d&&d.info; if(!info) return;
     if(serState.item.vend){ if(info.playerState===0){ endItem(serState.item); } return; }
     if(serState.item.fill){ /* ranpli: kite lis la jwe youn dèyè lòt; lè lis la fini nèt, pase nan lis swivan an */
@@ -2078,7 +2080,7 @@
       }
       /* DÈNYE KRENO LASEMÈN (lendi–vandredi 23:45): fim Allociné nou chwazi youn pa youn; TV a fèmen apre fim nan */
       var NIGHT={h:23.75, list:"PLWuoXqy3Dr_obA8x1oPPhbjetpuInX2T9", listName:"Les meilleurs films complets", vids:[ /* {yt:"ID", title:"…", credit:"Allociné Films Complets"} — fim chwazi yo pase anvan lis la */
-        {yt:"x01aH5jOB0k", title:"Artem & Eva — documentaire", credit:"ARTE"} ]};
+ ]}; /* Artem & Eva (ARTE) retire: YouTube mete l « limite d'âge », li pa ka jwe andedan RTV BREK */
       if(NIGHT.vids.length||NIGHT.list){ var wd4=new Date(k3+"T12:00:00Z").getUTCDay(), s4=n3-NIGHT.h*3600, k4=k3, dd4=d3;
         if(n3<4*3600 && wd4>=2 && wd4<=6){ s4=n3+86400-NIGHT.h*3600; k4=dateKeyAdd(k3,-1); dd4=d3-1; wd4=wd4-1; } /* fim nan kontinye apre minwi */
         if(location.hash==="#tes-fim-nwit"){ s4=(t/1000)%600; wd4=1; dd4=0; k4="tes-n"; }
