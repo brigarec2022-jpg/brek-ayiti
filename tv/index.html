@@ -1156,6 +1156,9 @@
 </div>
 
 <script>
+  /* DARK AYITI: seri dokimantè 19:00 chak swa depi 1ye janvye 2027, yon epizòd pa jou, lis yo youn apre lòt */
+  window.DARKSEQ=[{id:"PLclXRsBTK8TI",name:"Les merveilles d’Haïti",n:8},{id:"PLS1AuXYz7-w4",name:"Opération Bukele",n:4},{id:"PLDOG-CO4RFhQ",name:"Histoire et mémoire d’Haïti",n:12},{id:"PLYkWt4lL_BxzGMVQQDTxRGKR_WB7IW2Lg",name:"Géopolitique et souveraineté d’Haïti",n:8},{id:"PLNym8WUg6jbo",name:"Mystères et légendes d’Haïti",n:7},{id:"PLUY4rXAt-m2I",name:"Économie et ressources naturelles d’Haïti",n:7},{id:"PLYSJk_4nljUQ",name:"Haïti et le monde",n:6}];
+  window.darkAt=function(k){ var e=Math.round((Date.parse(k+"T12:00:00Z")-Date.parse("2027-01-01T12:00:00Z"))/864e5); if(e<0) return null; for(var i=0;i<DARKSEQ.length;i++){ if(e<DARKSEQ[i].n) return {L:DARKSEQ[i], ep:e+1}; e-=DARKSEQ[i].n; } return null; };
 (function(){
   "use strict";
   var TZ = "America/Port-au-Prince";
@@ -1237,8 +1240,7 @@
     if (dateKey === "2026-12-29") grid.push({start:"19:00", dur:60, name:"Documentaire — Toute l’histoire de l’Algérie : la terre que les empires n’ont jamais domptée", who:"Histoire · © GENÈSE", tag:"DOCUMENTAIRE"});
     if (dateKey === "2026-12-30") grid.push({start:"19:00", dur:45, name:"Documentaire — Pourquoi Haïti a-t-il rêvé d’une exposition mondiale en 1949 ?", who:"Histoire d’Haïti · © Dark Ayiti", tag:"DOCUMENTAIRE"});
     if (dateKey === "2026-12-31") grid.push({start:"19:00", dur:60, name:"Documentaire — Pourquoi la Libye s’est brisée en deux", who:"Histoire · © GENÈSE", tag:"DOCUMENTAIRE"});
-    (function(){ var nE=Math.round((Date.parse(dateKey+"T12:00:00Z")-Date.parse("2027-01-01T12:00:00Z"))/864e5)+1; if(nE>=1&&nE<=6) grid.push({start:"19:00", dur:30, name:"Les merveilles d’Haïti — épisode "+nE, who:"Documentaire · © Dark Ayiti", tag:"DOCUMENTAIRE"}); })();
-    if (dateKey === "2027-01-07") grid.push({start:"19:00", dur:45, name:"Documentaire — Le Cap en 1789", who:"Histoire d’Haïti · © Dark Ayiti", tag:"DOCUMENTAIRE"});
+    (function(){ var DK=window.darkAt&&darkAt(dateKey); if(DK) grid.push({start:"19:00", dur:30, name:DK.L.name+" — épisode "+DK.ep, who:"Documentaire · © Dark Ayiti", tag:"DOCUMENTAIRE"}); })();
     if (dateKey === "2026-12-24") grid.push({start:"13:30", dur:90, name:"Cinéma haïtien — Manman’m oubyen bonè’m", who:"Film haïtien en 4 parties · © Bèl Fim", tag:"CINÉMA"});
     if (dateKey === "2026-12-23") grid.push({start:"19:00", dur:26, name:"Documentaire — Nord Alexis contre Anténor Firmin : la guerre civile haïtienne de 1902", who:"© DigitekMedia", tag:"DOCUMENTAIRE"});
     (function(){ var n=Math.round((Date.parse(dateKey+"T12:00:00Z")-Date.parse("2026-12-24T12:00:00Z"))/864e5)+1; var EP=["épisode 1","épisode 2","épisode 3","épisode 4","épisode 5","épisode 6","épisode 7","épisode 8","épisode 9","épisode 10","la victoire contre Napoléon et l’achat de la Louisiane","la dette d’indépendance imposée par la France","Haïti, Hayti ou Ayiti : le véritable nom du pays"]; if(n>=1&&n<=EP.length) grid.push({start:"18:00", dur:30, name:"Histoire d'Haïti — "+EP[n-1], who:"Série documentaire · © DigitekMedia · chaque jour à 18h00", tag:"SÉRIE HISTOIRE"}); })();
@@ -2080,8 +2082,7 @@
         {date:"2026-12-28", h:19, yt:"ZkFPc79IXK4", title:"Haïti, la colonie la plus riche du monde : pourquoi elle s’est effondrée, de 1492 à 2026", credit:"GENÈSE", doc:true},
         {date:"2026-12-29", h:19, yt:"vvwk61RjiAg", title:"Toute l’histoire de l’Algérie : la terre que les empires n’ont jamais domptée", credit:"GENÈSE", doc:true},
         {date:"2026-12-30", h:19, yt:"NW0niiQryrI", title:"Pourquoi Haïti a-t-il rêvé d’une exposition mondiale en 1949 ?", credit:"Dark Ayiti", doc:true},
-        {date:"2026-12-31", h:19, yt:"askSJfVxuho", title:"Pourquoi la Libye s’est brisée en deux", credit:"GENÈSE", doc:true},
-        {date:"2027-01-07", h:19, yt:"14XsK7G6qKE", title:"Le Cap en 1789", credit:"Dark Ayiti", doc:true}]; /* tit BREK: non chèf libyen an pa site (règ BREK) */ /* dokimantè long: fim 20:00 la tann li fini */
+        {date:"2026-12-31", h:19, yt:"askSJfVxuho", title:"Pourquoi la Libye s’est brisée en deux", credit:"GENÈSE", doc:true}]; /* tit BREK: non chèf libyen an pa site (règ BREK) */ /* dokimantè long: fim 20:00 la tann li fini */
       var oo=hDate(t), ko=oo.year+"-"+oo.month+"-"+oo.day, no=(+oo.hour)*3600+(+oo.minute)*60+(+oo.second);
       for(var oi=0; oi<ONE.length; oi++){ var OE=ONE[oi], so=no-OE.h*3600, kso="o"+OE.date+"-"+oi;
         if(location.hash==="#tes-fim-ayisyen"){ OE.date=ko; so=(t/1000)%600; kso="tes-o"; }
@@ -2096,7 +2097,7 @@
       var PLS=[{h:8+35/60, arte:true, from:0, credit:"ARTE"},
         {h:13+40/60, id:"PLCGIzmTE4d0g2ZpaT5jiaOXSjt9KixbDw", name:"BREK-Sport · Match complet", from:0, credit:"FIFA", sport:true, wdays:[6,0]}, /* samdi ak dimanch 13:40: match konplè chèn YouTube ofisyèl FIFA */
         {h:17, id:"PLBURaC9_HS7pi2x3NVruKY6ipBrbzgVlo", name:"Eritaj Albert", from:1, credit:"Studio Kreyòl TV", serie:true, n:8}, /* feyton ayisyen, 1 epizòd chak jou 17:00 depi 24 desanm */{h:10.5, id:"PLDJMYHBRWsiI", name:"Cœur & Émotions", from:0},{h:22, id:"PLH5MWjE-Xd8M", name:"Frissons & Suspense", from:7, skip:1 /* 1ye nan lis la = Enterre-le, deja pase 25 desanm */},
-        {h:19, id:"PLclXRsBTK8TI", name:"Les merveilles d’Haïti", from:9, credit:"Dark Ayiti", docs1:true, n:6}, /* 1 epizòd chak swa 19:00, 1–6 janvye 2027 */
+        {h:19, dark:true, from:0, credit:"Dark Ayiti", docs1:true},
         {h:20, id:"PLRjuq5ip2tuI", name:"Action & Adrénaline", from:9}, /* 20:00 depi 1ye janvye 2027, lè lis fim inivèsèl yo fini */
         {h:23.75, id:"PLQHmuSR2oqPg", name:"Nuits d’Horreur", from:0, sat:true, wday:6},
         {h:23.75, id:"PLWuoXqy3Dr_rA5EIsbakEUIhBP2UF3tD2", name:"Films complets — Nouveautés", from:0, sat:true, wday:0, credit:"Allociné Films Complets"} /* dimanch swa */ /* samdi swa sèlman, lè timoun yo ap dòmi; mete ID playlist la */];
@@ -2107,6 +2108,7 @@
           if(sg){ if(s3>=0 && s3<150*60 && !serDone[kp]){ var ia=serCache[kp]||(serCache[kp]={yt:sg.yt, dur:3*3600, key:kp, vend:true, kind:"DOCUMENTAIRE · ARTE", title:sg.title, credit:"© ARTE", label:"DOCUMENTAIRE · "+sg.title+" — © ARTE (YouTube)"}); return {item:ia, off:s3}; } continue; }
           if(!ARTE.length) continue; var nl=da-Math.min(ARTE1.length, Math.ceil(da/2)); /* jou lis yo sèlman */
           var AL=ARTE[nl%ARTE.length]; P={h:P.h, id:AL.id, name:AL.name, from:0, credit:"ARTE", doc:true, idxOverride:Math.floor(nl/ARTE.length)+1}; } /* kòmanse 24 desanm */
+        if(P.dark){ var DK=darkAt(k3); if(!DK) continue; P={h:19, id:DK.L.id, name:DK.L.name, from:0, credit:"Dark Ayiti", docs1:true, ep:DK.ep, idxOverride:DK.ep}; dp=0; }
         if(location.hash==="#tes-fim-lis"+pi){ s3=(t/1000)%600; dp=P.from; kp="tes-p"+pi; }
         if(!P.id) continue;
         if(P.wdays){ var wq=new Date(k3+"T12:00:00Z").getUTCDay(); if(P.wdays.indexOf(wq)<0 && location.hash!=="#tes-sport") continue; var we2=0; for(var q2=new Date(FILMS.first+"T12:00:00Z"),c2=0; q2.toISOString().slice(0,10)<k3 && c2<4000; c2++, q2.setUTCDate(q2.getUTCDate()+1)){ if(P.wdays.indexOf(q2.getUTCDay())>=0) we2++; } dp=we2; if(location.hash==="#tes-sport"){ s3=(t/1000)%600; kp="tes-s"; } }
@@ -2115,7 +2117,7 @@
           else if(wd!==P.wday && location.hash.indexOf("#tes-fim-lis")!==0) continue;
           dp=Math.floor(dp/7); }
         if(dp<P.from||s3<0||s3>=(P.doc?55:150)*60||serDone[kp]||(P.n&&dp-P.from>=P.n)) continue;
-        var ip=serCache[kp]||(serCache[kp]={doc:!!P.doc, list:P.id, idx:P.idxOverride||((dp-P.from)+1+(P.skip||0)), key:kp, closing:P.h>=23.5, kind:(P.sport?"BREK-SPORT · ":P.serie?"FEUILLETON HAÏTIEN · ":(P.doc||P.docs1)?"DOCUMENTAIRE · ":"CINÉMA · ")+P.name.toUpperCase(), title:P.sport?"Match complet — FIFA":(P.serie||P.docs1)?(P.name+" — épisode "+((dp-P.from)+1)):(P.doc?"Documentaire — ":"Film complet — ")+P.name, credit:"© "+(P.credit||"V Français"), label:P.docs1?("DOCUMENTAIRE · "+P.name+" — épisode "+((dp-P.from)+1)+" — © "+P.credit+" (YouTube)"):(P.doc?"DOCUMENTAIRE · ":P.sport?"BREK-SPORT · ":"CINÉMA · ")+P.name+" — © "+(P.credit||"V Français")+" (YouTube)"});
+        var ip=serCache[kp]||(serCache[kp]={doc:!!P.doc, list:P.id, idx:P.idxOverride||((dp-P.from)+1+(P.skip||0)), key:kp, closing:P.h>=23.5, kind:(P.sport?"BREK-SPORT · ":P.serie?"FEUILLETON HAÏTIEN · ":(P.doc||P.docs1)?"DOCUMENTAIRE · ":"CINÉMA · ")+P.name.toUpperCase(), title:P.sport?"Match complet — FIFA":(P.serie||P.docs1)?(P.name+" — épisode "+(P.ep||((dp-P.from)+1))):(P.doc?"Documentaire — ":"Film complet — ")+P.name, credit:"© "+(P.credit||"V Français"), label:P.docs1?("DOCUMENTAIRE · "+P.name+" — épisode "+(P.ep||((dp-P.from)+1))+" — © "+P.credit+" (YouTube)"):(P.doc?"DOCUMENTAIRE · ":P.sport?"BREK-SPORT · ":"CINÉMA · ")+P.name+" — © "+(P.credit||"V Français")+" (YouTube)"});
         return {item:ip, off:s3};
       }
       /* DÈNYE KRENO LASEMÈN (lendi–vandredi 23:45): fim Allociné nou chwazi youn pa youn; TV a fèmen apre fim nan */
