@@ -260,7 +260,11 @@ async function viewStatus(jeton,fresh=false){
  ${m.statut==="valide"?`<section class="panel invite"><h2>📨 Lien pour inviter dans mon équipe</h2>
   <p><b>C’est ce lien que vous envoyez</b> aux personnes que vous voulez faire entrer dans votre équipe. Elles s’inscrivent avec, et elles sont comptées dans votre équipe.</p>
   <div class="linkbox"><code>${esc(invit)}</code><button class="secondary" data-copy="${esc(invit)}">Copier</button></div>
-  <div class="actions"><a class="btn-wa" href="${wa("Je t’invite à rejoindre BREK-AYITI. Inscription simple, sans compte ni mot de passe : "+invit)}" target="_blank" rel="noopener noreferrer">📲 Inviter sur WhatsApp</a></div></section>`:""}
+  <div class="actions"><a class="btn-wa" href="${wa("Je t’invite à rejoindre BREK-AYITI. Inscription simple, sans compte ni mot de passe : "+invit)}" target="_blank" rel="noopener noreferrer">📲 Inviter sur WhatsApp</a></div>
+  <h3 style="margin-top:20px">🎬 Videyo « Rejwenn BREK-AYITI »</h3>
+  <p>Voye videyo 2 minit lan an prive bay moun ou vle envite. Lyen an gen envitasyon pa w ladan l: lè moun nan fin gade l, li ka enskri dirèkteman nan ekip ou.</p>
+  <div class="actions"><a class="btn-wa" href="${wa("Gade videyo sa a sou BREK-AYITI (2 minit). Si w vle vin manm, se lyen envitasyon mwen an ki ladan l : "+SITE+"/rejwenn/?ref="+m.code)}" target="_blank" rel="noopener noreferrer">📲 Pataje videyo a sou WhatsApp</a>
+  <a class="btn-file" href="/rejwenn/brek-ayiti-rejwenn-nou.mp4" download>⬇️ Telechaje videyo a</a></div></section>`:""}
  ${m.statut==="rejete"?`<section class="panel"><h2>Inscription refusée</h2><p><b>Motif :</b> ${esc(m.motif)}</p><p>Vous pouvez corriger vos informations et renvoyer votre inscription.</p><div class="actions"><button id="redo">Refaire mon inscription</button></div></section>`:""}
  ${m.statut==="en_attente"?`<section class="panel"><h2>Vérification en cours</h2><p>Un responsable compare vos informations avec votre pièce d’identité. Dès que c’est fait, votre carte de membre apparaîtra ici.</p></section>`:""}
  ${m.statut==="valide"?`<section class="panel"><h2>Ma carte de membre</h2><div class="badge-wrap"><canvas id="badge" aria-label="Carte de membre de ${esc(m.prenom)} ${esc(m.nom)}"></canvas></div>
