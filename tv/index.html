@@ -1158,7 +1158,9 @@
 <script>
   /* DARK AYITI: seri dokimantè 19:00 chak swa depi 1ye janvye 2027, yon epizòd pa jou, lis yo youn apre lòt */
   /* CINÉMATHÈQUE FRANÇAISE (YouTube): yon fim chak jou travay a 15:00 depi 20 janvye 2027, lis yo youn apre lòt */
-  window.CFSEQ=[{id:"PL941PWT373-KAoPoqy_gfbx0EWVQ30QKd",name:"Inspiré de faits réels",n:14},{id:"PL941PWT373-L-I084B-WpTNZ2mQ64xvES",name:"Mystère & Intrigue",n:17},{id:"PL941PWT373-IG2N9hnq-RPYoolIYlCzYp",name:"Films de guerre",n:5},{id:"PLelKio_Nmh1c",name:"Films westerns",n:1}];
+  window.CFSEQ=[{id:"PL941PWT373-KAoPoqy_gfbx0EWVQ30QKd",name:"Inspiré de faits réels",n:14},{id:"PL941PWT373-KTB0udYr_ONAskA6fyL2t_",name:"Aventures & Découvertes",n:24},{id:"PL941PWT373-L-I084B-WpTNZ2mQ64xvES",name:"Mystère & Intrigue",n:17},{id:"PL941PWT373-IL2543NZbXPW--UnenrOyK",name:"Science-fiction",n:16},{id:"PL941PWT373-IG2N9hnq-RPYoolIYlCzYp",name:"Films de guerre",n:5},{id:"PL941PWT373-JSoh697nCc-Qq28z9pf6Q1",name:"Mondes fantastiques",n:7},{id:"PLelKio_Nmh1c",name:"Films westerns",n:1}];
+  /* Frissons & Horreurs: chak vandredi 23:45 depi 29 janvye 2027 (50 fim), mire apre */
+  window.horAt=function(k){ var d=Math.round((Date.parse(k+"T12:00:00Z")-Date.parse("2027-01-29T12:00:00Z"))/864e5); return (d>=0&&d%7===0&&d/7<50)?d/7+1:0; };
   window.cfAt=function(k){ var d=new Date(k+"T12:00:00Z"), w=d.getUTCDay(); if(w===0||w===6) return null; var e=0; for(var q=new Date("2027-01-20T12:00:00Z"),c=0; q<d && c<800; c++, q.setUTCDate(q.getUTCDate()+1)){ var qw=q.getUTCDay(); if(qw!==0&&qw!==6) e++; } if(d<new Date("2027-01-20T12:00:00Z")) return null; for(var i=0;i<CFSEQ.length;i++){ if(e<CFSEQ[i].n) return {L:CFSEQ[i], ep:e+1}; e-=CFSEQ[i].n; } return null; };
   window.DARKSEQ=[{id:"PLclXRsBTK8TI",name:"Les merveilles d’Haïti",n:8},{id:"PLS1AuXYz7-w4",name:"Opération Bukele",n:4},{id:"PLDOG-CO4RFhQ",name:"Histoire et mémoire d’Haïti",n:12},{id:"PLYkWt4lL_BxzGMVQQDTxRGKR_WB7IW2Lg",name:"Géopolitique et souveraineté d’Haïti",n:8},{id:"PLNym8WUg6jbo",name:"Mystères et légendes d’Haïti",n:7},{id:"PLUY4rXAt-m2I",name:"Économie et ressources naturelles d’Haïti",n:7},{id:"PLYSJk_4nljUQ",name:"Haïti et le monde",n:6}];
   window.darkAt=function(k){ var e=Math.round((Date.parse(k+"T12:00:00Z")-Date.parse("2027-01-01T12:00:00Z"))/864e5); if(e<0) return null; for(var i=0;i<DARKSEQ.length;i++){ if(e<DARKSEQ[i].n) return {L:DARKSEQ[i], ep:e+1}; e-=DARKSEQ[i].n; } return null; };
@@ -1265,6 +1267,7 @@
       if(d>=9) grid.push({start:"20:00", dur:100, name:"Cinéma RTV BREK — Action & Adrénaline", who:"Grand film du soir · film complet en français · © V Français", tag:"CINÉMA"});
       var wdg=new Date(dateKey+"T12:00:00Z").getUTCDay(); if(wdg===0) grid.push({start:"23:45", dur:15, name:"Cinéma RTV BREK — Films complets, nouveautés", who:"Film complet en français · fin des programmes après le film · © Allociné Films Complets", tag:"CINÉMA"});
       if(dateKey==="2027-01-08") grid.push({start:"23:45", dur:15, name:"Cinéma RTV BREK — Il aurait dû éteindre son écran (film d’horreur)", who:"Film d’horreur · fin des programmes après le film", tag:"CINÉMA"}); else
+      if(window.horAt&&horAt(dateKey)) grid.push({start:"23:45", dur:15, name:"Cinéma RTV BREK — Frissons & Horreurs (film "+horAt(dateKey)+")", who:"Film d’horreur · fin des programmes après le film · © Cinémathèque Française", tag:"CINÉMA"}); else
       if(dateKey==="2027-01-22") grid.push({start:"23:45", dur:15, name:"Cinéma RTV BREK — Elle s’est introduite chez lui pour lui faire payer le passé (thriller)", who:"Thriller · fin des programmes après le film", tag:"CINÉMA"}); else
       if(dateKey==="2027-01-15") grid.push({start:"23:45", dur:15, name:"Cinéma RTV BREK — L’horreur d’un château (film d’horreur, inspiré de faits réels)", who:"Film d’horreur · fin des programmes après le film", tag:"CINÉMA"}); else
       if(wdg>=1&&wdg<=5) grid.push({start:"23:45", dur:15, name:"Cinéma RTV BREK — Dernière séance", who:"Film complet en français · fin des programmes après le film · © Allociné Films Complets", tag:"CINÉMA"});
@@ -2125,6 +2128,10 @@
         if(OE.yt){ var iy=serCache[kso]||(serCache[kso]={yt:OE.yt, dur:4*3600, key:kso, vend:true, closing:!!OE.closing, kind:OE.fr?"CINÉMA":OE.film?"CINÉMA HAÏTIEN":"DOCUMENTAIRE", title:OE.title, credit:"© "+OE.credit, label:(OE.fr?"CINÉMA · ":OE.film?"CINÉMA HAÏTIEN · ":"DOCUMENTAIRE · ")+OE.title+" — © "+OE.credit+" (YouTube)"}); return {item:iy, off:so}; }
         var io=serCache[kso]||(serCache[kso]={doc:true, whole:true, list:OE.list, idx:1, key:kso, kind:"CINÉMA HAÏTIEN", title:OE.title, credit:"© "+OE.credit, label:"CINÉMA HAÏTIEN · "+OE.title+" — © "+OE.credit+" (YouTube)"});
         return {item:io, off:so}; }
+
+      var hk=ko, hs=no-23.75*3600; if(hs<0 && no<4*3600){ hk=dateKeyAdd(ko,-1); hs=no+86400-23.75*3600; }
+      var hn=window.horAt&&horAt(hk);
+      if(hn && hs>=0 && hs<150*60 && !serDone["hor"+hk]){ var ih=serCache["hor"+hk]||(serCache["hor"+hk]={list:"PL941PWT373-IFy7hcjniZqIJWC4nnwErz", idx:hn, key:"hor"+hk, closing:true, kind:"FRISSONS & HORREURS", title:"Frissons & Horreurs — film "+hn, credit:"© Cinémathèque Française", label:"CINÉMA · Frissons & Horreurs — © Cinémathèque Française (YouTube)"}); return {item:ih, off:hs}; }
       /* Playlist V Français: « Cœur & Émotions » chak maten 10:30; « Frissons & Suspense » 22:00 depi 30 desanm (lè lòt fim yo ta repete) */
       /* DOKIMANTÈ ARTE chak maten 8:35 (apre desen anime 8:05 la): lis yo vire youn apre lòt, yon dokimantè diferan chak jou */
       var ARTE=[]; /* « La biodiversité en danger » (PLEdgk2hdAGWM) retire 24 des.: « pa disponib nan peyi w » ann Ayiti */
