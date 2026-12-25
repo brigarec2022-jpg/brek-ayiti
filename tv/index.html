@@ -2003,11 +2003,11 @@
     }
     if(serState.item.doc && serState.item.list){ /* dokimantè ARTE: tout lis la jwe youn dèyè lòt pandan 55 minit kreno a */
       var D=serState.item, over=!D.whole && now()-(D.t0||now())>=(D.cap||55)*60e3;
-      if(info.playerState===1 && serState.endT){ clearTimeout(serState.endT); serState.endT=null; }
+      if(info.playerState===1 && serState.endT){ clearTimeout(serState.endT); serState.endT=null; if(ytf) ytf.style.visibility=""; }
       if(typeof info.playlistIndex==="number"){
         if(!serState.started){ if(info.playlistIndex!==serState.want){ ytCmd2("playVideoAt",[serState.want]); return; } serState.started=true; return; }
         if(info.playlistIndex!==serState.want){ if(over){ endItem(D); return; } serState.want=info.playlistIndex; } }
-      if(serState.started && info.playerState===0 && !serState.endT){ serState.endT=setTimeout(function(){ if(!(serState&&serState.item===D)) return; if(D.seq && (D.si||0)<D.seq.length-1 && now()-(D.t0||now())<(D.cap||55)*60e3){ D.si=(D.si||0)+1; D.list=D.seq[D.si].list; D.idx=D.seq[D.si].idx||1; serState=null; cur=null; tick(); return; } endItem(D); },6000); /* emisyon ak plizyè lis: pase nan lis swivan an */ } /* lis la fini nèt */
+      if(serState.started && info.playerState===0 && !serState.endT){ if(ytf) ytf.style.visibility="hidden"; /* pa kite ekran fen YouTube la (premye pati a ki parèt ankò) twonpe moun */ serState.endT=setTimeout(function(){ if(!(serState&&serState.item===D)) return; if(D.seq && (D.si||0)<D.seq.length-1 && now()-(D.t0||now())<(D.cap||55)*60e3){ D.si=(D.si||0)+1; D.list=D.seq[D.si].list; D.idx=D.seq[D.si].idx||1; serState=null; cur=null; tick(); return; } endItem(D); },6000); /* emisyon ak plizyè lis: pase nan lis swivan an */ } /* lis la fini nèt */
       return; }
     if(typeof info.playlistIndex==="number"){
       if(!serState.started){ if(info.playlistIndex!==serState.want){ ytf.contentWindow.postMessage(JSON.stringify({event:"command",func:"playVideoAt",args:[serState.want]}),"*"); return; } serState.started=true; }
