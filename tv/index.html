@@ -1311,9 +1311,9 @@
     /* Pa kite espas vid nan pwogram nan: chak twou ant 6:00 ak minwi = desen anime Ubongo (sa ki pase vre sou ekran an) */
     (function(){ var t=6*60, add=[];
       var gap=function(a,b){ return a>=18*60 ? {start:pad(Math.floor(a/60))+":"+pad(a%60), dur:b-a, name:"Spots BREK — sensibilisation et hommage", who:"Ayiti kanpe · Vote · Premye minis · Ti manman cheri…", tag:"BREK"} : {start:pad(Math.floor(a/60))+":"+pad(a%60), dur:b-a, name:"Dessins animés éducatifs — Les P’tits Ubongo · Akili and Me", who:"Pour les enfants · © Ubongo", tag:"TIMOUN"}; };
-      var gp=function(a,b){ if(a<18*60 && b>18*60){ if(18*60-a>=10) add.push(gap(a,18*60)); add.push(gap(18*60,b)); } else add.push(gap(a,b)); }; /* desen anime yo sispann a 18:00 */
-      grid.forEach(function(g){ var s=toMin(g.start); if(s-t>=20) gp(t,s); t=Math.max(t,s+g.dur); });
-      if(24*60-t>=20) gp(t,24*60);
+      var gp=function(a,b){ if(a<18*60 && b>18*60){ if(18*60-a>=5) add.push(gap(a,18*60)); add.push(gap(18*60,b)); } else add.push(gap(a,b)); }; /* desen anime yo sispann a 18:00 */
+      grid.forEach(function(g){ var s=toMin(g.start); if(s-t>=5) gp(t,s); t=Math.max(t,s+g.dur); }); /* menm yon ti twou 5 minit parèt, pou griy la toujou montre sa k ap pase */
+      if(24*60-t>=5) gp(t,24*60);
       add.forEach(function(x){ grid.push(x); }); })();
     grid.sort(function(a,b){ return toMin(a.start)-toMin(b.start); });
     return grid;
