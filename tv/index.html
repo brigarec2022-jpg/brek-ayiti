@@ -1265,6 +1265,7 @@
       if(d>=7){ for(var i=grid.length-1;i>=0;i--) if(grid[i].start==="22:00"&&grid[i].tag==="CINÉMA") grid.splice(i,1);
         grid.push({start:"22:00", dur:100, name:"Cinéma RTV BREK — Frissons & Suspense", who:"Film complet en français · © V Français", tag:"CINÉMA"}); } })();
     (function(){ var dW=Math.round((Date.parse(dateKey+"T12:00:00Z")-Date.parse("2027-01-10T12:00:00Z"))/864e5); if(dW>=0&&dW%7===0&&dW/7<12) grid.push({start:"15:00", dur:100, name:"Western du dimanche — film "+(dW/7+1), who:"Western classique · © CinéTrésor", tag:"CINÉMA"}); })();
+    window.CT15={"2027-01-08":1,"2027-01-11":2,"2027-01-12":3,"2027-01-13":4,"2027-01-14":5}; if(CT15[dateKey]) grid.push({start:"15:00", dur:100, name:"Cinéma RTV BREK — Film CinéTrésor n° "+CT15[dateKey], who:"Film complet en français · © CinéTrésor", tag:"CINÉMA"});
     if (dateKey === "2026-12-26") grid.push({start:"15:00", dur:100, name:"Cinéma RTV BREK — Le Royaume magique", who:"Film en famille · fantastique, aventure · © Allociné Films Complets", tag:"CINÉMA"});
     if (dateKey === "2026-12-23") grid.push({start:"17:00", dur:110, name:"Cinéma RTV BREK — À saisir", who:"Film complet en français · © V Français", tag:"CINÉMA"});
     if (RERUN[dateKey]) grid.push({start:"13:00", dur:RERUN[dateKey][1], name:"Rediffusion — "+RERUN[dateKey][0], who:"Documentaire d’hier soir · © DigitekMedia", tag:"DOCUMENTAIRE"});
@@ -1276,7 +1277,7 @@
       ? {start:"08:05", dur:25, name:"Akili and Me — dessin animé éducatif (3 à 6 ans)", who:"Lettres, chiffres, dessin · © Ubongo · samedi et dimanche", tag:"TIMOUN"}
       : {start:"08:05", dur:25, name:"Les P’tits Ubongo — dessin animé éducatif", who:"Maths, sciences, vie quotidienne · © Ubongo · du lundi au vendredi après le Salut au drapeau", tag:"TIMOUN"});
     (function(){ var F=window.FILMS_TV; if(!F||!F.vids.length) return; var d=Math.max(0,Math.round((Date.parse(dateKey+"T12:00:00Z")-Date.parse(F.first+"T12:00:00Z"))/864e5));
-      [{h:"15:00",ord:[5,0,1,2,10,4,5,13,14,0,1,2,10,4,5,13]},{h:"20:00",ord:[0,1,2,10,4,5,13,14,15]},{h:"22:00",ord:[3,9,6,7,8,11,12]}].forEach(function(S){ if(S.h==="15:00"&&d===3) return; if(S.h==="15:00"&&d>=18&&d<18+84&&new Date(dateKey+"T12:00:00Z").getUTCDay()===0) return; if(S.h==="22:00"&&d>=7) return; if(S.h==="20:00"&&d>=9) return; var V=F.vids[S.ord[d%S.ord.length]]; if(V) grid.push({start:S.h, dur:Math.min(115,Math.round(V.dur/60)), name:"Cinéma RTV BREK — "+V.title, who:"Film complet en français · © "+V.credit, tag:"CINÉMA"}); }); })();
+      [{h:"15:00",ord:[5,0,1,2,10,4,5,13,14,0,1,2,10,4,5,13]},{h:"20:00",ord:[0,1,2,10,4,5,13,14,15]},{h:"22:00",ord:[3,9,6,7,8,11,12]}].forEach(function(S){ if(S.h==="15:00"&&d===3) return; if(S.h==="15:00"&&window.CT15&&CT15[dateKey]) return; if(S.h==="15:00"&&d>=18&&d<18+84&&new Date(dateKey+"T12:00:00Z").getUTCDay()===0) return; if(S.h==="22:00"&&d>=7) return; if(S.h==="20:00"&&d>=9) return; var V=F.vids[S.ord[d%S.ord.length]]; if(V) grid.push({start:S.h, dur:Math.min(115,Math.round(V.dur/60)), name:"Cinéma RTV BREK — "+V.title, who:"Film complet en français · © "+V.credit, tag:"CINÉMA"}); }); })();
     if (false) grid.push({
       start: cine.start, dur: Math.ceil(cine.total / 60),
       name: "Cinéma RTV BREK — " + cine.short,
@@ -2094,6 +2095,11 @@
         {date:"2027-01-04", h:13.5, yt:"WNNjVntw7bc", title:"Milyonè degize an pòv (compilation)", credit:"al ghaffar88", film:true},
         {date:"2027-01-05", h:13.5, yt:"BPImKS98sqk", title:"Milyonè degize — machann chabon an", credit:"Marius Family AI Cine", film:true},
         {date:"2027-01-06", h:13.5, yt:"cueNnGeUohA", title:"Le Destin de Sarah", credit:"Ane Pam TV", film:true},
+        {date:"2027-01-08", h:15, yt:"2pGnU3_chYI", title:"Film CinéTrésor n° 1", credit:"CinéTrésor", film:true, fr:true},
+        {date:"2027-01-11", h:15, yt:"gTuUeE5HutU", title:"Film CinéTrésor n° 2", credit:"CinéTrésor", film:true, fr:true},
+        {date:"2027-01-12", h:15, yt:"cnR9shtrPb4", title:"Film CinéTrésor n° 3", credit:"CinéTrésor", film:true, fr:true},
+        {date:"2027-01-13", h:15, yt:"NkuDbT-63n8", title:"Film CinéTrésor n° 4", credit:"CinéTrésor", film:true, fr:true},
+        {date:"2027-01-14", h:15, yt:"X_fjZbb_FXo", title:"Film CinéTrésor n° 5", credit:"CinéTrésor", film:true, fr:true},
         {date:"2027-01-02", h:16+40/60, yt:"OhpDRfewDNY", title:"Qui a tué Jean-Jacques Dessalines ? L’histoire cachée d’une trahison", credit:"DigitekMedia", doc:true}, /* Jou Zansèt yo */
         {date:"2026-12-28", h:19, yt:"ZkFPc79IXK4", title:"Haïti, la colonie la plus riche du monde : pourquoi elle s’est effondrée, de 1492 à 2026", credit:"GENÈSE", doc:true},
         {date:"2026-12-29", h:19, yt:"vvwk61RjiAg", title:"Toute l’histoire de l’Algérie : la terre que les empires n’ont jamais domptée", credit:"GENÈSE", doc:true},
@@ -2103,7 +2109,7 @@
       for(var oi=0; oi<ONE.length; oi++){ var OE=ONE[oi], so=no-OE.h*3600, kso="o"+OE.date+"-"+oi;
         if(location.hash==="#tes-fim-ayisyen"){ OE.date=ko; so=(t/1000)%600; kso="tes-o"; }
         if(OE.date!==ko||so<0||so>=150*60||serDone[kso]) continue;
-        if(OE.yt){ var iy=serCache[kso]||(serCache[kso]={yt:OE.yt, dur:4*3600, key:kso, vend:true, kind:OE.film?"CINÉMA HAÏTIEN":"DOCUMENTAIRE", title:OE.title, credit:"© "+OE.credit, label:(OE.film?"CINÉMA HAÏTIEN · ":"DOCUMENTAIRE · ")+OE.title+" — © "+OE.credit+" (YouTube)"}); return {item:iy, off:so}; }
+        if(OE.yt){ var iy=serCache[kso]||(serCache[kso]={yt:OE.yt, dur:4*3600, key:kso, vend:true, kind:OE.fr?"CINÉMA":OE.film?"CINÉMA HAÏTIEN":"DOCUMENTAIRE", title:OE.title, credit:"© "+OE.credit, label:(OE.fr?"CINÉMA · ":OE.film?"CINÉMA HAÏTIEN · ":"DOCUMENTAIRE · ")+OE.title+" — © "+OE.credit+" (YouTube)"}); return {item:iy, off:so}; }
         var io=serCache[kso]||(serCache[kso]={doc:true, whole:true, list:OE.list, idx:1, key:kso, kind:"CINÉMA HAÏTIEN", title:OE.title, credit:"© "+OE.credit, label:"CINÉMA HAÏTIEN · "+OE.title+" — © "+OE.credit+" (YouTube)"});
         return {item:io, off:so}; }
       /* Playlist V Français: « Cœur & Émotions » chak maten 10:30; « Frissons & Suspense » 22:00 depi 30 desanm (lè lòt fim yo ta repete) */
