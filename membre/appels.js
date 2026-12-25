@@ -3,9 +3,10 @@
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))
 const uuid=()=>crypto.randomUUID?crypto.randomUUID():"10000000-1000-4000-8000-100000000000".replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16))
 const mmss=s=>`${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`
+let REP=new URLSearchParams(location.search).get("rep") /* ouvert depuis la notification « Répondre » : décrocher tout de suite */
 const STATUT={termine:"Terminé",manque:"Manqué",refus:"Refusé",occupe:"Occupé",sonne:"Sans réponse",en_cours:"En cours"}
 
-export function init(box,jeton,sb,photoUrl){
+export function init(box,jeton,sb,photoUrl,push){
  let last=null,call=null,ice=null,timer=null,annTimer=null,actx=null,ringT=null,stopped=false
  const seen=new Set()
  const rpc=async(n,a)=>{const {data,error}=await sb.rpc(n,{p_jeton:jeton,...a});if(error)throw error;return data}
@@ -14,12 +15,18 @@ export function init(box,jeton,sb,photoUrl){
  box.innerHTML=`<section class="panel"><h2>📞 Appels BREK-AYITI</h2>
   <p class="muted">Réseau fermé : seuls les responsables de BREK-AYITI peuvent appeler et être appelés. Aucun numéro de téléphone n’apparaît. Le son et l’image passent directement d’un téléphone à l’autre, chiffrés ; rien n’est enregistré.</p>
   <div class="call-tip"><b>Pour recevoir les appels, gardez cette page ouverte.</b> Un point vert ● montre qui a sa page ouverte et peut répondre maintenant.
-   <div class="actions"><button class="secondary" id="cl-on">🔔 Activer la sonnerie et les notifications</button></div></div>
+   <div class="actions"><button class="secondary" id="cl-on">🔔 Activer la sonnerie et les notifications</button></div>
+   <p class="muted" id="cl-push">Une fois activé, votre téléphone sonne et affiche les nouveaux messages même quand cette page est fermée.</p></div>
   <div id="cl-list" class="cl-list"><p>Chargement…</p></div></section>
   <section class="panel"><h2>Historique</h2><div id="cl-hist"><p class="muted">Aucun appel.</p></div></section>`
  const listEl=box.querySelector("#cl-list"),histEl=box.querySelector("#cl-hist")
- box.querySelector("#cl-on").onclick=async e=>{unlockAudio();try{if("Notification" in window&&Notification.permission==="default")await Notification.requestPermission()}catch{}
-  e.target.textContent=("Notification" in window&&Notification.permission==="granted")?"✓ Sonnerie et notifications activées":"✓ Sonnerie activée";e.target.disabled=true}
+ const onB=box.querySelector("#cl-on"),pushP=box.querySelector("#cl-push")
+ const pushUI=ok=>{if(ok){onB.textContent="✓ Sonnerie et notifications activées";onB.disabled=true;pushP.textContent="Votre téléphone est enregistré : il sonne pour les appels et affiche les nouveaux messages, même page fermée."}}
+ if(push)push(false).then(pushUI).catch(()=>{})
+ onB.onclick=async()=>{unlockAudio();onB.disabled=true;onB.textContent="Activation…"
+  let ok=false;try{ok=push?await push(true):false}catch{}
+  if(!ok){try{if("Notification" in window&&Notification.permission==="default")await Notification.requestPermission()}catch{}}
+  if(ok)pushUI(true);else{onB.disabled=false;onB.textContent=("Notification" in window&&Notification.permission==="denied")?"🔕 Notifications bloquées : autorisez-les dans les réglages du navigateur":"🔔 Réessayer";pushP.textContent="Sans notifications, gardez cette page ouverte pour recevoir les appels."}}
 
  const loadAnn=async()=>{try{const a=await rpc("appel_annuaire",{});
   listEl.innerHTML=!a.length?`<p class="muted">Aucun autre responsable n’a encore de fonction dans le système.</p>`:a.map(r=>`<div class="cl-row">
@@ -87,17 +94,19 @@ export function init(box,jeton,sb,photoUrl){
   try{call.local=await media(video)}catch(e){return end("Micro"+(video?" ou caméra":"")+" refusé : autorisez-le dans le navigateur, puis réessayez.",false)}
   const pc=await makePC();const o=await pc.createOffer();await pc.setLocalDescription(o)
   await send(r.id,call.id,"offre",{sdp:o.sdp,video});if(!call)return;call.ready=true;for(const x of (call.iceQ||[]).splice(0))send(r.id,call.id,"ice",x);status(r.en_ligne?"Ça sonne…":"Appel en cours… (page fermée : il ne recevra l’appel que s’il l’ouvre)");ring(true,true)
-  const id=call.id;setTimeout(()=>{if(call?.id===id&&!call.t0){send(call.peer,id,"fin");end("Pas de réponse",false)}},45000);poll()}
+  const id=call.id;setTimeout(()=>{if(call?.id===id&&!call.t0){send(call.peer,id,"fin");end("Pas de réponse",false)}},60000);poll()}
 
  function incoming(s){unlockAudio()
   call={ready:true,id:s.appel,peer:s.de,nom:(s.de_nom||"").split(" — ")[0],fonction:(s.de_nom||"").split(" — ")[1]||"",photo:s.de_photo,video:!!s.payload?.video,out:false,offer:s.payload?.sdp,pend:[],facing:"user"}
   screen(call);controls("ring");status(call.video?"Appel vidéo BREK-AYITI…":"Appel audio BREK-AYITI…");ring(true)
+  if(REP&&REP===s.appel){REP=null;try{const u=new URL(location.href);u.searchParams.delete("rep");history.replaceState(null,"",u)}catch{};setTimeout(()=>{if(call?.id===s.appel&&!call.pc)accept()},300)}
   try{if(document.hidden&&"Notification" in window&&Notification.permission==="granted"){const n=new Notification("BREK-AYITI · Appel de "+call.nom,{body:(call.fonction||"")+(call.video?" — appel vidéo":" — appel audio"),tag:"brek-appel",requireInteraction:true});n.onclick=()=>{window.focus();n.close()}}}catch{}
-  const id=call.id;setTimeout(()=>{if(call?.id===id&&!call.pc)end("Appel manqué",false)},45000)}
+  const id=call.id;setTimeout(()=>{if(call?.id===id&&!call.pc)end("Appel manqué",false)},50000)}
  async function accept(){const c=call;ring(false);status("Connexion…");controls("live")
   try{c.local=await media(c.video)}catch{try{c.local=await media(false);c.video=false;c.el.classList.add("audio")}catch{send(c.peer,c.id,"refus");return end("Micro refusé : autorisez-le dans le navigateur.",false)}}
-  const pc=await makePC();await pc.setRemoteDescription({type:"offer",sdp:c.offer});await flushIce()
-  const a=await pc.createAnswer();await pc.setLocalDescription(a);await send(c.peer,c.id,"reponse",{sdp:a.sdp});poll()}
+  try{const pc=await makePC();await pc.setRemoteDescription({type:"offer",sdp:c.offer});await flushIce()
+   const a=await pc.createAnswer();await pc.setLocalDescription(a);await send(c.peer,c.id,"reponse",{sdp:a.sdp})}catch(e){send(c.peer,c.id,"fin");return end("Appel impossible : réessayez.",false)}
+  poll()}
 
  function end(msg,quick){const c=call;if(!c)return;call=null;ring(false);clearInterval(timer)
   try{c.pc?.close()}catch{};c.local?.getTracks().forEach(t=>t.stop())
@@ -108,7 +117,7 @@ export function init(box,jeton,sb,photoUrl){
   try{const rows=await rpc("appel_recevoir",{p_apres:last??0})
    if(last===null){last=rows.length?rows[rows.length-1].id:0
     const fini=new Set(rows.filter(r=>["fin","refus"].includes(r.type)).map(r=>r.appel))
-    const o=rows.filter(r=>r.type==="offre"&&!fini.has(r.appel)&&Date.now()-new Date(r.created_at)<40000).pop();if(o&&!call){seen.add(o.appel);incoming(o)}
+    const o=rows.filter(r=>r.type==="offre"&&!fini.has(r.appel)&&Date.now()-new Date(r.created_at)<60000).pop();if(o&&!call){seen.add(o.appel);incoming(o)}
     if(o&&call)rows.filter(r=>r.type==="ice"&&r.appel===o.appel).forEach(r=>call.pend.push(r.payload))}
    else for(const s of rows){last=Math.max(last,s.id);if(seen.has(s.appel+s.type+s.id))continue;seen.add(s.appel+s.type+s.id)
     if(s.type==="offre"){if(call&&call.id!==s.appel){send(s.de,s.appel,"occupe");continue}if(!call)incoming(s);continue}

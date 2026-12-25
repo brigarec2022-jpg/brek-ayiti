@@ -341,6 +341,19 @@ function bindEcrire(jeton){const f=document.getElementById("clrf");if(f)f.onsubm
   btn.disabled=true;const {error}=await sb.rpc("membre_envoyer",{p_jeton:jeton,p_cible:d.cible,p_titre:d.titre,p_corps:d.corps});btn.disabled=false
   if(error){er.textContent="Envoi impossible : "+error.message;return}
   espaceCLR(jeton)}}
+// Notifications sur le téléphone (OneSignal) : le téléphone est enregistré sous un identifiant secret donné par la base
+const OS_APP="b3b391f3-132b-4477-9efb-f941226f22fd";let osReady=null
+function osLoad(){if(osReady)return osReady;osReady=new Promise((res,rej)=>{window.OneSignalDeferred=window.OneSignalDeferred||[]
+ OneSignalDeferred.push(async o=>{try{await o.init({appId:OS_APP,serviceWorkerPath:"/OneSignalSDKWorker.js",serviceWorkerParam:{scope:"/"},notifyButton:{enable:false}});res(o)}catch(e){rej(e)}})
+ if(!document.querySelector("script[data-brek-onesignal]")){const s=document.createElement("script");s.src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js";s.defer=true;s.dataset.brekOnesignal="true";s.onerror=()=>rej(Error("net"));document.head.append(s)}
+ setTimeout(()=>rej(Error("timeout")),15000)});osReady.catch(()=>{osReady=null});return osReady}
+async function pushInit(jeton,ask){
+ if(!ask&&!("Notification" in window&&Notification.permission==="granted"))return false
+ const o=await osLoad();const {data:ext}=await sb.rpc("membre_push_id",{p_jeton:jeton});if(!ext)return false
+ if(ask&&!o.User.PushSubscription.optedIn){await o.Notifications.requestPermission();try{await o.User.PushSubscription.optIn()}catch{}}
+ if(!o.User.PushSubscription.optedIn)return false
+ try{if(o.User.externalId!==ext)await o.login(ext)}catch{}
+ return true}
 // Onglets « Messages » / « Appels » pour les responsables de la Coordination nationale
 let appelsOn=null
 function tabsAppels(box,jeton,role){if(!role)return
@@ -350,7 +363,7 @@ function tabsAppels(box,jeton,role){if(!role)return
  box.append(bar,msg,cl)
  bar.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{bar.querySelectorAll("[data-p]").forEach(x=>x.classList.toggle("secondary",x!==b));msg.hidden=b.dataset.p!=="msg";cl.hidden=b.dataset.p!=="call";if(b.dataset.p==="call")history.replaceState(null,"","#appels")})
  if(appelsOn)appelsOn.stop()
- import("/membre/appels.js?v=20261225b").then(m=>{appelsOn=m.init(cl,jeton,sb,photoUrl)}).catch(e=>{cl.innerHTML=`<p class="error">Appels indisponibles : ${esc(e.message)}</p>`})
+ import("/membre/appels.js?v=20261225d").then(m=>{appelsOn=m.init(cl,jeton,sb,photoUrl,ask=>pushInit(jeton,ask))}).catch(e=>{cl.innerHTML=`<p class="error">Appels indisponibles : ${esc(e.message)}</p>`})
  if(location.hash==="#appels")bar.querySelector('[data-p="call"]').click()
 }
 async function espaceCLR(jeton){
