@@ -2008,7 +2008,7 @@
   var closeUntil=0;
   function closeNow(){ var t=now(), h=haitiHour(t); var o=hDate(t); var sec=(+o.hour)*3600+(+o.minute)*60+(+o.second); var left=(h<MIRE_FEN? MIRE_FEN*3600-sec : 86400-sec+MIRE_FEN*3600); closeUntil=t+left*1000; }
   var lastFilmEnd=0;
-  function endItem(it){ if(it.__film) lastFilmEnd=now(); serDone[it.key]=true; serState=null; if(it.closing){ closeNow(); } else if(it.vend){ progUntil=now()+PROG_SEC*1000; } cur=null; tick(); }
+  function endItem(it){ if(it.__film) lastFilmEnd=now(); serDone[it.key]=true; serState=null; if(it.closing){ closeNow(); } else if(!it.fill && it.kind!=="HYMNE AU DRAPEAU"){ progUntil=now()+PROG_SEC*1000; } /* kat « À suivre » la parèt apre chak fim, dokimantè, epizòd oswa match */ cur=null; tick(); }
   var MIRE_FEN=6, MIREITEM={src:"mire",dur:0,title:"Mire"}, mire=null, mireT=null;
   var DRAPO={src:"/tv/spots/salut-au-drapeau.mp4?v=2", dur:41.0, title:"Salut au drapeau"};
   var HYMNE={yt:"a5yNfnA7Yb0", dur:143.4, kind:"HYMNE AU DRAPEAU", title:"Hymne au Drapeau", credit:"Interprétation : R. J. N. · chanson originale de Carole", label:"Hymne au Drapeau · interprétation R. J. N. (original : Carole)"};
