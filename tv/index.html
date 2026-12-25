@@ -2177,7 +2177,7 @@
       var ARTE1=[{yt:"z0xZeuJOzk8", title:"Est-il vrai que Jésus est né à Noël ?"},{yt:"stCxLxBMjYA", title:"L’homme n’est pas unique"},{yt:"L7-Xa016jWk", title:"Le Berceau de l’humanité"}]; /* dokimantè ARTE youn pa youn: yo pase youn jou sou de, ant lis yo */
       var PLS=[{h:8+35/60, arte:true, from:0, credit:"ARTE"},
         {h:13+40/60, id:"PLCGIzmTE4d0g2ZpaT5jiaOXSjt9KixbDw", name:"BREK-Sport · Match complet", from:0, credit:"FIFA", sport:true, wdays:[6,0]}, /* samdi ak dimanch 13:40: match konplè chèn YouTube ofisyèl FIFA */
-        {h:17, id:"PLBURaC9_HS7pi2x3NVruKY6ipBrbzgVlo", name:"Eritaj Albert", from:1, credit:"Studio Kreyòl TV", serie:true, n:8}, /* feyton ayisyen, 1 epizòd chak jou 17:00 depi 24 desanm */{h:10.5, id:"PLDJMYHBRWsiI", name:"Cœur & Émotions", from:0},{h:22, id:"PLH5MWjE-Xd8M", name:"Frissons & Suspense", from:7, skip:1 /* 1ye nan lis la = Enterre-le, deja pase 25 desanm */},
+        {h:17, id:"PLBURaC9_HS7pi2x3NVruKY6ipBrbzgVlo", name:"Eritaj Albert", from:1, credit:"Studio Kreyòl TV", serie:true, n:8, win:45*60}, /* feyton ayisyen, 1 epizòd chak jou 17:00 depi 24 desanm */{h:10.5, id:"PLDJMYHBRWsiI", name:"Cœur & Émotions", from:0},{h:22, id:"PLH5MWjE-Xd8M", name:"Frissons & Suspense", from:7, skip:1 /* 1ye nan lis la = Enterre-le, deja pase 25 desanm */},
         {h:19, dark:true, from:0, credit:"Dark Ayiti", docs1:true},
         {h:15, cf:true, from:0, credit:"Cinémathèque Française (YouTube)"},
         {h:20, id:"PLRjuq5ip2tuI", name:"Action & Adrénaline", from:9}, /* 20:00 depi 1ye janvye 2027, lè lis fim inivèsèl yo fini */
@@ -2202,7 +2202,7 @@
           if(wd===(P.wday+1)%7 && n3<4*3600 && location.hash.indexOf("#tes-fim-lis")!==0){ s3=n3+86400-P.h*3600; dp=dp-1; kp="p"+dateKeyAdd(k3,-1)+"-"+pi; } /* fim samdi swa a kontinye apre minwi */
           else if(wd!==P.wday && location.hash.indexOf("#tes-fim-lis")!==0) continue;
           dp=Math.floor(dp/7); }
-        if(dp<P.from||s3<0||s3>=(P.doc?55:150)*60||serDone[kp]||(P.n&&dp-P.from>=P.n)) continue;
+        if(dp<P.from||s3<0||s3>=(P.win||(P.doc?55:150)*60)||serDone[kp]||(P.n&&dp-P.from>=P.n)) continue;
         var ip=serCache[kp]||(serCache[kp]={doc:!!P.doc, list:P.id, idx:P.idxOverride||((dp-P.from)+1+(P.skip||0)), key:kp, closing:P.h>=23.5, kind:(P.sport?"BREK-SPORT · ":P.serie?"FEUILLETON HAÏTIEN · ":(P.doc||P.docs1)?"DOCUMENTAIRE · ":"CINÉMA · ")+P.name.toUpperCase(), title:P.sport?"Match complet — FIFA":(P.serie||P.docs1)?(P.name+" — épisode "+(P.ep||((dp-P.from)+1))):(P.doc?"Documentaire — ":"Film complet — ")+P.name, credit:"© "+(P.credit||"V Français"), label:P.docs1?("DOCUMENTAIRE · "+P.name+" — épisode "+(P.ep||((dp-P.from)+1))+" — © "+P.credit+" (YouTube)"):(P.doc?"DOCUMENTAIRE · ":P.sport?"BREK-SPORT · ":"CINÉMA · ")+P.name+" — © "+(P.credit||"V Français")+" (YouTube)"});
         return {item:ip, off:s3};
       }
