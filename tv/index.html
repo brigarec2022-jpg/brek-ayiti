@@ -1261,6 +1261,7 @@
       if(d>=9) grid.push({start:"20:00", dur:100, name:"Cinéma RTV BREK — Action & Adrénaline", who:"Grand film du soir · film complet en français · © V Français", tag:"CINÉMA"});
       var wdg=new Date(dateKey+"T12:00:00Z").getUTCDay(); if(wdg===0) grid.push({start:"23:45", dur:15, name:"Cinéma RTV BREK — Films complets, nouveautés", who:"Film complet en français · fin des programmes après le film · © Allociné Films Complets", tag:"CINÉMA"});
       if(dateKey==="2027-01-08") grid.push({start:"23:45", dur:15, name:"Cinéma RTV BREK — Il aurait dû éteindre son écran (film d’horreur)", who:"Film d’horreur · fin des programmes après le film", tag:"CINÉMA"}); else
+      if(dateKey==="2027-01-15") grid.push({start:"23:45", dur:15, name:"Cinéma RTV BREK — L’horreur d’un château (film d’horreur, inspiré de faits réels)", who:"Film d’horreur · fin des programmes après le film", tag:"CINÉMA"}); else
       if(wdg>=1&&wdg<=5) grid.push({start:"23:45", dur:15, name:"Cinéma RTV BREK — Dernière séance", who:"Film complet en français · fin des programmes après le film · © Allociné Films Complets", tag:"CINÉMA"});
       if(new Date(dateKey+"T12:00:00Z").getUTCDay()===6) grid.push({start:"23:45", dur:15, name:"Cinéma RTV BREK — Nuits d’Horreur", who:"Film d’horreur · déconseillé aux enfants · fin des programmes après le film · © V Français", tag:"CINÉMA"});
       if(d>=7){ for(var i=grid.length-1;i>=0;i--) if(grid[i].start==="22:00"&&grid[i].tag==="CINÉMA") grid.splice(i,1);
@@ -2104,6 +2105,7 @@
         {date:"2027-01-15", h:15, yt:"Y2VXeKHWMb8", title:"Ascension : I Am Not My Mother", credit:"Cinémathèque Française (YouTube)", film:true, fr:true},
         {date:"2027-01-18", h:15, yt:"xsgOjwdPVkE", title:"Kayak — Elle a tout risqué pour sa famille", credit:"Cinémathèque Française (YouTube)", film:true, fr:true},
         {date:"2027-01-08", h:23.75, yt:"N_eeAh1FVe0", title:"Il aurait dû éteindre son écran avant qu’il ne soit trop tard", credit:"chaîne d’origine", film:true, fr:true, closing:true}, /* fim laperèz vandredi swa, mire apre */
+        {date:"2027-01-15", h:23.75, yt:"RESN0SqPDBI", title:"L’horreur d’un château — inspiré de faits réels", credit:"chaîne d’origine", film:true, fr:true, closing:true},
         {date:"2027-01-02", h:16+40/60, yt:"OhpDRfewDNY", title:"Qui a tué Jean-Jacques Dessalines ? L’histoire cachée d’une trahison", credit:"DigitekMedia", doc:true}, /* Jou Zansèt yo */
         {date:"2026-12-28", h:19, yt:"ZkFPc79IXK4", title:"Haïti, la colonie la plus riche du monde : pourquoi elle s’est effondrée, de 1492 à 2026", credit:"GENÈSE", doc:true},
         {date:"2026-12-29", h:19, yt:"vvwk61RjiAg", title:"Toute l’histoire de l’Algérie : la terre que les empires n’ont jamais domptée", credit:"GENÈSE", doc:true},
