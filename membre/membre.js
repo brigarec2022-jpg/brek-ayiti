@@ -255,6 +255,7 @@ async function viewStatus(jeton,fresh=false){
  <div class="eyebrow">Mon espace membre</div>
  <h1>${esc(m.prenom)} ${esc(m.nom)}</h1>
  <p><span class="status ${m.statut}">${STATUT[m.statut]}</span> ${m.statut==="valide"?`<span class="status titre-${m.titre||"membre"}">${TITRE[m.titre||"membre"]}</span>`:""}</p>
+ <div id="clr"></div>
  ${fresh?`<div class="panel success"><b>Merci, votre inscription est enregistrée.</b> Un responsable va vérifier votre identité. Revenez sur votre lien personnel pour voir la réponse.</div>`:""}
  ${m.statut==="valide"?`<section class="panel invite"><h2>📨 Lien pour inviter dans mon équipe</h2>
   <p><b>C’est ce lien que vous envoyez</b> aux personnes que vous voulez faire entrer dans votre équipe. Elles s’inscrivent avec, et elles sont comptées dans votre équipe.</p>
@@ -281,6 +282,7 @@ async function viewStatus(jeton,fresh=false){
  sb.rpc("membre_chaine",{p_jeton:jeton}).then(({data,error})=>{if(error||!Array.isArray(data)||!data.length)return
   const sec=document.getElementById("chaine");if(!sec)return
   sec.querySelector("tbody").innerHTML=data.map(r=>`<tr><th>N${r.nivo}</th><td>${Number(r.total||0).toLocaleString("fr-FR")}</td><td>${(12**r.nivo).toLocaleString("fr-FR")}</td></tr>`).join("");sec.hidden=false})
+ if(m.statut==="valide")espaceCLR(jeton)
  document.getElementById("redo")?.addEventListener("click",()=>viewForm({redo:m,jeton}))
  const c=document.getElementById("badge")
  try{const {data:fx}=await sb.rpc("membre_fonction",{p_jeton:jeton});if(fx)m.fonction=fx}catch{}
@@ -288,6 +290,33 @@ async function viewStatus(jeton,fresh=false){
  if(m.statut==="valide"&&qs.get("carte"))showDigital(m)
  if(c){const draw=()=>drawBadge(c,m);window.qrcode?draw():window.addEventListener("load",draw)
   document.getElementById("dl").onclick=()=>{try{const a=document.createElement("a");a.download=`carte-BREK-${m.numero}.png`;a.href=c.toDataURL("image/png");a.click()}catch{alert("Téléchargement impossible : faites une capture d’écran de la carte.")}}}
+}
+
+/* ---------- Espace CLR : poste, termes de référence et messages officiels de la Coordination nationale ---------- */
+const REG={centre:["Centre","Artibonite, Ouest, Centre"],nord:["Nord","Nord, Nord-Est, Nord-Ouest"],sud:["Sud","Sud, Sud-Est, Grand’Anse, Nippes"]}
+const para=t=>esc(t).split(/\n{2,}/).map(x=>`<p>${x.replace(/\n/g,"<br>")}</p>`).join("")
+async function espaceCLR(jeton){
+ const box=document.getElementById("clr");if(!box)return
+ const {data,error}=await sb.rpc("membre_messages",{p_jeton:jeton});if(error||!Array.isArray(data)||!data.length)return
+ const reg=data[0].region,msgs=data.filter(x=>x.id!=null);if(!reg&&!msgs.length)return
+ const R=REG[reg],nl=msgs.filter(x=>!x.lu).length
+ box.innerHTML=`${reg?`<section class="panel clr-poste"><div class="eyebrow">Mon poste</div>
+  <h2>Coordonnateur de liaison régionale${R?" — Région "+R[0]:""}</h2>
+  ${R?`<p><b>Départements de la région :</b> ${R[1]}</p>`:""}
+  <p>Vous relevez de la Coordination nationale. Vous recevez vos consignes du Coordonnateur national et vous rendez compte au Secrétaire exécutif.</p>
+  <ul class="clr-dl"><li><b>Rapport d’activité écrit</b> — chaque mois, avant le 5, au Secrétaire exécutif</li>
+  <li><b>Point de situation</b> — chaque semaine, sur Rezo BREK</li><li><b>Plan d’action régional</b> — dans les 30 jours après la nomination, puis chaque trimestre</li>
+  <li><b>Alerte urgente</b> — immédiatement, au Coordonnateur national et au Secrétaire exécutif</li></ul>
+  <div class="actions"><a class="btn-file" href="/membre/clr/tdr.html">📄 Mes termes de référence</a></div></section>`:""}
+  <section class="panel clr-msg"><h2>📬 Messages officiels de la Coordination nationale ${nl?`<span class="pill">${nl} nouveau${nl>1?"x":""}</span>`:""}</h2>
+  ${!msgs.length?`<p class="muted">Aucun message pour le moment. Les messages officiels du Coordonnateur national, transmis par le Secrétaire exécutif, apparaîtront ici.</p>`
+  :msgs.map(x=>`<article class="msg ${x.lu?"lu":"nouveau"}" data-mid="${x.id}"><div class="msg-h"><b>${esc(x.titre)}</b><small>${new Date(x.created_at).toLocaleString("fr-FR",{timeZone:"America/Port-au-Prince",day:"numeric",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit"})}</small></div>
+   <div class="msg-b">${para(x.corps)}<p class="msg-s">${esc(x.signe)}</p></div>
+   <div class="actions">${x.lu?`<span class="muted">✓ Réception confirmée</span>`:`<button data-lu>Confirmer la réception</button>`}</div></article>`).join("")}</section>`
+ box.querySelectorAll("[data-lu]").forEach(b=>b.onclick=async()=>{const art=b.closest(".msg");b.disabled=true
+  const {error}=await sb.rpc("membre_lu",{p_jeton:jeton,p_message:Number(art.dataset.mid)})
+  if(error){b.disabled=false;b.textContent="Réessayer";return}
+  art.classList.replace("nouveau","lu");b.outerHTML=`<span class="muted">✓ Réception confirmée</span>`})
 }
 
 /* ---------- Carte numérique : à présenter sur le téléphone, sans impression ---------- */
@@ -324,6 +353,48 @@ async function viewVerify(n){
 }
 
 /* ---------- Administration ---------- */
+const TABS=tab=>[["en_attente","En attente"],["valide","Validés"],["rejete","Refusés"],["tous","Tous"],["reseau","Réseau"],["messages","Messages CN"]].map(([k,l])=>`<button class="${tab===k?"":"secondary"}" data-tab="${k}">${l}</button>`).join("")
+const CIBLE={clr:"Tous les CLR","clr-centre":"CLR Centre","clr-nord":"CLR Nord","clr-sud":"CLR Sud"}
+const SIGNE="Pour le Coordonnateur national — le Secrétariat exécutif de BREK-AYITI"
+const waNum=t=>{let d=String(t||"").replace(/\D/g,"");if(d.length===8)d="509"+d;return d}
+async function viewMessages(tab,render){
+ app.innerHTML=`<div class="eyebrow">Administration</div><h1>Messages officiels de la Coordination nationale</h1>
+ <div class="tabs">${TABS(tab)}<button class="secondary" id="out">Se déconnecter</button></div>
+ <p>Le Secrétaire exécutif transmet ici les messages du Coordonnateur national. Chaque CLR les lit dans son espace personnel et confirme la réception.</p>
+ <form class="panel" id="msgf"><h2>Nouveau message</h2><div class="fields">
+  <label class="field">Destinataire<select name="cible" id="cible"><option value="clr">Tous les CLR</option><option value="clr-centre">CLR Centre</option><option value="clr-nord">CLR Nord</option><option value="clr-sud">CLR Sud</option></select></label>
+  <label class="field">Objet<input name="titre" maxlength="160" required placeholder="Ex. Convocation — réunion de la Coordination nationale"></label>
+  <label class="field">Message<textarea name="corps" rows="8" required placeholder="Texte du message officiel"></textarea></label>
+  <label class="field">Signature<input name="signe" maxlength="160" value="${esc(SIGNE)}"></label></div>
+  <p class="error" id="merr" role="alert"></p><div class="actions"><button>Envoyer dans les espaces</button></div><div id="wa"></div></form>
+ <section class="panel"><h2>Messages envoyés</h2><div id="sent"><p>Chargement…</p></div></section>`
+ app.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>render(b.dataset.tab))
+ document.getElementById("out").onclick=async()=>{await sb.auth.signOut();viewAdmin()}
+ // Membres avec une fonction : on peut aussi écrire à une seule personne
+ let rz=[],tel={};try{rz=(await sb.rpc("admin_reseau")).data||[];((await sb.rpc("admin_membres",{p_statut:"valide"})).data||[]).forEach(m=>tel[m.id]=m.telephone)}catch{}
+ const fx=rz.filter(r=>r.statut==="valide"&&r.fonction)
+ const regOf=f=>{const l=String(f||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();if(!/liaison regionale|^\s*(clr|klr)\b/.test(l))return null;return /centre/.test(l)?"centre":/nord/.test(l)?"nord":/sud/.test(l)?"sud":"clr"}
+ if(fx.length)document.getElementById("cible").insertAdjacentHTML("beforeend",`<optgroup label="Une seule personne">${fx.map(r=>`<option value="m:${esc(r.id)}">${esc(r.prenom)} ${esc(r.nom)} — ${esc(r.fonction)}</option>`).join("")}</optgroup>`)
+ const dest=c=>rz.filter(r=>r.statut==="valide"&&(c.startsWith("m:")?String(r.id)===c.slice(2):regOf(r.fonction)&&(c==="clr"||c==="clr-"+regOf(r.fonction))))
+ const lire=async()=>{const box=document.getElementById("sent"),{data,error}=await sb.rpc("admin_messages")
+  if(error){box.innerHTML=`<p class="error">Les messages ne sont pas encore activés dans la base de données (mise à jour 4). ${esc(error.message)}</p>`;return}
+  box.innerHTML=!(data||[]).length?`<p class="muted">Aucun message envoyé.</p>`:data.map(x=>{const who=x.cible.startsWith("m:")?(rz.find(r=>String(r.id)===x.cible.slice(2))||{}):null
+   return `<article class="msg" data-mid="${x.id}"><div class="msg-h"><b>${esc(x.titre)}</b><small>${fmtDate(x.created_at)} · ${esc(who?`${who.prenom||""} ${who.nom||""}`.trim()||"Une personne":CIBLE[x.cible]||x.cible)}</small></div>
+   <div class="msg-b">${para(x.corps)}<p class="msg-s">${esc(x.signe)}</p></div>
+   <p><span class="status ${x.lus>=x.destinataires&&x.destinataires?"valide":"en_attente"}">Réception confirmée : ${x.lus}/${x.destinataires}</span></p>
+   ${x.lecteurs?`<p class="muted">✓ ${esc(x.lecteurs)}</p>`:""}${x.en_attente?`<p class="muted">En attente : ${esc(x.en_attente)}</p>`:""}
+   ${!x.destinataires?`<p class="error">Personne n’a encore cette fonction : écrivez la fonction du CLR dans sa fiche (onglet Validés).</p>`:""}
+   <div class="actions"><button class="secondary" data-del>Retirer ce message</button></div></article>`}).join("")
+  box.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="Cliquez encore pour retirer définitivement";return}
+   const {error}=await sb.rpc("admin_message_retirer",{p_id:Number(b.closest(".msg").dataset.mid)});if(error)alert(error.message);lire()})}
+ document.getElementById("msgf").onsubmit=async e=>{e.preventDefault();const f=e.target,d=Object.fromEntries(new FormData(f).entries()),btn=f.querySelector("button")
+  btn.disabled=true;const {error}=await sb.rpc("admin_message_envoyer",{p_cible:d.cible,p_titre:d.titre,p_corps:d.corps,p_signe:d.signe});btn.disabled=false
+  if(error){document.getElementById("merr").textContent="Envoi impossible : "+error.message;return}
+  document.getElementById("merr").textContent="";const ds=dest(d.cible),txt="BREK-AYITI : un nouveau message officiel de la Coordination nationale vous attend dans votre espace membre. Ouvrez votre lien personnel : "+SITE+"/membre/"
+  document.getElementById("wa").innerHTML=`<div class="panel success"><b>Message déposé dans ${ds.length} espace${ds.length>1?"s":""}.</b>${ds.length?` Prévenez chaque destinataire en privé :<div class="actions">${ds.map(r=>tel[r.id]?`<a class="btn-wa" target="_blank" rel="noopener noreferrer" href="https://wa.me/${waNum(tel[r.id])}?text=${encodeURIComponent(txt)}">📲 ${esc(r.prenom)} ${esc(r.nom)}</a>`:`<span class="muted">${esc(r.prenom)} ${esc(r.nom)} (pas de téléphone)</span>`).join("")}</div>`:" Aucun destinataire n’a encore cette fonction."}</div>`
+  f.titre.value="";f.corps.value="";lire()}
+ lire()
+}
 async function viewAdmin(){
  const {data:{session:s}}=await sb.auth.getSession()
  const isAdmin=s&&!s.user.is_anonymous&&(await sb.rpc("is_brek_admin")).data
@@ -341,9 +412,10 @@ async function viewAdmin(){
    viewAdmin()};return}
  let tab="en_attente"
  const render=async()=>{
+  if(tab==="messages")return viewMessages(tab,k=>{tab=k;render()})
   if(tab==="reseau"){
    app.innerHTML=`<div class="eyebrow">Administration</div><h1>Réseau BREK — la chaîne de 12</h1>
-   <div class="tabs">${[["en_attente","En attente"],["valide","Validés"],["rejete","Refusés"],["tous","Tous"],["reseau","Réseau"]].map(([k,l])=>`<button class="${tab===k?"":"secondary"}" data-tab="${k}">${l}</button>`).join("")}
+   <div class="tabs">${TABS(tab)}
     <button class="secondary" id="out">Se déconnecter</button></div><div id="rz"><p>Chargement du réseau…</p></div>`
    app.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()})
    document.getElementById("out").onclick=async()=>{await sb.auth.signOut();viewAdmin()}
@@ -355,7 +427,7 @@ async function viewAdmin(){
   const fx={};try{const {data:rz}=await sb.rpc("admin_reseau");(rz||[]).forEach(r=>{if(r.fonction)fx[r.id]=r.fonction})}catch{}
   app.innerHTML=`<div class="eyebrow">Administration</div><h1>Gestion des membres — Contrôle des adhésions</h1>
   <p>Comparez l’identité et la date de naissance avec la pièce d’identité. Validez seulement si tout correspond et si la personne a au moins 18 ans.</p>
-  <div class="tabs">${[["en_attente","En attente"],["valide","Validés"],["rejete","Refusés"],["tous","Tous"],["reseau","Réseau"]].map(([k,l])=>`<button class="${tab===k?"":"secondary"}" data-tab="${k}">${l}</button>`).join("")}
+  <div class="tabs">${TABS(tab)}
    <button class="secondary" id="out">Se déconnecter</button></div>
   ${error?`<p class="error">${esc(error.message)}</p>`:""}
   <datalist id="fonctions">${["Coordonnateur national","Coordonnateur national adjoint","Secrétaire exécutif","Secrétaire exécutif adjoint","Trésorier","Trésorier adjoint","Porte-parole","Porte-parole adjoint","Conseiller","Coordonnateur de Liaison Régionale Centre","Coordonnateur de Liaison Régionale Nord","Coordonnateur de Liaison Régionale Sud","Coordonnateur départemental","Coordonnateur de Liaison d’Arrondissement","Coordonnateur communal","Coordonnateur de village","Coordonnateur de la filiale de la diaspora"].map(o=>`<option value="${o}">`).join("")}</datalist>
