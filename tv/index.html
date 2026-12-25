@@ -1990,7 +1990,7 @@
     if(it && it.list && !it.fill && (it.tries||0)<3){ it.tries=(it.tries||0)+1; it.idx=(it.idx||1)+1; serState=null; cur=null; tick(); return; }
     if(it) serDone[it.key]=true; serState=null; cur=null; tick(); }
   function serWatch(c){ var wd={}; clearTimeout(window.__ytWd); window.__ytWd=setTimeout(function(){ if(serState===wd.s && !wd.s.playing){ failItem(wd.s.item); } },45000); /* videyo ki pa janm kòmanse jwe (bloke nan peyi a, elatriye): pase nan pwogram swivan */
-    serState={item:c.item, want:c.item.idx-1, off:c.off, seeked:!!c.item.doc, started:false, errs:0}; /* dokimantè: pa sote nan mitan, kòmanse nan tèt */
+    serState={item:c.item, want:c.item.idx-1, off:c.off, seeked:!!c.item.doc, started:false, errs:0, skip:(c.item.doc && !(c.item.si>0) && c.off>8)?c.off:0}; /* lis an plizyè pati: moun ki rive an reta sote nan menm pati ak menm moman ak tout lòt moun */
     var hello=function(){ try{ ytf && ytf.contentWindow.postMessage(JSON.stringify({event:"listening",id:1,channel:"widget"}),"*"); }catch(e){} };
     wd.s=serState; setTimeout(hello,800); setTimeout(hello,2000); setTimeout(hello,4000); }
   window.addEventListener("message",function(ev){
@@ -2009,6 +2009,11 @@
     if(serState.item.doc && serState.item.list){ /* dokimantè ARTE: tout lis la jwe youn dèyè lòt pandan 55 minit kreno a */
       var D=serState.item, over=!D.whole && now()-(D.t0||now())>=(D.cap||55)*60e3;
       if(info.playerState===1 && serState.endT){ clearTimeout(serState.endT); serState.endT=null; if(ytf) ytf.style.visibility=""; }
+      if(typeof info.duration==="number" && info.duration>0) serState.dur=info.duration;
+      if(serState.started && serState.skip>0 && info.playerState===1 && serState.dur){ /* sinkwonize: chèche pati ak moman kote tout moun ye */
+        var pi=typeof info.playlistIndex==="number"?info.playlistIndex:serState.want;
+        if(serState.skip>=serState.dur-3){ serState.skip-=serState.dur; serState.dur=0; serState.want=pi+1; ytCmd2("playVideoAt",[pi+1]); return; }
+        ytCmd2("seekTo",[serState.skip,true]); serState.skip=0; }
       if(typeof info.playlistIndex==="number"){
         if(!serState.started){ if(info.playlistIndex!==serState.want){ ytCmd2("playVideoAt",[serState.want]); return; } serState.started=true; return; }
         if(info.playlistIndex!==serState.want){ if(over){ endItem(D); return; } serState.want=info.playlistIndex; } }
