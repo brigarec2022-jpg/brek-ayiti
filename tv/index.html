@@ -1432,6 +1432,11 @@
       el.nowEyebrow.textContent = isMatch ? "Match en direct" : "À l'antenne";
       el.nowTitle.textContent = cur.name;
       el.nowMeta.textContent = cur.start + " · lè Ayiti";
+      /* si pwogram nan fini anvan lè griy la (epizòd pi kout), se spots BREK k ap pase: di sa vre */
+      if (cur.tag !== "BREK" && /^(SANSIBILIZASYON BREK|RTV BREK ·)/.test(window.__tvNow||"")) {
+        el.nowTitle.textContent = "Spots BREK — sensibilisation et hommage";
+        el.nowMeta.textContent = (nextIdx >= 0 ? "Jiska " + grid[nextIdx].start : "") + " · lè Ayiti";
+      }
       showOnScreen(cur, isMatch ? "MATCH EN DIRECT" : "À L'ANTENNE",
         "Depi " + cur.start + " · fini " + fmtMin(toMin(cur.start) + cur.dur) + " · lè Ayiti", true);
       if (nextIdx >= 0){
