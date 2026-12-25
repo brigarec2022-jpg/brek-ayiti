@@ -1282,6 +1282,7 @@
       if(new Date(dateKey+"T12:00:00Z").getUTCDay()===6) grid.push({start:"23:45", dur:15, name:"Cinéma RTV BREK — Nuits d’Horreur", who:"Film d’horreur · déconseillé aux enfants · fin des programmes après le film · © V Français", tag:"CINÉMA"});
       if(d>=7){ for(var i=grid.length-1;i>=0;i--) if(grid[i].start==="22:00"&&grid[i].tag==="CINÉMA") grid.splice(i,1);
         grid.push({start:"22:00", dur:100, name:"Cinéma RTV BREK — Frissons & Suspense", who:"Film complet en français · © V Français", tag:"CINÉMA"}); } })();
+    (function(){ var dS=Math.round((Date.parse(dateKey+"T12:00:00Z")-Date.parse("2027-01-09T12:00:00Z"))/864e5); if(dS>=0&&dS%7===0&&dS/7<21) grid.push({start:"15:00", dur:100, name:"Western du samedi — Anthony Steffen (film "+(dS/7+1)+")", who:"Western · © Ciné Western", tag:"CINÉMA"}); })();
     (function(){ var dW=Math.round((Date.parse(dateKey+"T12:00:00Z")-Date.parse("2027-01-10T12:00:00Z"))/864e5); if(dW>=0&&dW%7===0&&dW/7<12) grid.push({start:"15:00", dur:100, name:"Western du dimanche — film "+(dW/7+1), who:"Western classique · © CinéTrésor", tag:"CINÉMA"}); })();
     window.CT15={"2027-01-08":1,"2027-01-11":2,"2027-01-12":3,"2027-01-13":4,"2027-01-14":5,"2027-01-15":"x","2027-01-18":"k","2027-01-19":"g"}; if(CT15[dateKey]==="g"){ grid.push({start:"15:00", dur:100, name:"Cinéma RTV BREK — Un groupe d’inconnus face à une puissante force de la nature", who:"Thriller de survie · film complet en français", tag:"CINÉMA"}); } else if(CT15[dateKey]==="x"){ grid.push({start:"15:00", dur:100, name:"Cinéma RTV BREK — Ascension : I Am Not My Mother", who:"Drame · © Cinémathèque Française (YouTube)", tag:"CINÉMA"}); } else if(CT15[dateKey]==="k"){ grid.push({start:"15:00", dur:92, name:"Cinéma RTV BREK — Kayak : elle a tout risqué pour sa famille", who:"Aventure en famille · © Cinémathèque Française (YouTube)", tag:"CINÉMA"}); } else if(CT15[dateKey]) grid.push({start:"15:00", dur:100, name:"Cinéma RTV BREK — Film CinéTrésor n° "+CT15[dateKey], who:"Film complet en français · © CinéTrésor", tag:"CINÉMA"});
     if (dateKey === "2026-12-26") grid.push({start:"15:00", dur:100, name:"Cinéma RTV BREK — Le Royaume magique", who:"Film en famille · fantastique, aventure · © Allociné Films Complets", tag:"CINÉMA"});
@@ -1295,7 +1296,7 @@
       ? {start:"08:05", dur:25, name:"Akili and Me — dessin animé éducatif (3 à 6 ans)", who:"Lettres, chiffres, dessin · © Ubongo · samedi et dimanche", tag:"TIMOUN"}
       : {start:"08:05", dur:25, name:"Les P’tits Ubongo — dessin animé éducatif", who:"Maths, sciences, vie quotidienne · © Ubongo · du lundi au vendredi après le Salut au drapeau", tag:"TIMOUN"});
     (function(){ var F=window.FILMS_TV; if(!F||!F.vids.length) return; var d=Math.max(0,Math.round((Date.parse(dateKey+"T12:00:00Z")-Date.parse(F.first+"T12:00:00Z"))/864e5));
-      [{h:"15:00",ord:[5,0,1,2,10,4,5,13,14,0,1,2,10,4,5,13]},{h:"20:00",ord:[0,1,2,10,4,5,13,14,15]},{h:"22:00",ord:[3,9,6,7,8,11,12]}].forEach(function(S){ if(S.h==="15:00"&&d===3) return; if(S.h==="15:00"&&window.CT15&&CT15[dateKey]) return; if(S.h==="15:00"&&window.cfAt&&cfAt(dateKey)) return; if(S.h==="15:00"&&d>=18&&d<18+84&&new Date(dateKey+"T12:00:00Z").getUTCDay()===0) return; if(S.h==="22:00"&&d>=7) return; if(S.h==="20:00"&&d>=9) return; var V=F.vids[S.ord[d%S.ord.length]]; if(V) grid.push({start:S.h, dur:Math.min(115,Math.round(V.dur/60)), name:"Cinéma RTV BREK — "+V.title, who:"Film complet en français · © "+V.credit, tag:"CINÉMA"}); }); })();
+      [{h:"15:00",ord:[5,0,1,2,10,4,5,13,14,0,1,2,10,4,5,13]},{h:"20:00",ord:[0,1,2,10,4,5,13,14,15]},{h:"22:00",ord:[3,9,6,7,8,11,12]}].forEach(function(S){ if(S.h==="15:00"&&d===3) return; if(S.h==="15:00"&&window.CT15&&CT15[dateKey]) return; if(S.h==="15:00"&&window.cfAt&&cfAt(dateKey)) return; if(S.h==="15:00"&&d>=18&&d<18+84&&new Date(dateKey+"T12:00:00Z").getUTCDay()===0) return; if(S.h==="15:00"&&d>=17&&d<17+147&&new Date(dateKey+"T12:00:00Z").getUTCDay()===6) return; if(S.h==="22:00"&&d>=7) return; if(S.h==="20:00"&&d>=9) return; var V=F.vids[S.ord[d%S.ord.length]]; if(V) grid.push({start:S.h, dur:Math.min(115,Math.round(V.dur/60)), name:"Cinéma RTV BREK — "+V.title, who:"Film complet en français · © "+V.credit, tag:"CINÉMA"}); }); })();
     if (false) grid.push({
       start: cine.start, dur: Math.ceil(cine.total / 60),
       name: "Cinéma RTV BREK — " + cine.short,
@@ -2161,6 +2162,7 @@
         {h:19, dark:true, from:0, credit:"Dark Ayiti", docs1:true},
         {h:15, cf:true, from:0, credit:"Cinémathèque Française (YouTube)"},
         {h:20, id:"PLRjuq5ip2tuI", name:"Action & Adrénaline", from:9}, /* 20:00 depi 1ye janvye 2027, lè lis fim inivèsèl yo fini */
+        {h:15, id:"PLOuzoFdPKoHQ", name:"Western du samedi — Anthony Steffen", from:2, credit:"Ciné Western", wdays:[6], n:21}, /* chak samdi 15:00, 9 janv.→29 me 2027 */
         {h:15, id:"PLOvh1rzFtTlo", name:"Western du dimanche", from:2, credit:"CinéTrésor", wdays:[0], n:12}, /* 1 western chak dimanch 15:00, 10 janv.→28 mas 2027 */
         {h:23.75, id:"PLQHmuSR2oqPg", name:"Nuits d’Horreur", from:0, sat:true, wday:6},
         {h:23.75, id:"PLWuoXqy3Dr_rA5EIsbakEUIhBP2UF3tD2", name:"Films complets — Nouveautés", from:0, sat:true, wday:0, credit:"Allociné Films Complets"} /* dimanch swa */ /* samdi swa sèlman, lè timoun yo ap dòmi; mete ID playlist la */];
@@ -2206,6 +2208,7 @@
           if(location.hash==="#tes-fim"){ if(si>0) continue; s2=(t/1000)%600; dd=0; kk="tes-f"; }
           if(SL[si].only!==undefined && dd!==SL[si].only) continue;
           if(SL[si].h===15 && dd>=18 && dd<18+84 && new Date(k2+"T12:00:00Z").getUTCDay()===0) continue;
+          if(SL[si].h===15 && dd>=17 && dd<17+147 && new Date(k2+"T12:00:00Z").getUTCDay()===6) continue; /* samdi: Western Anthony Steffen */
           if(SL[si].h===15 && window.cfAt && cfAt(k2)) continue; /* Cinémathèque nan plas redifizyon an */ /* dimanch: Western du dimanche nan plas redifizyon an */
           if(SL[si].h===22 && dd>=7 && location.hash!=="#tes-fim") continue;
           if(SL[si].h===20 && dd>=9 && location.hash!=="#tes-fim") continue;
