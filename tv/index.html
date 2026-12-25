@@ -1158,6 +1158,11 @@
 <script>
   /* DARK AYITI: seri dokimantè 19:00 chak swa depi 1ye janvye 2027, yon epizòd pa jou, lis yo youn apre lòt */
   /* CINÉMATHÈQUE FRANÇAISE (YouTube): yon fim chak jou travay a 15:00 depi 20 janvye 2027, lis yo youn apre lòt */
+  /* BREK-KILTI-LAKAY: yon atis pa emisyon (seq = lis klip ofisyèl yo, youn apre lòt) */
+  window.KILTI=[
+    {date:"2027-01-09", artist:"Rutshelle Guillaume", sub:"Live Session", seq:[{list:"PLtUKpljaCCpOwWgHacz-7EPA20a0HnqRb"}]},
+    {date:"2027-01-16", artist:"Rutshelle Guillaume", sub:"Featuring & Acoustique", seq:[{list:"PLtUKpljaCCpNRypar9Gi07AbuWQJDuZpg"},{list:"PLtUKpljaCCpOgT_sAeogfnYrfdYzFB1ow"}]}
+  ];
   window.CFSEQ=[{id:"PL941PWT373-KAoPoqy_gfbx0EWVQ30QKd",name:"Inspiré de faits réels",n:14},{id:"PL941PWT373-KTB0udYr_ONAskA6fyL2t_",name:"Aventures & Découvertes",n:24},{id:"PL941PWT373-L-I084B-WpTNZ2mQ64xvES",name:"Mystère & Intrigue",n:17},{id:"PL941PWT373-IL2543NZbXPW--UnenrOyK",name:"Science-fiction",n:16},{id:"PL941PWT373-IG2N9hnq-RPYoolIYlCzYp",name:"Films de guerre",n:5},{id:"PL941PWT373-JSoh697nCc-Qq28z9pf6Q1",name:"Mondes fantastiques",n:7},{id:"PLelKio_Nmh1c",name:"Films westerns",n:1},{id:"PL941PWT373-KlhtS8TFnKZ5iFhvAkjo0O",name:"Romances & Passions",n:4},{id:"PL941PWT373-IjlhoU3W-BUkZB27wxjjMm",name:"Grands drames",n:44},{id:"PL941PWT373-LpVBl0BdaPqa5i-mIYY8zY",name:"Films criminels",n:26},{id:"PL941PWT373-IZJYK5h0BscQcz_QI6ZZWL",name:"Enquêtes & Suspense",n:79},{id:"PL941PWT373-LhkBHmE4IWT2ecPo-Zja_3",name:"Action & Adrénaline",n:46},{id:"PL941PWT373-Kxe0VeBjhGPTNhXuzpzCad",name:"Sélection Prestige",n:4}];
   /* Frissons & Horreurs: chak vandredi 23:45 depi 29 janvye 2027 (50 fim), mire apre */
   window.horAt=function(k){ var d=Math.round((Date.parse(k+"T12:00:00Z")-Date.parse("2027-01-29T12:00:00Z"))/864e5); return (d>=0&&d%7===0&&d/7<50)?d/7+1:0; };
@@ -1245,6 +1250,9 @@
     if (dateKey === "2026-12-29") grid.push({start:"19:00", dur:60, name:"Documentaire — Toute l’histoire de l’Algérie : la terre que les empires n’ont jamais domptée", who:"Histoire · © GENÈSE", tag:"DOCUMENTAIRE"});
     if (dateKey === "2026-12-30") grid.push({start:"19:00", dur:45, name:"Documentaire — Pourquoi Haïti a-t-il rêvé d’une exposition mondiale en 1949 ?", who:"Histoire d’Haïti · © Dark Ayiti", tag:"DOCUMENTAIRE"});
     if (dateKey === "2026-12-31") grid.push({start:"19:00", dur:60, name:"Documentaire — Pourquoi la Libye s’est brisée en deux", who:"Histoire · © GENÈSE", tag:"DOCUMENTAIRE"});
+    (window.KILTI||[]).forEach(function(K){ var r=new Date(K.date+"T12:00:00Z"); r.setUTCDate(r.getUTCDate()+4); var rk=r.toISOString().slice(0,10);
+      if(dateKey===K.date) grid.push({start:"18:00", dur:60, name:"BREK-Kilti-Lakay — "+K.artist+(K.sub?" ("+K.sub+")":""), who:"Klip atis lakay · © "+K.artist, tag:"KILTI"});
+      else if(dateKey===rk) grid.push({start:"17:00", dur:60, name:"Rediffusion — BREK-Kilti-Lakay : "+K.artist, who:"Klip atis lakay · © "+K.artist, tag:"KILTI"}); });
     (function(){ var CF=window.cfAt&&cfAt(dateKey); if(CF) grid.push({start:"15:00", dur:100, name:"Cinéma RTV BREK — "+CF.L.name+" (film "+CF.ep+")", who:"Film complet en français · © Cinémathèque Française (YouTube)", tag:"CINÉMA"}); })();
     (function(){ var DK=window.darkAt&&darkAt(dateKey); if(DK) grid.push({start:"19:00", dur:30, name:DK.L.name+" — épisode "+DK.ep, who:"Documentaire · © Dark Ayiti", tag:"DOCUMENTAIRE"}); })();
     if (dateKey === "2026-12-30") grid.push({start:"13:30", dur:90, name:"Cinéma haïtien — Mathissang (1re partie)", who:"Film haïtien · © Zago loray Officiel", tag:"CINÉMA"});
@@ -1989,12 +1997,12 @@
       return;
     }
     if(serState.item.doc && serState.item.list){ /* dokimantè ARTE: tout lis la jwe youn dèyè lòt pandan 55 minit kreno a */
-      var D=serState.item, over=!D.whole && now()-(D.t0||now())>=55*60e3;
+      var D=serState.item, over=!D.whole && now()-(D.t0||now())>=(D.cap||55)*60e3;
       if(info.playerState===1 && serState.endT){ clearTimeout(serState.endT); serState.endT=null; }
       if(typeof info.playlistIndex==="number"){
         if(!serState.started){ if(info.playlistIndex!==serState.want){ ytCmd2("playVideoAt",[serState.want]); return; } serState.started=true; return; }
         if(info.playlistIndex!==serState.want){ if(over){ endItem(D); return; } serState.want=info.playlistIndex; } }
-      if(serState.started && info.playerState===0 && !serState.endT){ serState.endT=setTimeout(function(){ if(serState&&serState.item===D) endItem(D); },6000); } /* lis la fini nèt */
+      if(serState.started && info.playerState===0 && !serState.endT){ serState.endT=setTimeout(function(){ if(!(serState&&serState.item===D)) return; if(D.seq && (D.si||0)<D.seq.length-1 && now()-(D.t0||now())<(D.cap||55)*60e3){ D.si=(D.si||0)+1; D.list=D.seq[D.si].list; D.idx=D.seq[D.si].idx||1; serState=null; cur=null; tick(); return; } endItem(D); },6000); /* emisyon ak plizyè lis: pase nan lis swivan an */ } /* lis la fini nèt */
       return; }
     if(typeof info.playlistIndex==="number"){
       if(!serState.started){ if(info.playlistIndex!==serState.want){ ytf.contentWindow.postMessage(JSON.stringify({event:"command",func:"playVideoAt",args:[serState.want]}),"*"); return; } serState.started=true; }
@@ -2132,6 +2140,14 @@
         var io=serCache[kso]||(serCache[kso]={doc:true, whole:true, list:OE.list, idx:1, key:kso, kind:"CINÉMA HAÏTIEN", title:OE.title, credit:"© "+OE.credit, label:"CINÉMA HAÏTIEN · "+OE.title+" — © "+OE.credit+" (YouTube)"});
         return {item:io, off:so}; }
 
+      /* BREK-KILTI-LAKAY: klip atis lakay, samdi 18:00 (1 èdtan), redifizyon mèkredi 17:00 */
+      var KL=window.KILTI||[];
+      for(var ki=0; ki<KL.length; ki++){ var KE=KL[ki], rd=dateKeyAdd(KE.date,4), ks=null, kk2=null;
+        if(location.hash==="#tes-kilti"){ ks=(t/1000)%600; kk2="tes-k"; }
+        else if(ko===KE.date){ ks=no-18*3600; kk2="kl"+KE.date; } else if(ko===rd){ ks=no-17*3600; kk2="klr"+KE.date; }
+        if(ks===null||ks<0||ks>=60*60||serDone[kk2]) continue;
+        var ik=serCache[kk2]||(serCache[kk2]={doc:true, cap:60, seq:KE.seq, si:0, list:KE.seq[0].list, idx:KE.seq[0].idx||1, key:kk2, kind:"BREK-KILTI-LAKAY", title:"BREK-Kilti-Lakay — "+KE.artist, credit:"© "+KE.artist, label:"BREK-KILTI-LAKAY · "+KE.artist+(KE.sub?" — "+KE.sub:"")+" — © "+KE.artist+" (YouTube)"});
+        return {item:ik, off:ks}; }
       var hk=ko, hs=no-23.75*3600; if(hs<0 && no<4*3600){ hk=dateKeyAdd(ko,-1); hs=no+86400-23.75*3600; }
       var hn=window.horAt&&horAt(hk);
       if(hn && hs>=0 && hs<150*60 && !serDone["hor"+hk]){ var ih=serCache["hor"+hk]||(serCache["hor"+hk]={list:"PL941PWT373-IFy7hcjniZqIJWC4nnwErz", idx:hn, key:"hor"+hk, closing:true, kind:"FRISSONS & HORREURS", title:"Frissons & Horreurs — film "+hn, credit:"© Cinémathèque Française", label:"CINÉMA · Frissons & Horreurs — © Cinémathèque Française (YouTube)"}); return {item:ih, off:hs}; }
