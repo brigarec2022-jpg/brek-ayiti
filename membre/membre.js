@@ -294,12 +294,15 @@ async function viewStatus(jeton,fresh=false){
 
 /* ---------- Espaces de fonction : CLR et Secrétaire exécutif (messages officiels de la Coordination nationale) ---------- */
 const REG={centre:["Centre","Artibonite, Ouest, Centre"],nord:["Nord","Nord, Nord-Est, Nord-Ouest"],sud:["Sud","Sud, Sud-Est, Grand’Anse, Nippes"]}
-const CIBLE={se:"Secrétaire exécutif",clr:"Tous les CLR","clr-centre":"CLR Centre","clr-nord":"CLR Nord","clr-sud":"CLR Sud"}
-const SIGNE="Pour le Coordonnateur national — le Secrétariat exécutif de BREK-AYITI"
+const CIBLE={cn:"Toute la Coordination nationale",coord:"Coordonnateur national",se:"Secrétaire exécutif",clr:"Tous les CLR","clr-centre":"CLR Centre","clr-nord":"CLR Nord","clr-sud":"CLR Sud"}
+const SIGNE="Pour le Coordonnateur national — le Secrétariat exécutif de BREK-AYITI",SIGNE_CN="Le Coordonnateur national de BREK-AYITI"
 const para=t=>esc(t).split(/\n{2,}/).map(x=>`<p>${x.replace(/\n/g,"<br>")}</p>`).join("")
 const fdt=d=>new Date(d).toLocaleString("fr-FR",{timeZone:"America/Port-au-Prince",day:"numeric",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit"})
 const waNum=t=>{let d=String(t||"").replace(/\D/g,"");if(d.length===8)d="509"+d;return d}
 const regOf=f=>{const l=String(f||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();if(!/liaison regionale|^\s*(clr|klr)\b/.test(l))return null;return /centre/.test(l)?"centre":/nord/.test(l)?"nord":/sud/.test(l)?"sud":"clr"}
+const nrm=f=>String(f||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()
+const isCoord=f=>/coordonnateur national/.test(nrm(f))&&!/adjoint/.test(nrm(f))
+const isCN=f=>!isCoord(f)&&(/coordonnateur national|secretaire executif|tresorier|porte.parole|conseiller/.test(nrm(f))||!!regOf(f))
 const isSE=f=>{const l=String(f||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();return /secretaire executif/.test(l)&&!/adjoint/.test(l)}
 const cibleNom=(c,ann)=>c.startsWith("m:")?(()=>{const r=(ann||[]).find(r=>String(r.id)===c.slice(2));return r?`${r.prenom} ${r.nom}`:"Une personne"})():CIBLE[c]||c
 // Un message reçu (avec accusé de réception)
@@ -320,9 +323,9 @@ const formMsg=(id,options,signe,bouton)=>`<form class="panel" id="${id}"><h2>Nou
  <label class="field">Message<textarea name="corps" rows="8" required placeholder="Texte du message"></textarea></label>
  ${signe!=null?`<label class="field">Signature<input name="signe" maxlength="160" value="${esc(signe)}"></label>`:""}</div>
  <p class="error" data-merr role="alert"></p><div class="actions"><button>${bouton}</button></div><div data-wa></div></form>`
-const optsCLR=ann=>`<option value="clr">Tous les CLR</option><option value="clr-centre">CLR Centre</option><option value="clr-nord">CLR Nord</option><option value="clr-sud">CLR Sud</option>
+const optsCLR=(ann,top="")=>`${top}<option value="clr">Tous les CLR</option><option value="clr-centre">CLR Centre</option><option value="clr-nord">CLR Nord</option><option value="clr-sud">CLR Sud</option>
  ${(ann||[]).length?`<optgroup label="Une seule personne">${ann.map(r=>`<option value="m:${esc(r.id)}">${esc(r.prenom)} ${esc(r.nom)} — ${esc(r.fonction)}</option>`).join("")}</optgroup>`:""}`
-const destDe=(c,ann)=>(ann||[]).filter(r=>c.startsWith("m:")?String(r.id)===c.slice(2):c==="se"?isSE(r.fonction):regOf(r.fonction)&&(c==="clr"||c==="clr-"+regOf(r.fonction)))
+const destDe=(c,ann)=>(ann||[]).filter(r=>c.startsWith("m:")?String(r.id)===c.slice(2):c==="se"?isSE(r.fonction):c==="cn"?isCN(r.fonction):c==="coord"?isCoord(r.fonction):regOf(r.fonction)&&(c==="clr"||c==="clr-"+regOf(r.fonction)))
 const waBox=(ds,tel)=>{const txt="BREK-AYITI : un nouveau message officiel vous attend dans votre espace membre. Ouvrez votre lien personnel : "+SITE+"/membre/"
  return `<div class="panel success"><b>Message déposé dans ${ds.length} espace${ds.length>1?"s":""}.</b>${ds.length?` Prévenez chaque destinataire en privé :<div class="actions">${ds.map(r=>tel(r)?`<a class="btn-wa" target="_blank" rel="noopener noreferrer" href="https://wa.me/${waNum(tel(r))}?text=${encodeURIComponent(txt)}">📲 ${esc(r.prenom)} ${esc(r.nom)}</a>`:`<span class="muted">${esc(r.prenom)} ${esc(r.nom)} (pas de téléphone)</span>`).join("")}</div>`:" Aucun destinataire n’a encore cette fonction."}</div>`}
 const bindLu=(box,jeton)=>box.querySelectorAll("[data-lu]").forEach(b=>b.onclick=async()=>{const art=b.closest(".msg");b.disabled=true
@@ -338,13 +341,14 @@ async function espaceCLR(jeton){
  const nl=recus.filter(x=>!x.lu).length,R=REG[reg]
  const boite=(titre,vide)=>`<section class="panel clr-msg"><h2>${titre} ${nl?`<span class="pill">${nl} nouveau${nl>1?"x":""}</span>`:""}</h2>
   ${!recus.length?`<p class="muted">${vide}</p>`:recus.map(recu).join("")}</section>`
- if(role==="se"){
+ if(role==="se"||role==="coord"){
+  const co=role==="coord"
   let ann=[];try{ann=(await sb.rpc("se_annuaire",{p_jeton:jeton})).data||[]}catch{}
-  box.innerHTML=`<section class="panel clr-poste"><div class="eyebrow">Mon poste</div><h2>Secrétaire exécutif</h2>
-   <p>Vous assurez le suivi administratif de BREK-AYITI. Vous transmettez aux CLR les messages officiels du Coordonnateur national, vous suivez les accusés de réception et vous recevez leurs rapports mensuels (avant le 5 de chaque mois).</p></section>
-   ${formMsg("sef",optsCLR(ann),SIGNE,"Envoyer dans les espaces")}
-   ${boite("📥 Courrier reçu (rapports des CLR, messages du Coordonnateur national)","Aucun message reçu pour le moment.")}
-   <section class="panel"><h2>📤 Messages officiels envoyés</h2><div id="sesent"><p>Chargement…</p></div></section>`
+  box.innerHTML=`<section class="panel clr-poste"><div class="eyebrow">Mon poste</div><h2>${co?"Coordonnateur national":"Secrétaire exécutif"}</h2>
+   <p>${co?"Vous écrivez à toute la Coordination nationale, au Secrétaire exécutif, aux CLR ou à chaque membre de la Coordination nationale, et vous suivez les accusés de réception.":"Vous assurez le suivi administratif de BREK-AYITI. Vous transmettez les messages officiels du Coordonnateur national, vous suivez les accusés de réception et vous recevez les rapports mensuels des CLR (avant le 5 de chaque mois)."}</p></section>
+   ${formMsg("sef",optsCLR(ann,`<option value="cn">Toute la Coordination nationale</option>${co?`<option value="se">Secrétaire exécutif</option>`:`<option value="coord">Coordonnateur national</option>`}`),co?SIGNE_CN:SIGNE,"Envoyer dans les espaces")}
+   ${boite(co?"📥 Courrier reçu":"📥 Courrier reçu (rapports des CLR, messages du Coordonnateur national)","Aucun message reçu pour le moment.")}
+   <section class="panel"><h2>📤 Messages envoyés</h2><div id="sesent"><p>Chargement…</p></div></section>`
   bindLu(box,jeton)
   const lire=async()=>{const s=document.getElementById("sesent"),{data,error}=await sb.rpc("se_suivi",{p_jeton:jeton})
    s.innerHTML=error?`<p class="error">${esc(error.message)}</p>`:!(data||[]).length?`<p class="muted">Aucun message envoyé.</p>`:data.map(x=>suivi(x,ann,false)).join("")}
@@ -353,7 +357,10 @@ async function espaceCLR(jeton){
    if(error){er.textContent="Envoi impossible : "+error.message;return}
    er.textContent="";f.querySelector("[data-wa]").innerHTML=waBox(destDe(d.cible,ann),r=>r.telephone);f.titre.value="";f.corps.value="";lire()}
   return lire()}
- box.innerHTML=`${role==="clr"?`<section class="panel clr-poste"><div class="eyebrow">Mon poste</div>
+ const fx=data[0].fonction
+ box.innerHTML=`${role==="cn"?`<section class="panel clr-poste"><div class="eyebrow">Mon poste</div><h2>${esc(fx)}</h2>
+  <p>Vous êtes membre de la Coordination nationale de BREK-AYITI. Les messages officiels vous arrivent ici ; confirmez-en la réception.</p></section>`:""}
+ ${role==="clr"?`<section class="panel clr-poste"><div class="eyebrow">Mon poste</div>
   <h2>Coordonnateur de liaison régionale${R?" — Région "+R[0]:""}</h2>
   ${R?`<p><b>Départements de la région :</b> ${R[1]}</p>`:""}
   <p>Vous relevez de la Coordination nationale. Vous recevez vos consignes du Coordonnateur national et vous rendez compte au Secrétaire exécutif.</p>
@@ -362,11 +369,11 @@ async function espaceCLR(jeton){
   <li><b>Alerte urgente</b> — immédiatement, au Coordonnateur national et au Secrétaire exécutif</li></ul>
   <div class="actions"><a class="btn-file" href="/membre/clr/tdr.html">📄 Mes termes de référence</a></div></section>`:""}
   ${boite("📬 Messages officiels de la Coordination nationale","Aucun message pour le moment. Les messages officiels du Coordonnateur national, transmis par le Secrétaire exécutif, apparaîtront ici.")}
-  ${role==="clr"?`${formMsg("clrf",`<option value="se">Secrétaire exécutif</option>`,null,"Envoyer au Secrétaire exécutif").replace("Ex. Convocation — réunion de la Coordination nationale","Ex. Rapport mensuel — janvier").replace("<h2>Nouveau message</h2>","<h2>✍️ Écrire au Secrétaire exécutif</h2><p class=\"muted\">Rapport mensuel, point de situation, question ou alerte.</p>")}
+  ${role==="clr"||role==="cn"?`${formMsg("clrf",`<option value="se">Secrétaire exécutif</option><option value="coord">Coordonnateur national</option>`,null,"Envoyer").replace("Ex. Convocation — réunion de la Coordination nationale",role==="clr"?"Ex. Rapport mensuel — janvier":"Ex. Point sur le dossier").replace("<h2>Nouveau message</h2>","<h2>✍️ Écrire</h2><p class=\"muted\">Au Secrétaire exécutif ou au Coordonnateur national : rapport, point de situation, question ou alerte.</p>")}
   ${envois.length?`<section class="panel"><h2>📤 Mes envois</h2>${envois.map(x=>suivi(x,[],false)).join("")}</section>`:""}`:""}`
  bindLu(box,jeton)
  const f=document.getElementById("clrf");if(f)f.onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(f).entries()),btn=f.querySelector("button"),er=f.querySelector("[data-merr]")
-  btn.disabled=true;const {error}=await sb.rpc("membre_envoyer",{p_jeton:jeton,p_cible:"se",p_titre:d.titre,p_corps:d.corps});btn.disabled=false
+  btn.disabled=true;const {error}=await sb.rpc("membre_envoyer",{p_jeton:jeton,p_cible:d.cible,p_titre:d.titre,p_corps:d.corps});btn.disabled=false
   if(error){er.textContent="Envoi impossible : "+error.message;return}
   espaceCLR(jeton)}
 }
@@ -409,19 +416,18 @@ const TABS=tab=>[["en_attente","En attente"],["valide","Validés"],["rejete","Re
 async function viewMessages(tab,render){
  app.innerHTML=`<div class="eyebrow">Administration</div><h1>Messages officiels de la Coordination nationale</h1>
  <div class="tabs">${TABS(tab)}<button class="secondary" id="out">Se déconnecter</button></div>
- <p>Le Secrétaire exécutif envoie les messages officiels depuis son propre espace membre. Ici, la Coordination nationale voit tous les échanges : messages aux CLR, rapports des CLR au Secrétaire exécutif, accusés de réception.</p>
+ <p>Écrivez à toute la Coordination nationale, au Secrétaire exécutif, aux CLR ou à un seul membre (liste « Une seule personne »). Vous voyez ici tous les échanges et les accusés de réception, y compris ceux du Secrétaire exécutif.</p>
  <div id="fwrap"></div><section class="panel"><h2>Tous les messages</h2><div id="sent"><p>Chargement…</p></div></section>`
  app.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>render(b.dataset.tab))
  document.getElementById("out").onclick=async()=>{await sb.auth.signOut();viewAdmin()}
- let ann=[],tel={};try{ann=((await sb.rpc("admin_reseau")).data||[]).filter(r=>r.statut==="valide"&&r.fonction);((await sb.rpc("admin_membres",{p_statut:"valide"})).data||[]).forEach(m=>tel[m.id]=m.telephone)}catch{}
- document.getElementById("fwrap").innerHTML=formMsg("msgf",`<option value="se">Secrétaire exécutif</option>`+optsCLR(ann),SIGNE,"Envoyer dans les espaces")
+ let ann=[],tel={};try{ann=((await sb.rpc("admin_reseau")).data||[]).filter(r=>r.statut==="valide"&&r.fonction&&!isCoord(r.fonction));((await sb.rpc("admin_membres",{p_statut:"valide"})).data||[]).forEach(m=>tel[m.id]=m.telephone)}catch{}
+ document.getElementById("fwrap").innerHTML=formMsg("msgf",optsCLR(ann,`<option value="cn">Toute la Coordination nationale</option><option value="se">Secrétaire exécutif</option>`),SIGNE_CN,"Envoyer dans les espaces")
  const lire=async()=>{const box=document.getElementById("sent"),{data,error}=await sb.rpc("admin_messages")
   if(error){box.innerHTML=`<p class="error">Les messages ne sont pas encore activés dans la base de données. ${esc(error.message)}</p>`;return}
   box.innerHTML=!(data||[]).length?`<p class="muted">Aucun message.</p>`:data.map(x=>suivi(x,ann,true)).join("")
   box.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="Cliquez encore pour retirer définitivement";return}
    const {error}=await sb.rpc("admin_message_retirer",{p_id:Number(b.closest(".msg").dataset.mid)});if(error)b.textContent=error.message;else lire()})}
  const f=document.getElementById("msgf")
- f.cible.onchange=()=>{f.signe.value=f.cible.value==="se"?"Le Coordonnateur national de BREK-AYITI":SIGNE}
  f.onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(f).entries()),btn=f.querySelector("button"),er=f.querySelector("[data-merr]")
   btn.disabled=true;const {error}=await sb.rpc("admin_message_envoyer",{p_cible:d.cible,p_titre:d.titre,p_corps:d.corps,p_signe:d.signe});btn.disabled=false
   if(error){er.textContent="Envoi impossible : "+error.message;return}
