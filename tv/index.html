@@ -1370,7 +1370,7 @@
   var dateFmt = new Intl.DateTimeFormat("fr-FR",{timeZone:TZ, weekday:"long", day:"numeric", month:"long", year:"numeric"});
 
   function tick(){
-    var now = new Date();
+    var now = new Date(Date.now()+(window.__clkOff||0));
     var hp = haitiParts(now);
     var nowMin = hp.h*60 + hp.m;
     var nowSec = nowMin*60 + hp.s;
@@ -1559,7 +1559,7 @@
   var lastProgKey = "";
   /* Pou kat « À suivre » apre yon fim: pwochen pwogram yo (san blòk desen anime yo), ak demen si jounen an fini */
   window.__nextProgs = function(n){
-    var now=new Date(), hp=haitiParts(now), nm=hp.h*60+hp.m, out=[];
+    var now=new Date(Date.now()+(window.__clkOff||0)), hp=haitiParts(now), nm=hp.h*60+hp.m, out=[];
     var keep=function(x){ return !/^Dessins animés éducatifs —/.test(x.name); };
     todaysGrid(hp.day,hp.dateKey).forEach(function(x){ if(keep(x) && toMin(x.start)>=nm) out.push({start:x.start,name:x.name,tag:x.tag||"",when:""}); });
     if(out.length<n){ todaysGrid((hp.day+1)%7, dateKeyPlus(hp.dateKey,1)).forEach(function(x){ if(keep(x) && out.length<n) out.push({start:x.start,name:x.name,tag:x.tag||"",when:"Demain"}); }); }
@@ -1743,7 +1743,7 @@
   var todayBadge = null, weekChips = {};
 
   (function renderCinemaWeek(){
-    var today = haitiParts(new Date()).day;
+    var today = haitiParts(new Date(Date.now()+(window.__clkOff||0))).day;
     var order = [1, 2, 3, 4, 5, 6, 0]; /* lendi → dimanch */
     if (cinemaWeekBox){
       cinemaWeekBox.innerHTML = "";
@@ -1946,7 +1946,12 @@
   /* Son an: si moun nan louvri son an (bouton, touche ekran an, oswa kontwòl videyo a), li rete louvri pou tout spot ak emisyon k ap swiv yo */
   player.addEventListener("volumechange",function(){ if(selfVol) return; soundOn=!player.muted; try{localStorage.setItem("rtvSon",soundOn?"1":"0")}catch(e){} if(soundOn&&btn) btn.style.display="none"; });
 
-  function now(){ return Date.now(); }
+  function now(){ return Date.now()+(window.__clkOff||0); }
+  /* LÈ SÈVÈ A: tout telefòn ak òdinatè swiv menm lè (Cloudflare), menm si lè aparèy la pa bon — konsa tout moun gade menm bagay */
+  (function(){ async function sync(){ var v=[]; for(var i=0;i<5;i++){ try{ var t0=Date.now(); var r=await fetch("/cdn-cgi/trace?ck="+t0+i,{cache:"no-store"}); var t1=Date.now(); var m=(await r.text()).match(/ts=([\d.]+)/); if(m) v.push(parseFloat(m[1])*1000-(t0+t1)/2); }catch(e){} }
+      if(!v.length) return; v.sort(function(a,b){return a-b;}); var o=v[Math.floor(v.length/2)], old=window.__clkOff||0; window.__clkOff=Math.abs(o)<800?0:o;
+      if(Math.abs(window.__clkOff-old)>3000){ try{ if(typeof stopYt==="function") stopYt(); cur=null; serState=null; tick(); }catch(e){} } }
+    sync(); setInterval(sync,600000); })();
   /* MÒD AN DIRÈK (HLS .m3u8, pa egz. OBS) — kontwole pa /tv/live.json {"on":true,"url":"…m3u8","title":"…"}
      oswa window.BREK_TV.setLiveMode(true,url,title). Lè dirèk la fini, bouk EPOCH la reprann nan bon segonn nan. */
   var LIVE={on:false,url:"",title:""}, hls=null, hlsLib=null;
