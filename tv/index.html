@@ -1296,6 +1296,7 @@
     if (key === lastGridKey) return;
     lastGridKey = key;
     progList.innerHTML = "";
+    var gEnd=function(i){ var e=(i+1<grid.length)?toMin(grid[i+1].start):Math.min(24*60,toMin(grid[i].start)+(grid[i].dur||30)); e=Math.min(e,24*60); return e>=24*60?"00:00":(("0"+Math.floor(e/60)).slice(-2)+":"+("0"+(e%60)).slice(-2)); }; /* lè chak pwogram fini, pou moun pa konfonn lè l kòmanse ak lè kounye a */
     grid.forEach(function(g,i){
       var li = document.createElement("li");
       var state, chip;
@@ -1305,7 +1306,7 @@
       else { state=""; chip='<span class="chip">À VENIR</span>'; }
       li.className = state;
       li.innerHTML =
-        '<div class="time">'+g.start+'<small>HEURE D\'HAÏTI</small></div>'+
+        '<div class="time">'+g.start+'<small>JISKA '+gEnd(i)+'</small></div>'+
         '<div><div class="name"></div></div>'+chip;
       li.querySelector(".name").textContent = g.name;
       progList.appendChild(li);
