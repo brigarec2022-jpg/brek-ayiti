@@ -2047,7 +2047,7 @@
       if(location.hash==="#tes-drapo"){ var q=(t/1000)%240; return q<len?q:null; }
       if(["Mon","Tue","Wed","Thu","Fri"].indexOf(o.weekday)<0) return null; var sec=(+o.hour)*3600+(+o.minute)*60+(+o.second)-8*3600; return (sec>=0&&sec<len)?sec:null; }catch(e){ return null; } }
   /* SERI « Histoire d'Haïti » (playlist DigitekMedia): yon epizòd chak jou a 18:00, nan lòd playlist la, apati jedi 24 desanm */
-  var SERI={list:"PL0_x9_rkQ4NwQsd_alugPR8DLmmRYftmS", first:"2026-12-24", hour:18, win:58*60, order:[2,3,4,5,6,7,8,9,0,1,10,12,11], ep:["épisode 1","épisode 2","épisode 3","épisode 4","épisode 5","épisode 6","épisode 7","épisode 8","épisode 9","épisode 10","la victoire contre Napoléon et l’achat de la Louisiane","la dette d’indépendance imposée par la France","Haïti, Hayti ou Ayiti : le véritable nom du pays"], off:false}, serCache={}, serDone={};
+  var SERI={list:"PL0_x9_rkQ4NwQsd_alugPR8DLmmRYftmS", first:"2026-12-24", hour:18, win:20*60, order:[2,3,4,5,6,7,8,9,0,1,10,12,11], ep:["épisode 1","épisode 2","épisode 3","épisode 4","épisode 5","épisode 6","épisode 7","épisode 8","épisode 9","épisode 10","la victoire contre Napoléon et l’achat de la Louisiane","la dette d’indépendance imposée par la France","Haïti, Hayti ou Ayiti : le véritable nom du pays"], off:false}, serCache={}, serDone={};
   function hDate(t){ var f=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Port-au-Prince",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).formatToParts(new Date(t)),o={}; f.forEach(function(x){o[x.type]=x.value;}); return o; }
   function serieOff(t){ try{
       var o=hDate(t), key=o.year+"-"+o.month+"-"+o.day, sec=(+o.hour-SERI.hour)*3600+(+o.minute)*60+(+o.second);
@@ -2397,7 +2397,7 @@
       try{ player.pause(); }catch(e){} player.removeAttribute("src"); player.style.display="none";
       ytf=document.createElement("iframe");
       if(c.item.list){
-        ytf.src="https://www.youtube-nocookie.com/embed/videoseries?list="+c.item.list+"&index="+(c.item.idx-1)+"&autoplay=1&mute="+(soundOn?0:1)+"&playsinline=1&rel=0&modestbranding=1&enablejsapi=1";
+        ytf.src="https://www.youtube-nocookie.com/embed/videoseries?list="+c.item.list+"&index="+(c.item.idx-1)+"&autoplay=1&mute="+(soundOn?0:1)+"&playsinline=1&rel=0&modestbranding=1&enablejsapi=1"+((!c.item.doc && !c.item.fill && c.off>8)?"&start="+Math.floor(c.off):""); /* epizòd: kòmanse dirèkteman nan bon moman an, menm si mesaj YouTube yo pa rive */
         serWatch(c);
       } else {
       if(c.item.vend) serWatch(c);
