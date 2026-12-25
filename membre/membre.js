@@ -363,7 +363,7 @@ function tabsAppels(box,jeton,role){if(!role)return
  box.append(bar,msg,cl)
  bar.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{bar.querySelectorAll("[data-p]").forEach(x=>x.classList.toggle("secondary",x!==b));msg.hidden=b.dataset.p!=="msg";cl.hidden=b.dataset.p!=="call";if(b.dataset.p==="call")history.replaceState(null,"","#appels")})
  if(appelsOn)appelsOn.stop()
- import("/membre/appels.js?v=20261225d").then(m=>{appelsOn=m.init(cl,jeton,sb,photoUrl,ask=>pushInit(jeton,ask))}).catch(e=>{cl.innerHTML=`<p class="error">Appels indisponibles : ${esc(e.message)}</p>`})
+ import("/membre/appels.js?v=20261225e").then(m=>{appelsOn=m.init(cl,jeton,sb,photoUrl,ask=>pushInit(jeton,ask))}).catch(e=>{cl.innerHTML=`<p class="error">Appels indisponibles : ${esc(e.message)}</p>`})
  if(location.hash==="#appels")bar.querySelector('[data-p="call"]').click()
 }
 async function espaceCLR(jeton){

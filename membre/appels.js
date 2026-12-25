@@ -93,7 +93,7 @@ export function init(box,jeton,sb,photoUrl,push){
   screen(call);controls("live");status("Accès au micro"+(video?" et à la caméra…":"…"))
   try{call.local=await media(video)}catch(e){return end("Micro"+(video?" ou caméra":"")+" refusé : autorisez-le dans le navigateur, puis réessayez.",false)}
   const pc=await makePC();const o=await pc.createOffer();await pc.setLocalDescription(o)
-  await send(r.id,call.id,"offre",{sdp:o.sdp,video});if(!call)return;call.ready=true;for(const x of (call.iceQ||[]).splice(0))send(r.id,call.id,"ice",x);status(r.en_ligne?"Ça sonne…":"Appel en cours… (page fermée : il ne recevra l’appel que s’il l’ouvre)");ring(true,true)
+  await send(r.id,call.id,"offre",{sdp:o.sdp,video});if(!call)return;call.ready=true;for(const x of (call.iceQ||[]).splice(0))send(r.id,call.id,"ice",x);status(r.en_ligne?"Ça sonne…":"Ça sonne sur son téléphone… (s’il a activé les notifications)");ring(true,true)
   const id=call.id;setTimeout(()=>{if(call?.id===id&&!call.t0){send(call.peer,id,"fin");end("Pas de réponse",false)}},60000);poll()}
 
  function incoming(s){unlockAudio()
