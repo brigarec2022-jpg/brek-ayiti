@@ -108,3 +108,4 @@ h1{font-size:clamp(28px,6vw,44px);margin:8px 0 10px;color:#2a1d14}
 .call-bar button small{font-size:10px;font-weight:600}.call-bar button.off{background:#fff;color:#111}
 .call-bar .call-no{background:#d11a2a}.call-bar .call-yes{background:#1fa045;animation:cy 1.2s ease-in-out infinite}
 @keyframes cy{50%{transform:scale(1.08)}}
+.rz-table.st-table th:first-child{width:56%}.st-table small{font-weight:400}.st-table td{vertical-align:middle}

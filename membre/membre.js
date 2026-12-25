@@ -302,7 +302,7 @@ const waNum=t=>{let d=String(t||"").replace(/\D/g,"");if(d.length===8)d="509"+d;
 const regOf=f=>{const l=String(f||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();if(!/liaison regionale|^\s*(clr|klr)\b/.test(l))return null;return /centre/.test(l)?"centre":/nord/.test(l)?"nord":/sud/.test(l)?"sud":"clr"}
 const nrm=f=>String(f||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()
 const isCoord=f=>/coordonnateur national/.test(nrm(f))&&!/adjoint/.test(nrm(f))
-const isCN=f=>!isCoord(f)&&(/coordonnateur national|secretaire executif|tresorier|porte.parole|conseiller/.test(nrm(f))||!!regOf(f))
+const isCN=f=>!isCoord(f)&&(/coordonnateur national|secretaire executif|tresorier|porte.parole|conseiller|filiale/.test(nrm(f))||!!regOf(f))
 const isSE=f=>{const l=String(f||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();return /secretaire executif/.test(l)&&!/adjoint/.test(l)}
 const cibleNom=(c,ann)=>c.startsWith("m:")?(()=>{const r=(ann||[]).find(r=>String(r.id)===c.slice(2));return r?`${r.prenom} ${r.nom}`:"Une personne"})():CIBLE[c]||c
 // Un message reçu (avec accusé de réception)
@@ -427,6 +427,19 @@ async function viewVerify(n){
 }
 
 /* ---------- Administration ---------- */
+// Structure de BREK-AYITI : postes prévus et postes pourvus (d'après la fonction écrite dans chaque fiche)
+const niveau=f=>{const l=nrm(f);if(!l)return null;if(isCoord(f))return"coord";if(isCN(f))return regOf(f)?"clr":"cn"
+ if(/liaison d.arrondissement|^\s*(cla|kla)\b/.test(l))return"cla";if(/departemental|^\s*cd\b/.test(l))return"cd";if(/communal|^\s*cc\b/.test(l))return"com";if(/diaspora/.test(l))return"pays";return null}
+function structure(rows){const v=rows.filter(r=>r.statut==="valide"&&r.fonction),by=k=>v.filter(r=>niveau(r.fonction)===k)
+ const L=[["Coordination nationale (CN)","coord",1,"Coordonnateur national"],["Membres de la Coordination nationale","cn",null,"SE, adjoints, trésoriers, porte-parole, conseillers, filiale diaspora"],
+  ["Coordonnateurs de liaison régionale (CLR)","clr",3,"Centre, Nord, Sud"],["Coordonnateurs départementaux (CD)","cd",10,"un par département"],
+  ["Coordonnateurs de liaison d’arrondissement (CLA)","cla",42,"un par arrondissement"],["Coordinations communales (CC)","com",146,"une par commune"]]
+ const pays=[...new Set(by("pays").map(r=>r.pays||r.fonction.split(/[—-]/).pop().trim()))]
+ return `<section class="panel"><h2>Structure de BREK-AYITI</h2><p class="muted">1 CN · 3 CLR · 10 CD · 42 CLA · 146 CC · une filiale de la diaspora, avec une coordination par pays. Les chiffres viennent de la fonction écrite dans la fiche de chaque membre validé.</p>
+ <table class="rz-table st-table"><thead><tr><th>Niveau</th><th>Pourvus</th><th>Prévus</th></tr></thead><tbody>${L.map(([n,k,t,d])=>{const c=by(k).length
+  return `<tr><th>${n}<br><small class="muted">${d}</small></th><td><b>${c}</b>${t?`<span class="rz-prog"><i style="--w:${Math.min(100,Math.round(c/t*100))}%"></i></span>`:""}</td><td>${t??"—"}</td></tr>`}).join("")}
+ <tr><th>Diaspora — coordinations par pays<br><small class="muted">${pays.length?esc(pays.join(", ")):"aucun pays encore"}</small></th><td><b>${by("pays").length}</b></td><td>selon les pays</td></tr></tbody></table>
+ ${by("cd").length?`<p class="muted">Départements couverts par un CD : ${esc([...new Set(by("cd").map(r=>r.departement))].join(", "))}</p>`:""}</section>`}
 const TABS=tab=>[["en_attente","En attente"],["valide","Validés"],["rejete","Refusés"],["tous","Tous"],["reseau","Réseau"],["messages","Messages CN"]].map(([k,l])=>`<button class="${tab===k?"":"secondary"}" data-tab="${k}">${l}</button>`).join("")
 async function viewMessages(tab,render){
  app.innerHTML=`<div class="eyebrow">Administration</div><h1>Messages officiels de la Coordination nationale</h1>
@@ -476,7 +489,7 @@ async function viewAdmin(){
    const box=document.getElementById("rz")
    const {data,error}=await sb.rpc("admin_reseau")
    if(error){box.innerHTML=`<p class="error">Le réseau n’est pas encore activé dans la base de données (fonction admin_reseau). ${esc(error.message)}</p>`;return}
-   const rz=await import("/membre/rezo.js?v=20261224a");rz.render(box,data||[]);return}
+   const rz=await import("/membre/rezo.js?v=20261224a");rz.render(box,data||[]);box.insertAdjacentHTML("afterbegin",structure(data||[]));return}
   const {data,error}=await sb.rpc("admin_membres",{p_statut:tab})
   const fx={};try{const {data:rz}=await sb.rpc("admin_reseau");(rz||[]).forEach(r=>{if(r.fonction)fx[r.id]=r.fonction})}catch{}
   app.innerHTML=`<div class="eyebrow">Administration</div><h1>Gestion des membres — Contrôle des adhésions</h1>
@@ -484,7 +497,7 @@ async function viewAdmin(){
   <div class="tabs">${TABS(tab)}
    <button class="secondary" id="out">Se déconnecter</button></div>
   ${error?`<p class="error">${esc(error.message)}</p>`:""}
-  <datalist id="fonctions">${["Coordonnateur national","Coordonnateur national adjoint","Secrétaire exécutif","Secrétaire exécutif adjoint","Trésorier","Trésorier adjoint","Porte-parole","Porte-parole adjoint","Conseiller","Coordonnateur de Liaison Régionale Centre","Coordonnateur de Liaison Régionale Nord","Coordonnateur de Liaison Régionale Sud","Coordonnateur départemental","Coordonnateur de Liaison d’Arrondissement","Coordonnateur communal","Coordonnateur de village","Coordonnateur de la filiale de la diaspora"].map(o=>`<option value="${o}">`).join("")}</datalist>
+  <datalist id="fonctions">${["Coordonnateur national","Coordonnateur national adjoint","Secrétaire exécutif","Secrétaire exécutif adjoint","Trésorier","Trésorier adjoint","Porte-parole","Porte-parole adjoint","Conseiller","Coordonnateur de Liaison Régionale Centre","Coordonnateur de Liaison Régionale Nord","Coordonnateur de Liaison Régionale Sud","Coordonnateur départemental","Coordonnateur de Liaison d’Arrondissement","Coordonnateur communal","Coordonnateur de village","Coordonnateur de la filiale de la diaspora","Coordonnateur diaspora — (pays)"].map(o=>`<option value="${o}">`).join("")}</datalist>
   <section class="panel">${!(data||[]).length?`<p class="muted">Aucune fiche.</p>`:(data||[]).map(m=>`
    <article class="card" data-id="${m.id}"><img src="${photoUrl(m.photo_path)}" alt="" loading="lazy">
    <div><h3>${esc(m.prenom)} ${esc(m.nom)} <span class="status ${m.statut}">${STATUT[m.statut]}</span></h3>
