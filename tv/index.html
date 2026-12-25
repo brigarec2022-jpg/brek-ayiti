@@ -1968,7 +1968,10 @@
   if(location.hash==="#tes-dokimante"){ DOCS[1].start=Date.now(); } if(location.hash==="#tes-dokimante-2"){ DOCS[2].start=Date.now(); } if(location.hash==="#tes-dokimante-3"){ DOCS[3].start=Date.now(); } if(location.hash==="#tes-dokimante-4"){ DOCS[4].start=Date.now(); } if(location.hash==="#tes-dokimante-5"){ DOCS[5].start=Date.now(); } /* tès: brek-ayiti.pages.dev/tv/#tes-dokimante */
   var ytf=null;
   var serState=null;
-  function serWatch(c){ var wd={}; clearTimeout(window.__ytWd); window.__ytWd=setTimeout(function(){ if(serState===wd.s && !wd.s.playing){ serDone[wd.s.item.key]=true; serState=null; cur=null; tick(); } },45000); /* videyo ki pa janm kòmanse jwe (bloke nan peyi a, elatriye): pase nan pwogram swivan */
+  function failItem(it){ /* videyo bloke: si se yon lis fim, eseye pwochen fim nan lis la (3 fwa) anvan n abandone */
+    if(it && it.list && !it.fill && (it.tries||0)<3){ it.tries=(it.tries||0)+1; it.idx=(it.idx||1)+1; serState=null; cur=null; tick(); return; }
+    if(it) serDone[it.key]=true; serState=null; cur=null; tick(); }
+  function serWatch(c){ var wd={}; clearTimeout(window.__ytWd); window.__ytWd=setTimeout(function(){ if(serState===wd.s && !wd.s.playing){ failItem(wd.s.item); } },45000); /* videyo ki pa janm kòmanse jwe (bloke nan peyi a, elatriye): pase nan pwogram swivan */
     serState={item:c.item, want:c.item.idx-1, off:c.off, seeked:!!c.item.doc, started:false, errs:0}; /* dokimantè: pa sote nan mitan, kòmanse nan tèt */
     var hello=function(){ try{ ytf && ytf.contentWindow.postMessage(JSON.stringify({event:"listening",id:1,channel:"widget"}),"*"); }catch(e){} };
     wd.s=serState; setTimeout(hello,800); setTimeout(hello,2000); setTimeout(hello,4000); }
@@ -1976,7 +1979,7 @@
     if(!serState || !ytf || ev.source!==ytf.contentWindow) return;
     var d; try{ d=typeof ev.data==="string"?JSON.parse(ev.data):ev.data; }catch(e){ return; }
     if(d && d.event==="onError"){ /* videyo bloke (limit laj, retire, entèdi andedan sit): pase nan pwogram swivan an */
-            var bad=serState.item; serDone[bad.key]=true; serState=null; cur=null; tick(); return; }
+            failItem(serState.item); return; }
     var info=d&&d.info; if(!info) return;
     if(info.playerState===1) serState.playing=true;
     if(serState.item.vend){ if(info.playerState===0){ endItem(serState.item); } return; }
