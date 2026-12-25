@@ -333,11 +333,26 @@ const bindLu=(box,jeton)=>box.querySelectorAll("[data-lu]").forEach(b=>b.onclick
  if(error){b.disabled=false;b.textContent="Réessayer";return}
  art.classList.replace("nouveau","lu");b.outerHTML=`<span class="muted">✓ Réception confirmée</span>`})
 
+// Onglets « Messages » / « Appels » pour les responsables de la Coordination nationale
+let appelsOn=null
+function tabsAppels(box,jeton,role){if(!role)return
+ const msg=document.createElement("div");msg.dataset.pane="msg";while(box.firstChild)msg.appendChild(box.firstChild)
+ const cl=document.createElement("div");cl.dataset.pane="call";cl.hidden=true
+ const bar=document.createElement("div");bar.className="tabs esp-tabs";bar.innerHTML=`<button data-p="msg">📬 Messages</button><button class="secondary" data-p="call">📞 Appels</button>`
+ box.append(bar,msg,cl)
+ bar.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{bar.querySelectorAll("[data-p]").forEach(x=>x.classList.toggle("secondary",x!==b));msg.hidden=b.dataset.p!=="msg";cl.hidden=b.dataset.p!=="call";if(b.dataset.p==="call")history.replaceState(null,"","#appels")})
+ if(appelsOn)appelsOn.stop()
+ import("/membre/appels.js?v=20261225b").then(m=>{appelsOn=m.init(cl,jeton,sb,photoUrl)}).catch(e=>{cl.innerHTML=`<p class="error">Appels indisponibles : ${esc(e.message)}</p>`})
+ if(location.hash==="#appels")bar.querySelector('[data-p="call"]').click()
+}
 async function espaceCLR(jeton){
  const box=document.getElementById("clr");if(!box)return
  const {data,error}=await sb.rpc("membre_messages",{p_jeton:jeton});if(error||!Array.isArray(data)||!data.length)return
  const role=data[0].role,reg=data[0].region,all=data.filter(x=>x.id!=null),recus=all.filter(x=>!x.envoye),envois=all.filter(x=>x.envoye)
- if(!role&&!recus.length)return
+ if(!role){let peut=false;try{const r=await sb.rpc("appel_annuaire",{p_jeton:jeton});peut=!r.error}catch{}
+  if(peut){box.innerHTML=`<section class="panel clr-poste"><div class="eyebrow">Mon poste</div><h2>${esc(data[0].fonction||"")}</h2><p>Vous pouvez appeler les responsables avec qui vous travaillez directement dans la chaîne de BREK-AYITI.</p></section>${recus.length?`<section class="panel clr-msg"><h2>📬 Messages</h2>${recus.map(recu).join("")}</section>`:""}`
+   bindLu(box,jeton);return tabsAppels(box,jeton,"appel")}
+  if(!recus.length)return}
  const nl=recus.filter(x=>!x.lu).length,R=REG[reg]
  const boite=(titre,vide)=>`<section class="panel clr-msg"><h2>${titre} ${nl?`<span class="pill">${nl} nouveau${nl>1?"x":""}</span>`:""}</h2>
   ${!recus.length?`<p class="muted">${vide}</p>`:recus.map(recu).join("")}</section>`
@@ -349,7 +364,7 @@ async function espaceCLR(jeton){
    ${formMsg("sef",optsCLR(ann,`<option value="cn">Toute la Coordination nationale</option>${co?`<option value="se">Secrétaire exécutif</option>`:`<option value="coord">Coordonnateur national</option>`}`),co?SIGNE_CN:SIGNE,"Envoyer dans les espaces")}
    ${boite(co?"📥 Courrier reçu":"📥 Courrier reçu (rapports des CLR, messages du Coordonnateur national)","Aucun message reçu pour le moment.")}
    <section class="panel"><h2>📤 Messages envoyés</h2><div id="sesent"><p>Chargement…</p></div></section>`
-  bindLu(box,jeton)
+  bindLu(box,jeton);tabsAppels(box,jeton,role)
   const lire=async()=>{const s=document.getElementById("sesent"),{data,error}=await sb.rpc("se_suivi",{p_jeton:jeton})
    s.innerHTML=error?`<p class="error">${esc(error.message)}</p>`:!(data||[]).length?`<p class="muted">Aucun message envoyé.</p>`:data.map(x=>suivi(x,ann,false)).join("")}
   const f=document.getElementById("sef");f.onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(f).entries()),btn=f.querySelector("button"),er=f.querySelector("[data-merr]")
@@ -371,7 +386,7 @@ async function espaceCLR(jeton){
   ${boite("📬 Messages officiels de la Coordination nationale","Aucun message pour le moment. Les messages officiels du Coordonnateur national, transmis par le Secrétaire exécutif, apparaîtront ici.")}
   ${role==="clr"||role==="cn"?`${formMsg("clrf",`<option value="se">Secrétaire exécutif</option><option value="coord">Coordonnateur national</option>`,null,"Envoyer").replace("Ex. Convocation — réunion de la Coordination nationale",role==="clr"?"Ex. Rapport mensuel — janvier":"Ex. Point sur le dossier").replace("<h2>Nouveau message</h2>","<h2>✍️ Écrire</h2><p class=\"muted\">Au Secrétaire exécutif ou au Coordonnateur national : rapport, point de situation, question ou alerte.</p>")}
   ${envois.length?`<section class="panel"><h2>📤 Mes envois</h2>${envois.map(x=>suivi(x,[],false)).join("")}</section>`:""}`:""}`
- bindLu(box,jeton)
+ bindLu(box,jeton);tabsAppels(box,jeton,role)
  const f=document.getElementById("clrf");if(f)f.onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(f).entries()),btn=f.querySelector("button"),er=f.querySelector("[data-merr]")
   btn.disabled=true;const {error}=await sb.rpc("membre_envoyer",{p_jeton:jeton,p_cible:d.cible,p_titre:d.titre,p_corps:d.corps});btn.disabled=false
   if(error){er.textContent="Envoi impossible : "+error.message;return}

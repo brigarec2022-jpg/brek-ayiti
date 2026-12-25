@@ -1,0 +1,128 @@
+// BREK-AYITI · Appels audio et vidéo entre responsables (réseau fermé, de téléphone à téléphone)
+// Signalisation par la base BREK (appel_signal / appel_recevoir) ; le son et l'image passent en direct, chiffrés (WebRTC).
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))
+const uuid=()=>crypto.randomUUID?crypto.randomUUID():"10000000-1000-4000-8000-100000000000".replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16))
+const mmss=s=>`${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`
+const STATUT={termine:"Terminé",manque:"Manqué",refus:"Refusé",occupe:"Occupé",sonne:"Sans réponse",en_cours:"En cours"}
+
+export function init(box,jeton,sb,photoUrl){
+ let last=null,call=null,ice=null,timer=null,annTimer=null,actx=null,ringT=null,stopped=false
+ const seen=new Set()
+ const rpc=async(n,a)=>{const {data,error}=await sb.rpc(n,{p_jeton:jeton,...a});if(error)throw error;return data}
+ const send=(a,appel,type,payload=null)=>rpc("appel_signal",{p_a:String(a),p_appel:appel,p_type:type,p_payload:payload}).catch(e=>console.warn("signal",e.message))
+
+ box.innerHTML=`<section class="panel"><h2>📞 Appels BREK-AYITI</h2>
+  <p class="muted">Réseau fermé : seuls les responsables de BREK-AYITI peuvent appeler et être appelés. Aucun numéro de téléphone n’apparaît. Le son et l’image passent directement d’un téléphone à l’autre, chiffrés ; rien n’est enregistré.</p>
+  <div class="call-tip"><b>Pour recevoir les appels, gardez cette page ouverte.</b> Un point vert ● montre qui a sa page ouverte et peut répondre maintenant.
+   <div class="actions"><button class="secondary" id="cl-on">🔔 Activer la sonnerie et les notifications</button></div></div>
+  <div id="cl-list" class="cl-list"><p>Chargement…</p></div></section>
+  <section class="panel"><h2>Historique</h2><div id="cl-hist"><p class="muted">Aucun appel.</p></div></section>`
+ const listEl=box.querySelector("#cl-list"),histEl=box.querySelector("#cl-hist")
+ box.querySelector("#cl-on").onclick=async e=>{unlockAudio();try{if("Notification" in window&&Notification.permission==="default")await Notification.requestPermission()}catch{}
+  e.target.textContent=("Notification" in window&&Notification.permission==="granted")?"✓ Sonnerie et notifications activées":"✓ Sonnerie activée";e.target.disabled=true}
+
+ const loadAnn=async()=>{try{const a=await rpc("appel_annuaire",{});
+  listEl.innerHTML=!a.length?`<p class="muted">Aucun autre responsable n’a encore de fonction dans le système.</p>`:a.map(r=>`<div class="cl-row">
+   <span class="cl-av">${r.photo?`<img src="${photoUrl(r.photo)}" alt="">`:esc((r.prenom||"?")[0])}<i class="${r.en_ligne?"on":""}" title="${r.en_ligne?"Page ouverte":"Hors ligne"}"></i></span>
+   <span class="cl-who"><b>${esc(r.prenom)} ${esc(r.nom)}</b><small>${esc(r.fonction)}${r.en_ligne?" · <em>en ligne</em>":""}</small></span>
+   <span class="cl-btns"><button class="secondary" data-call="${esc(r.id)}" data-v="0" title="Appel audio" aria-label="Appel audio à ${esc(r.prenom)}">📞</button><button class="secondary" data-call="${esc(r.id)}" data-v="1" title="Appel vidéo" aria-label="Appel vidéo à ${esc(r.prenom)}">🎥</button></span></div>`).join("")
+  listEl.querySelectorAll("[data-call]").forEach(b=>b.onclick=()=>{const r=a.find(x=>String(x.id)===b.dataset.call);startCall(r,b.dataset.v==="1")})
+ }catch(e){listEl.innerHTML=`<p class="error">${esc(e.message)}</p>`}}
+ const loadHist=async()=>{try{const h=await rpc("appel_historique",{});if(!h.length)return
+  histEl.innerHTML=h.map(x=>`<div class="cl-h ${x.statut==="manque"&&!x.sortant?"miss":""}"><span>${x.sortant?"↗":"↙"} ${x.video?"🎥":"📞"}</span><span><b>${esc(x.autre||"")}</b><small>${new Date(x.debut).toLocaleString("fr-FR",{timeZone:"America/Port-au-Prince",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})} · ${STATUT[x.statut]||x.statut}${x.duree?` · ${mmss(x.duree)}`:""}</small></span></div>`).join("")}catch{}}
+
+ /* ---------- Sonnerie ---------- */
+ function unlockAudio(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume()}catch{}}
+ function ring(on,out=false){clearInterval(ringT);ringT=null;try{navigator.vibrate?.(0)}catch{}
+  if(!on)return
+  const beep=()=>{if(!actx)return;const t=actx.currentTime;[0,out?0:.45].forEach((d,i)=>{if(out&&i)return
+   const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=out?425:(i?660:880);o.connect(g);g.connect(actx.destination)
+   g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(out?.08:.25,t+d+.03);g.gain.setValueAtTime(out?.08:.25,t+d+(out?1:.35));g.gain.linearRampToValueAtTime(0,t+d+(out?1.05:.4))
+   o.start(t+d);o.stop(t+d+(out?1.1:.45))})
+   if(!out)try{navigator.vibrate?.([400,200,400])}catch{}}
+  beep();ringT=setInterval(beep,out?3000:2000)}
+
+ /* ---------- Écran d'appel ---------- */
+ function screen(c){const el=document.createElement("div");el.className="call";el.setAttribute("role","dialog");el.setAttribute("aria-label","Appel BREK-AYITI")
+  el.innerHTML=`<video class="call-remote" autoplay playsinline></video>
+   <div class="call-top">${c.photo?`<img src="${photoUrl(c.photo)}" alt="">`:`<span class="call-ini">${esc((c.nom||"?")[0])}</span>`}
+    <div><b>${esc(c.nom)}</b><small>${esc(c.fonction||"")}</small><span class="call-st">…</span></div></div>
+   <video class="call-local" autoplay playsinline muted></video>
+   <div class="call-bar"></div>`
+  document.body.appendChild(el);c.el=el;c.st=el.querySelector(".call-st");c.bar=el.querySelector(".call-bar")
+  el.classList.toggle("audio",!c.video);el.classList.add("pre");return el}
+ const status=t=>{if(call?.st)call.st.textContent=t}
+ function controls(kind){if(!call)return;const c=call
+  if(kind==="ring"){c.bar.innerHTML=`<button class="call-no" data-a="no" aria-label="Refuser">✕<small>Refuser</small></button><button class="call-yes" data-a="yes" aria-label="Répondre">${c.video?"🎥":"📞"}<small>Répondre</small></button>`}
+  else c.bar.innerHTML=`<button data-a="mic" aria-label="Couper le micro">🎤<small>Micro</small></button>
+   ${c.video?`<button data-a="cam" aria-label="Couper la caméra">📷<small>Caméra</small></button><button data-a="flip" aria-label="Changer de caméra">🔄<small>Tourner</small></button>`:""}
+   <button class="call-no" data-a="end" aria-label="Raccrocher">✆<small>Raccrocher</small></button>`
+  c.bar.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>act(b.dataset.a,b))}
+ async function act(a,b){const c=call;if(!c)return
+  if(a==="yes")return accept()
+  if(a==="no"){send(c.peer,c.id,"refus");return end("Appel refusé",true)}
+  if(a==="end"){send(c.peer,c.id,"fin");return end("Appel terminé",true)}
+  if(a==="mic"){const t=c.local?.getAudioTracks()[0];if(t){t.enabled=!t.enabled;b.classList.toggle("off",!t.enabled)}}
+  if(a==="cam"){const t=c.local?.getVideoTracks()[0];if(t){t.enabled=!t.enabled;b.classList.toggle("off",!t.enabled)}}
+  if(a==="flip"){c.facing=c.facing==="user"?"environment":"user"
+   try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:c.facing}}),nt=s.getVideoTracks()[0],old=c.local.getVideoTracks()[0]
+    c.pc.getSenders().find(x=>x.track?.kind==="video")?.replaceTrack(nt);c.local.removeTrack(old);old.stop();c.local.addTrack(nt);c.el.querySelector(".call-local").srcObject=c.local}catch{}}}
+
+ async function media(video){return navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},video:video?{facingMode:"user",width:{ideal:640},height:{ideal:480}}:false})}
+ async function makePC(){if(!ice){try{ice=await rpc("appel_config",{})}catch{ice=[{urls:["stun:stun.l.google.com:19302"]}]}}
+  const c=call,pc=new RTCPeerConnection({iceServers:ice});c.pc=pc
+  pc.onicecandidate=e=>{if(!e.candidate)return;const x=e.candidate.toJSON();if(c.ready)send(c.peer,c.id,"ice",x);else(c.iceQ=c.iceQ||[]).push(x)}
+  pc.ontrack=e=>{const v=c.el.querySelector(".call-remote");if(v.srcObject!==e.streams[0]){v.srcObject=e.streams[0];v.play?.().catch(()=>{})}}
+  pc.onconnectionstatechange=()=>{const s=pc.connectionState
+   if(s==="connected"&&!c.t0){c.t0=Date.now();c.el.classList.remove("pre");ring(false);controls("live");timer=setInterval(()=>status(mmss(Math.round((Date.now()-c.t0)/1000))),1000)}
+   if(s==="failed"){send(c.peer,c.id,"fin");end("Connexion impossible : le réseau bloque l’appel. Essayez en Wi-Fi.",false)}
+   if(s==="disconnected")status("Connexion instable…")}
+  c.local.getTracks().forEach(t=>pc.addTrack(t,c.local));c.el.querySelector(".call-local").srcObject=c.video?c.local:null
+  return pc}
+ const flushIce=async()=>{const c=call;if(!c?.pc?.remoteDescription)return;for(const x of c.pend.splice(0))try{await c.pc.addIceCandidate(x)}catch{}}
+
+ async function startCall(r,video){if(call)return;unlockAudio()
+  call={id:uuid(),peer:r.id,nom:`${r.prenom} ${r.nom}`,fonction:r.fonction,photo:r.photo,video,out:true,pend:[],facing:"user"}
+  screen(call);controls("live");status("Accès au micro"+(video?" et à la caméra…":"…"))
+  try{call.local=await media(video)}catch(e){return end("Micro"+(video?" ou caméra":"")+" refusé : autorisez-le dans le navigateur, puis réessayez.",false)}
+  const pc=await makePC();const o=await pc.createOffer();await pc.setLocalDescription(o)
+  await send(r.id,call.id,"offre",{sdp:o.sdp,video});if(!call)return;call.ready=true;for(const x of (call.iceQ||[]).splice(0))send(r.id,call.id,"ice",x);status(r.en_ligne?"Ça sonne…":"Appel en cours… (page fermée : il ne recevra l’appel que s’il l’ouvre)");ring(true,true)
+  const id=call.id;setTimeout(()=>{if(call?.id===id&&!call.t0){send(call.peer,id,"fin");end("Pas de réponse",false)}},45000);poll()}
+
+ function incoming(s){unlockAudio()
+  call={ready:true,id:s.appel,peer:s.de,nom:(s.de_nom||"").split(" — ")[0],fonction:(s.de_nom||"").split(" — ")[1]||"",photo:s.de_photo,video:!!s.payload?.video,out:false,offer:s.payload?.sdp,pend:[],facing:"user"}
+  screen(call);controls("ring");status(call.video?"Appel vidéo BREK-AYITI…":"Appel audio BREK-AYITI…");ring(true)
+  try{if(document.hidden&&"Notification" in window&&Notification.permission==="granted"){const n=new Notification("BREK-AYITI · Appel de "+call.nom,{body:(call.fonction||"")+(call.video?" — appel vidéo":" — appel audio"),tag:"brek-appel",requireInteraction:true});n.onclick=()=>{window.focus();n.close()}}}catch{}
+  const id=call.id;setTimeout(()=>{if(call?.id===id&&!call.pc)end("Appel manqué",false)},45000)}
+ async function accept(){const c=call;ring(false);status("Connexion…");controls("live")
+  try{c.local=await media(c.video)}catch{try{c.local=await media(false);c.video=false;c.el.classList.add("audio")}catch{send(c.peer,c.id,"refus");return end("Micro refusé : autorisez-le dans le navigateur.",false)}}
+  const pc=await makePC();await pc.setRemoteDescription({type:"offer",sdp:c.offer});await flushIce()
+  const a=await pc.createAnswer();await pc.setLocalDescription(a);await send(c.peer,c.id,"reponse",{sdp:a.sdp});poll()}
+
+ function end(msg,quick){const c=call;if(!c)return;call=null;ring(false);clearInterval(timer)
+  try{c.pc?.close()}catch{};c.local?.getTracks().forEach(t=>t.stop())
+  if(c.st)c.st.textContent=msg;if(c.bar)c.bar.innerHTML="";setTimeout(()=>c.el?.remove(),quick?600:2600);setTimeout(loadHist,800)}
+
+ /* ---------- Réception des signaux ---------- */
+ async function poll(){if(stopped)return;clearTimeout(poll.t)
+  try{const rows=await rpc("appel_recevoir",{p_apres:last??0})
+   if(last===null){last=rows.length?rows[rows.length-1].id:0
+    const fini=new Set(rows.filter(r=>["fin","refus"].includes(r.type)).map(r=>r.appel))
+    const o=rows.filter(r=>r.type==="offre"&&!fini.has(r.appel)&&Date.now()-new Date(r.created_at)<40000).pop();if(o&&!call){seen.add(o.appel);incoming(o)}
+    if(o&&call)rows.filter(r=>r.type==="ice"&&r.appel===o.appel).forEach(r=>call.pend.push(r.payload))}
+   else for(const s of rows){last=Math.max(last,s.id);if(seen.has(s.appel+s.type+s.id))continue;seen.add(s.appel+s.type+s.id)
+    if(s.type==="offre"){if(call&&call.id!==s.appel){send(s.de,s.appel,"occupe");continue}if(!call)incoming(s);continue}
+    if(!call||call.id!==s.appel)continue
+    if(s.type==="ice"){call.pend.push(s.payload);await flushIce()}
+    else if(s.type==="reponse"&&call.out&&call.pc&&!call.pc.remoteDescription){await call.pc.setRemoteDescription({type:"answer",sdp:s.payload.sdp});ring(false);status("Connexion…");await flushIce()}
+    else if(s.type==="refus")end("Appel refusé",false)
+    else if(s.type==="occupe")end("Occupé : il est déjà en communication",false)
+    else if(s.type==="fin")end(call.t0?"Appel terminé":(call.out?"Appel terminé":"Appel manqué"),false)}
+  }catch(e){console.warn("appels",e.message)}
+  poll.t=setTimeout(poll,call?700:(document.hidden?4000:2500))}
+
+ loadAnn();loadHist();poll();annTimer=setInterval(()=>{if(!document.hidden&&box.offsetParent)loadAnn()},15000)
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden)poll()})
+ window.addEventListener("pagehide",()=>{if(call)send(call.peer,call.id,"fin")})
+ return{stop(){stopped=true;clearInterval(annTimer);clearTimeout(poll.t)}}
+}
