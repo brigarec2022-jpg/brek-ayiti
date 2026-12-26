@@ -121,3 +121,6 @@ h1{font-size:clamp(28px,6vw,44px);margin:8px 0 10px;color:#2a1d14}
 .kb-menu{position:absolute;right:0;top:50px;z-index:50;min-width:250px;background:#fff;border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.25);padding:6px;display:flex;flex-direction:column}
 .kb-menu[hidden]{display:none}.kb-menu button{background:transparent;color:#1d1915;text-align:left;border:0;border-radius:8px;padding:12px 14px;font-size:15px;font-weight:600}
 .kb-menu button:hover{background:#f6eedb}.kb-menu small{display:block;font-weight:400;color:#72695d;font-size:12px;margin-top:2px}.kb-menu .kb-new{background:#fde8ec;color:#b9002c}
+
+.gid-foto{margin:8px 0 14px;border:2px solid #e0b04a;border-radius:12px;padding:10px 12px;background:#fffaf0}.gid-foto summary{cursor:pointer;font-weight:700;color:#b9002c}
+.gid-foto video,.gid-v{display:block;width:100%;max-width:360px;margin:10px auto 0;border-radius:12px;background:#000;aspect-ratio:9/16}

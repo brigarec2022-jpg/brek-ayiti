@@ -134,6 +134,7 @@ async function viewForm({ref=null,redo=null,jeton=null}={}){
   <h2>Vos photos</h2>
   <p class="muted">Une photo de vous pour la carte de membre, et une photo de votre pièce d’identité (CIN, passeport ou permis). La pièce d’identité reste dans un dépôt privé : seuls les responsables chargés de la vérification peuvent la voir.</p>
   <h3>1. Photo de vous, avec le béret BREK</h3>
+  <details class="gid-foto"${redo?" open":""}><summary>🎬 Gade videyo a anvan: kijan pou w fè foto a ak berè a (1 min 34)</summary><video src="/membre/gid-foto.mp4" poster="/membre/gid-foto.jpg" controls playsinline preload="none"></video></details>
   <div class="actions"><button type="button" class="secondary" id="camPhoto">📷 Prendre une photo</button>
    <label class="btn-file secondary">🖼️ Choisir une photo<input type="file" accept="image/*" id="filePhoto" hidden></label>
    <label class="btn-file secondary" id="capPhoto" hidden>📷 Ouvrir l’appareil photo<input type="file" accept="image/*" capture="user" hidden></label></div>
@@ -267,7 +268,9 @@ async function viewStatus(jeton,fresh=false){
   <p>Voye videyo 2 minit lan an prive bay moun ou vle envite. Lyen an gen envitasyon pa w ladan l: lè moun nan fin gade l, li ka enskri dirèkteman nan ekip ou.</p>
   <div class="actions"><a class="btn-wa" href="${wa("Gade videyo sa a sou BREK-AYITI (2 minit). Si w vle vin manm, se lyen envitasyon mwen an ki ladan l : "+SITE+"/rejwenn/?ref="+m.code)}" target="_blank" rel="noopener noreferrer">📲 Pataje videyo a sou WhatsApp</a>
   <a class="btn-file" href="/rejwenn/brek-ayiti-rejwenn-nou.mp4" download>⬇️ Telechaje videyo a</a></div></section>`:""}
- ${m.statut==="rejete"?`<section class="panel"><h2>Inscription refusée</h2><p><b>Motif :</b> ${esc(m.motif)}</p><p>Vous pouvez corriger vos informations et renvoyer votre inscription.</p><div class="actions"><button id="redo">Refaire mon inscription</button></div></section>`:""}
+ ${m.statut==="rejete"?`<section class="panel"><h2>Inscription refusée</h2><p><b>Motif :</b> ${esc(m.motif)}</p><p>Vous pouvez corriger vos informations et renvoyer votre inscription.</p>
+  <p><b>Si se foto a ki pa t bon</b>, gade videyo sa a anvan w refè l :</p><video class="gid-v" src="/membre/gid-foto.mp4" poster="/membre/gid-foto.jpg" controls playsinline preload="none"></video>
+  <div class="actions"><button id="redo">Refaire mon inscription</button></div></section>`:""}
  ${m.statut==="en_attente"?`<section class="panel"><h2>Vérification en cours</h2><p>Un responsable compare vos informations avec votre pièce d’identité. Dès que c’est fait, votre carte de membre apparaîtra ici.</p></section>`:""}
  ${m.statut==="valide"?`<section class="panel"><h2>Ma carte de membre</h2><div class="badge-wrap"><canvas id="badge" aria-label="Carte de membre de ${esc(m.prenom)} ${esc(m.nom)}"></canvas></div>
   <div class="actions"><button id="digi">📱 Ma carte numérique</button><button class="secondary" id="dl">Télécharger ma carte</button></div>
