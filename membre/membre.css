@@ -133,3 +133,5 @@ h1{font-size:clamp(28px,6vw,44px);margin:8px 0 10px;color:#2a1d14}
 .kes-row button{padding:8px 12px;font-size:14px;margin-left:4px}.kes-row input{max-width:160px}
 .kes-pre{padding:8px 0;border-bottom:1px dashed #e6d6b0}.kes-ran{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.kes-ran input{max-width:130px}.kes-ran select{max-width:150px}
 .kes-reg{margin-top:14px}.kes-reg summary{cursor:pointer;font-weight:700}.kes-reg li{margin:6px 0}
+
+.kes-cov{display:block;width:100%;max-width:420px;margin:0 auto 14px;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.25)}.kes-cvd{margin-bottom:10px}.kes-cvd summary{cursor:pointer;font-weight:600;color:#72695d}.kes-cvd .kes-cov{margin-top:10px}
