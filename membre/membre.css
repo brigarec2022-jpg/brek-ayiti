@@ -112,3 +112,5 @@ h1{font-size:clamp(28px,6vw,44px);margin:8px 0 10px;color:#2a1d14}
 
 .call-q{display:block;margin-top:2px;font-size:12px;color:#bbb}.call-q.q-bon{color:#7fd18b}.call-q.q-my{color:#e2bd5c}.call-q.q-fe{color:#ff8a8a}
 .call-son{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);z-index:5;background:#b9002c;color:#fff;border:0;border-radius:40px;padding:16px 26px;font-size:18px;font-weight:700;box-shadow:0 8px 30px #000}
+
+@media (max-width:640px){.rz-cst .nm{font-size:23px}.rz-cst .nm0{font-size:30px}.rz-cst .nm1{font-size:22px}}

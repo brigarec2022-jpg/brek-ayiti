@@ -59,7 +59,7 @@ function constellation(focus,parent){
         :`<circle cx="${x2}" cy="${y2}" r="4.2" fill="none" stroke="#cdb27b" stroke-width="1" opacity=".7"/>`}
   n1+=k?`<g class="rz-n" data-id="${k.id}"><circle cx="${x}" cy="${y}" r="33" fill="#fff" stroke="${ST[k.statut]||"#999"}" stroke-width="4"/>${person(x,y+2,26,ST[k.statut]||"#999")}
      <rect x="${x-19}" y="${y+24}" width="38" height="18" rx="9" fill="${k.kids.length>=12?"#c9a227":"#14110f"}"/><text x="${x}" y="${y+37}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">${k.kids.length}/12</text>
-     <text x="${x}" y="${y-41}" text-anchor="middle" font-size="12.5" font-weight="600" fill="#2a2420">${esc(k.prenom)}</text><title>${esc(k.prenom)} ${esc(k.nom)} · ${esc(k.departement||"")} · ${k.size-1} dans sa chaîne</title></g>`
+     <text class="nm" x="${x}" y="${y-41}" text-anchor="middle" font-size="12.5" font-weight="600" fill="#2a2420">${esc(k.prenom)}</text><title>${esc(k.prenom)} ${esc(k.nom)} · ${esc(k.departement||"")} · ${k.size-1} dans sa chaîne</title></g>`
    :`<g><circle cx="${x}" cy="${y}" r="27" fill="#fbf5e6" stroke="#cdb27b" stroke-width="2" stroke-dasharray="5 5"/><text x="${x}" y="${y+7}" text-anchor="middle" font-size="22" fill="#cdb27b">+</text></g>`}
  const filled1=kids.length,filled2=kids.reduce((m,k)=>m+Math.min(12,k.kids.length),0)
  return `<div class="rz-cst">${parent?`<button class="secondary rz-back" data-id="${parent.id}">← ${esc(parent.prenom)} ${esc(parent.nom)}</button>`:""}
@@ -69,8 +69,8 @@ function constellation(focus,parent){
   <circle cx="${C}" cy="${C}" r="${R1}" fill="none" stroke="#e6d6b0" stroke-width="1"/><circle cx="${C}" cy="${C}" r="${R2}" fill="none" stroke="#e6d6b0" stroke-width="1"/>
   ${links}${n2}${n1}
   <circle cx="${C}" cy="${C}" r="62" fill="#14110f" stroke="#c9a227" stroke-width="6"/>${person(C,C-4,44,"#c9a227")}
-  <text x="${C}" y="${C+92}" text-anchor="middle" font-size="17" font-weight="700" fill="#14110f">${esc(focus.prenom)} ${esc(focus.nom)}</text>
-  <text x="${C}" y="${C+112}" text-anchor="middle" font-size="13" fill="#72695d">${focus.titre==="fondateur"?"Fondateur · ":focus.titre==="cofondateur"?"Cofondateur · ":""}${fmt(focus.size-1)} dans sa chaîne</text>
+  <text class="nm0" x="${C}" y="${C+96}" text-anchor="middle" font-size="17" font-weight="700" fill="#14110f">${esc(focus.prenom)} ${esc(focus.nom)}</text>
+  <text class="nm1" x="${C}" y="${C+122}" text-anchor="middle" font-size="13" fill="#72695d">${focus.titre==="fondateur"?"Fondateur · ":focus.titre==="cofondateur"?"Cofondateur · ":""}${fmt(focus.size-1)} dans sa chaîne</text>
  </svg>
  <div class="stat"><div><b>${filled1}/12</b>invités directs</div><div><b>${filled2}/144</b>2e cercle</div><div><b>${fmt(focus.size-1)}</b>toute sa chaîne</div></div>
  <p class="muted">Touchez une personne pour voir son propre cercle de 12. Rouge : validé · jaune : en attente · « + » : place libre.</p></div>`}
@@ -138,3 +138,13 @@ export function render(root,rows,{onlyValid=false}={}){
  const sv=root.querySelector(".rz-svg");if(sv){const c=sv.querySelector("circle[r=\"11\"]")||sv.querySelector("circle");if(c)sv.scrollLeft=Math.max(0,+c.getAttribute("cx")-sv.clientWidth/2)}
  root.querySelector("#rz-valid").onchange=e=>render(root,all,{onlyValid:e.target.checked})
 }
+
+// Espace membre : chak manm wè pwòp sèk li (li menm nan mitan, 12 li yo, epi 144 yo)
+export function renderCercle(box,rows){
+ const roots=buildTree(rows||[]);if(!roots.length)return false
+ const flat=[];const walk=n=>{flat.push(n);n.kids.forEach(walk)};roots.forEach(walk)
+ const ix=new Map(flat.map(n=>[String(n.id),n])),par=new Map();flat.forEach(n=>n.kids.forEach(k=>par.set(String(k.id),n)))
+ box.innerHTML=constellation(roots[0],null)
+ box.onclick=e=>{const g=e.target.closest("[data-id]");if(!g)return;const f=ix.get(String(g.dataset.id));if(!f)return
+  box.innerHTML=constellation(f,par.get(String(f.id))||null);box.scrollIntoView({behavior:"smooth",block:"start"})}
+ return true}

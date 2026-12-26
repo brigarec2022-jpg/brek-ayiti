@@ -276,6 +276,7 @@ async function viewStatus(jeton,fresh=false){
   ${m.statut==="valide"?`<p class="muted">Votre lien d’invitation se trouve plus haut, dans « Lien pour inviter dans mon équipe ».</p>`
   :`<p class="muted">Votre lien d’invitation sera actif dès que votre adhésion sera validée.</p>`}
  </section>
+ ${m.statut==="valide"?`<section class="panel" id="cercle" hidden><h2>🌐 Mon cercle</h2><p>Vous êtes au centre. Autour de vous : les 12 personnes que vous invitez, puis les 12 que chacune d’elles invite.</p><div id="cercle-box"></div></section>`:""}
  <section class="panel" id="chaine" hidden><h2>Ma chaîne</h2><p>Les personnes invitées par vous, puis par elles, niveau par niveau.</p><table class="rz-table"><thead><tr><th>Niveau</th><th>Membres</th><th>Cible</th></tr></thead><tbody></tbody></table></section>
  <section class="panel"><h2>🔒 Mon lien personnel (à garder pour moi)</h2>
   <p>Ce lien ouvre vos données : <b>ne l’envoyez à personne</b>. Gardez-le pour revenir ici depuis n’importe quel téléphone.</p>
@@ -286,6 +287,9 @@ async function viewStatus(jeton,fresh=false){
  sb.rpc("membre_chaine",{p_jeton:jeton}).then(({data,error})=>{if(error||!Array.isArray(data)||!data.length)return
   const sec=document.getElementById("chaine");if(!sec)return
   sec.querySelector("tbody").innerHTML=data.map(r=>`<tr><th>N${r.nivo}</th><td>${Number(r.total||0).toLocaleString("fr-FR")}</td><td>${(12**r.nivo).toLocaleString("fr-FR")}</td></tr>`).join("");sec.hidden=false})
+ if(m.statut==="valide")sb.rpc("membre_reseau",{p_jeton:jeton}).then(async({data,error})=>{if(error||!Array.isArray(data)||!data.length)return
+  const sec=document.getElementById("cercle");if(!sec)return;const rz=await import("/membre/rezo.js?v=20261226b")
+  if(rz.renderCercle(sec.querySelector("#cercle-box"),data.map(r=>({...r,titre:null}))))sec.hidden=false}).catch(()=>{})
  if(m.statut==="valide")espaceCLR(jeton)
  document.getElementById("redo")?.addEventListener("click",()=>viewForm({redo:m,jeton}))
  const c=document.getElementById("badge")
@@ -521,7 +525,7 @@ async function viewAdmin(){
    const box=document.getElementById("rz")
    const {data,error}=await sb.rpc("admin_reseau")
    if(error){box.innerHTML=`<p class="error">Le réseau n’est pas encore activé dans la base de données (fonction admin_reseau). ${esc(error.message)}</p>`;return}
-   const rz=await import("/membre/rezo.js?v=20261224a");rz.render(box,data||[]);box.insertAdjacentHTML("afterbegin",structure(data||[]));return}
+   const rz=await import("/membre/rezo.js?v=20261226b");rz.render(box,data||[]);box.insertAdjacentHTML("afterbegin",structure(data||[]));return}
   const {data,error}=await sb.rpc("admin_membres",{p_statut:tab})
   const fx={};try{const {data:rz}=await sb.rpc("admin_reseau");(rz||[]).forEach(r=>{if(r.fonction)fx[r.id]=r.fonction})}catch{}
   app.innerHTML=`<div class="eyebrow">Administration</div><h1>Gestion des membres — Contrôle des adhésions</h1>
