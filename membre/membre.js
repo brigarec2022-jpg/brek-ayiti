@@ -294,7 +294,7 @@ async function viewStatus(jeton,fresh=false){
  sb.rpc("membre_chaine",{p_jeton:jeton}).then(({data,error})=>{if(error||!Array.isArray(data)||!data.length)return
   const sec=document.getElementById("chaine");if(!sec)return
   sec.querySelector("tbody").innerHTML=data.map(r=>`<tr><th>N${r.nivo}</th><td>${Number(r.total||0).toLocaleString("fr-FR")}</td><td>${(12**r.nivo).toLocaleString("fr-FR")}</td></tr>`).join("");sec.hidden=false})
- if(m.statut==="valide"){const ks=document.getElementById("solidarite");if(ks)import("/membre/kes.js?v=20261226c").then(K=>K.membre(ks,sb,jeton)).catch(()=>{})}
+ if(m.statut==="valide"){const ks=document.getElementById("solidarite");if(ks)import("/membre/kes.js?v=20261226d").then(K=>K.membre(ks,sb,jeton)).catch(()=>{})}
  if(m.statut==="valide")sb.rpc("membre_reseau",{p_jeton:jeton}).then(async({data,error})=>{if(error||!Array.isArray(data)||!data.length)return
   const sec=document.getElementById("cercle");if(!sec)return;const rz=await import("/membre/rezo.js?v=20261226b")
   if(rz.renderCercle(sec.querySelector("#cercle-box"),data.map(r=>({...r,titre:null}))))sec.hidden=false}).catch(()=>{})
@@ -526,7 +526,7 @@ async function viewAdmin(){
   if(tab==="messages")return viewMessages(tab,k=>{tab=k;render()})
   if(tab==="kes"){app.innerHTML=`<div class="eyebrow">Administration</div><h1>BREK-Solidarite — kès yo</h1><div class="tabs">${TABS(tab)}<button class="secondary" id="out">Se déconnecter</button></div><div id="kesadm"><p>Chargement…</p></div>`
    app.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});document.getElementById("out").onclick=async()=>{await sb.auth.signOut();viewAdmin()}
-   const K=await import("/membre/kes.js?v=20261226c");return K.admin(document.getElementById("kesadm"),sb)}
+   const K=await import("/membre/kes.js?v=20261226d");return K.admin(document.getElementById("kesadm"),sb)}
   if(tab==="reseau"){
    app.innerHTML=`<div class="eyebrow">Administration</div><h1>Réseau BREK — la chaîne de 12</h1>
    <div class="tabs">${TABS(tab)}

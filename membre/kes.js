@@ -21,12 +21,12 @@ export async function membre(box,sb,jeton){
  const rpc=async(n,a={})=>{const {data,error}=await sb.rpc(n,{p_jeton:jeton,...a});if(error)throw error;return data}
  let d;try{d=await rpc("membre_kes")}catch(e){box.innerHTML="";return}
  box.hidden=false
- if(!d){box.innerHTML=`<img class="kes-cov" src="/membre/kes-kouveti.webp" alt="BREK-Solidarite — Ensemble, plus forts pour un avenir meilleur" loading="lazy"><h2>🤝 BREK-Solidarite</h2><p>Epay ansanm, prete youn lòt ak yon ti enterè pou fè biznis, epi separe benefis lan chak ane.</p>
+ if(!d){box.innerHTML=`<img class="kes-cov" src="/membre/kes-kouveti.webp?v=2" alt="BREK-Solidarite — Ensemble, plus forts pour un avenir meilleur" loading="lazy"><h2>🤝 BREK-Solidarite</h2><p>Epay ansanm, prete youn lòt ak yon ti enterè pou fè biznis, epi separe benefis lan chak ane.</p>
   <p class="muted">Ou poko nan yon kès. Pale ak responsab ou nan komin ou : se Coordination nationale ki kreye kès yo (36 manm chak).</p>${REG}`;return}
  const k=d.kes,m=d.mwen,[fz,fzt]=FAZ[k.faz]||["",""],resp=["prezidan","trezorye","sekrete"].includes(m.wol)
  const moun=d.manm.filter(x=>x.id!==m.id)
  const aktif=d.pre.find(p=>["demann","apwouve","debouse"].includes(p.statut))
- box.innerHTML=`<details class="kes-cvd"><summary>🖼️ Afich BREK-Solidarite</summary><img class="kes-cov" src="/membre/kes-kouveti.webp" alt="BREK-Solidarite — Ensemble, plus forts pour un avenir meilleur" loading="lazy"></details><h2>🤝 BREK-Solidarite · ${esc(k.nom)}</h2>
+ box.innerHTML=`<details class="kes-cvd"><summary>🖼️ Afich BREK-Solidarite</summary><img class="kes-cov" src="/membre/kes-kouveti.webp?v=2" alt="BREK-Solidarite — Ensemble, plus forts pour un avenir meilleur" loading="lazy"></details><h2>🤝 BREK-Solidarite · ${esc(k.nom)}</h2>
  <p class="muted">${esc(k.komin||"")} · ${k.manm}/${k.max} manm · Ou se <b>${WOL[m.wol]}</b></p>
  <div class="kes-faz"><b>Semèn ${Math.min(52,k.semen)}/52 · ${fz}</b><span>${fzt}</span><i style="--p:${Math.min(100,k.semen/52*100).toFixed(1)}%"></i></div>
  <div class="stat"><div><b>${m.pa}</b>pa mwen</div><div><b>${g(m.depo)}</b>mwen depoze</div><div><b>${g(m.du)}</b>mwen dwe</div><div><b>${g(m.pa_separasyon)}</b>si sik la fini jodi a</div></div>
