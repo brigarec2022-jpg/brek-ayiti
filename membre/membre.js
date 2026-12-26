@@ -255,7 +255,7 @@ async function viewStatus(jeton,fresh=false){
  app.innerHTML=`
  <div class="esp-head"><div class="eyebrow">Mon espace membre</div><div class="kebab"><button class="kb-btn" aria-label="Menu" aria-haspopup="true" aria-expanded="false">⋮<i class="kb-dot" hidden></i></button>
   <div class="kb-menu" hidden role="menu"><button data-k="maj" role="menuitem">🔄 Actualiser la page<small>Charger les nouvelles fonctions</small></button>
-  <button data-k="clr" role="menuitem">📬 Messages et appels</button>${m.statut==="valide"?`<button data-k="cercle" role="menuitem">🌐 Mon cercle</button><button data-k="badge" role="menuitem">🪪 Ma carte de membre</button>`:""}<button data-k="lien" role="menuitem">🔒 Mon lien personnel</button></div></div></div>
+  <button data-k="clr" role="menuitem">📬 Messages et appels</button>${m.statut==="valide"?`<button data-k="cercle" role="menuitem">🌐 Mon cercle</button><button data-k="solidarite" role="menuitem">🤝 BREK-Solidarite</button><button data-k="badge" role="menuitem">🪪 Ma carte de membre</button>`:""}<button data-k="lien" role="menuitem">🔒 Mon lien personnel</button></div></div></div>
  <h1>${esc(m.prenom)} ${esc(m.nom)}</h1>
  <p><span class="status ${m.statut}">${STATUT[m.statut]}</span> ${m.statut==="valide"?`<span class="status titre-${m.titre||"membre"}">${TITRE[m.titre||"membre"]}</span>`:""}</p>
  <div id="clr"></div>
@@ -282,6 +282,7 @@ async function viewStatus(jeton,fresh=false){
   :`<p class="muted">Votre lien d’invitation sera actif dès que votre adhésion sera validée.</p>`}
  </section>
  ${m.statut==="valide"?`<section class="panel" id="cercle" hidden><h2>🌐 Mon cercle</h2><p>Vous êtes au centre. Autour de vous : les 12 personnes que vous invitez, puis les 12 que chacune d’elles invite.</p><div id="cercle-box"></div></section>`:""}
+ ${m.statut==="valide"?`<section class="panel kes" id="solidarite" hidden></section>`:""}
  <section class="panel" id="chaine" hidden><h2>Ma chaîne</h2><p>Les personnes invitées par vous, puis par elles, niveau par niveau.</p><table class="rz-table"><thead><tr><th>Niveau</th><th>Membres</th><th>Cible</th></tr></thead><tbody></tbody></table></section>
  <section class="panel" id="lien-perso"><h2>🔒 Mon lien personnel (à garder pour moi)</h2>
   <p>Ce lien ouvre vos données : <b>ne l’envoyez à personne</b>. Gardez-le pour revenir ici depuis n’importe quel téléphone.</p>
@@ -293,6 +294,7 @@ async function viewStatus(jeton,fresh=false){
  sb.rpc("membre_chaine",{p_jeton:jeton}).then(({data,error})=>{if(error||!Array.isArray(data)||!data.length)return
   const sec=document.getElementById("chaine");if(!sec)return
   sec.querySelector("tbody").innerHTML=data.map(r=>`<tr><th>N${r.nivo}</th><td>${Number(r.total||0).toLocaleString("fr-FR")}</td><td>${(12**r.nivo).toLocaleString("fr-FR")}</td></tr>`).join("");sec.hidden=false})
+ if(m.statut==="valide"){const ks=document.getElementById("solidarite");if(ks)import("/membre/kes.js?v=20261226a").then(K=>K.membre(ks,sb,jeton)).catch(()=>{})}
  if(m.statut==="valide")sb.rpc("membre_reseau",{p_jeton:jeton}).then(async({data,error})=>{if(error||!Array.isArray(data)||!data.length)return
   const sec=document.getElementById("cercle");if(!sec)return;const rz=await import("/membre/rezo.js?v=20261226b")
   if(rz.renderCercle(sec.querySelector("#cercle-box"),data.map(r=>({...r,titre:null}))))sec.hidden=false}).catch(()=>{})
@@ -482,7 +484,7 @@ function structure(rows){const v=rows.filter(r=>r.statut==="valide"&&r.fonction)
   return `<tr><th>${n}<br><small class="muted">${d}</small></th><td><b>${c}</b>${t?`<span class="rz-prog"><i style="--w:${Math.min(100,Math.round(c/t*100))}%"></i></span>`:""}</td><td>${t??"—"}</td></tr>`}).join("")}
  <tr><th>Diaspora — coordinations par pays<br><small class="muted">${pays.length?esc(pays.join(", ")):"aucun pays encore"}</small></th><td><b>${by("pays").length}</b></td><td>selon les pays</td></tr></tbody></table>
  ${by("cd").length?`<p class="muted">Départements couverts par un CD : ${esc([...new Set(by("cd").map(r=>r.departement))].join(", "))}</p>`:""}</section>`}
-const TABS=tab=>[["en_attente","En attente"],["valide","Validés"],["rejete","Refusés"],["tous","Tous"],["reseau","Réseau"],["messages","Messages CN"]].map(([k,l])=>`<button class="${tab===k?"":"secondary"}" data-tab="${k}">${l}</button>`).join("")
+const TABS=tab=>[["en_attente","En attente"],["valide","Validés"],["rejete","Refusés"],["tous","Tous"],["reseau","Réseau"],["messages","Messages CN"],["kes","Solidarite"]].map(([k,l])=>`<button class="${tab===k?"":"secondary"}" data-tab="${k}">${l}</button>`).join("")
 async function viewMessages(tab,render){
  app.innerHTML=`<div class="eyebrow">Administration</div><h1>Messages officiels de la Coordination nationale</h1>
  <div class="tabs">${TABS(tab)}<button class="secondary" id="out">Se déconnecter</button></div>
@@ -522,6 +524,9 @@ async function viewAdmin(){
  let tab="en_attente"
  const render=async()=>{
   if(tab==="messages")return viewMessages(tab,k=>{tab=k;render()})
+  if(tab==="kes"){app.innerHTML=`<div class="eyebrow">Administration</div><h1>BREK-Solidarite — kès yo</h1><div class="tabs">${TABS(tab)}<button class="secondary" id="out">Se déconnecter</button></div><div id="kesadm"><p>Chargement…</p></div>`
+   app.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});document.getElementById("out").onclick=async()=>{await sb.auth.signOut();viewAdmin()}
+   const K=await import("/membre/kes.js?v=20261226a");return K.admin(document.getElementById("kesadm"),sb)}
   if(tab==="reseau"){
    app.innerHTML=`<div class="eyebrow">Administration</div><h1>Réseau BREK — la chaîne de 12</h1>
    <div class="tabs">${TABS(tab)}
