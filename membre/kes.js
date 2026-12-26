@@ -10,7 +10,7 @@ const METOD=["MonCash","NatCash","Kobara","Kach bay trezorye a"]
 const fdt=d=>d?new Date(d).toLocaleDateString("fr-FR",{day:"numeric",month:"short",year:"numeric"}):""
 const REG=`<details class="kes-reg"><summary>📘 Règ BREK-Solidarite yo</summary><ul>
  <li><b>Gwoup :</b> yon kès pou 36 manm nan menm komin.</li>
- <li><b>Depo :</b> chak semèn, 1 a 5 « pa ». 1 pa = 250 goud. Ou voye lajan an pa MonCash, NatCash oswa Kobara, epi ou deklare l isit la ak referans tranzaksyon an.</li>
+ <li><b>Depo :</b> chak semèn, 1 a 5 « pa ». 1 pa = 1 000 goud. Ou voye lajan an pa MonCash, NatCash oswa Kobara, epi ou deklare l isit la ak referans tranzaksyon an.</li>
  <li><b>Fon sekou :</b> 25 goud pa mwa pou ka ijans (lanmò, maladi). Se yon don, pa yon prè.</li>
  <li><b>Sik :</b> 12 mwa. Mwa 1-2 depo sèlman · apati mwa 3 prè yo ouvè · mwa 11 tout prè dwe fin peye · mwa 12 separasyon, epi yon nouvo sik.</li>
  <li><b>Prè :</b> jiska 3 fwa sa w depoze, pou 1 a 3 mwa, enterè 3 % pa mwa. Fò w gen 2 garan nan kès la.</li>
