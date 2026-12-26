@@ -53,10 +53,12 @@ export function init(box,jeton,sb,photoUrl,push){
  function screen(c){const el=document.createElement("div");el.className="call";el.setAttribute("role","dialog");el.setAttribute("aria-label","Appel BREK-AYITI")
   el.innerHTML=`<video class="call-remote" autoplay playsinline></video>
    <div class="call-top">${c.photo?`<img src="${photoUrl(c.photo)}" alt="">`:`<span class="call-ini">${esc((c.nom||"?")[0])}</span>`}
-    <div><b>${esc(c.nom)}</b><small>${esc(c.fonction||"")}</small><span class="call-st">…</span></div></div>
+    <div><b>${esc(c.nom)}</b><small>${esc(c.fonction||"")}</small><span class="call-st">…</span><span class="call-q"></span></div></div>
+   <audio class="call-aud" autoplay playsinline></audio><button class="call-son" hidden>🔊 Touchez ici pour entendre</button>
    <video class="call-local" autoplay playsinline muted></video>
    <div class="call-bar"></div>`
-  document.body.appendChild(el);c.el=el;c.st=el.querySelector(".call-st");c.bar=el.querySelector(".call-bar")
+  document.body.appendChild(el);c.el=el;c.st=el.querySelector(".call-st");c.bar=el.querySelector(".call-bar");c.q=el.querySelector(".call-q")
+  const sb_=el.querySelector(".call-son");sb_.onclick=()=>{el.querySelectorAll("audio,video.call-remote").forEach(m=>m.play?.().catch(()=>{}));sb_.hidden=true}
   el.classList.toggle("audio",!c.video);el.classList.add("pre");return el}
  const status=t=>{if(call?.st)call.st.textContent=t}
  function controls(kind){if(!call)return;const c=call
@@ -75,13 +77,30 @@ export function init(box,jeton,sb,photoUrl,push){
    try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:c.facing}}),nt=s.getVideoTracks()[0],old=c.local.getVideoTracks()[0]
     c.pc.getSenders().find(x=>x.track?.kind==="video")?.replaceTrack(nt);c.local.removeTrack(old);old.stop();c.local.addTrack(nt);c.el.querySelector(".call-local").srcObject=c.local}catch{}}}
 
- async function media(video){return navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},video:video?{facingMode:"user",width:{ideal:640},height:{ideal:480}}:false})}
+ async function media(video){return navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1},video:video?{facingMode:"user",width:{ideal:480},height:{ideal:360},frameRate:{ideal:15,max:20}}:false})}
+ /* Ti done : son an pase anvan tout bagay — Opus ak koreksyon pèt (FEC), videyo limite */
+ const opus=sdp=>{const m=sdp.match(/a=rtpmap:(\d+) opus\/48000/i);if(!m)return sdp;const pt=m[1]
+  return sdp.replace(new RegExp("a=fmtp:"+pt+" ([^\r\n]*)"),(x,f)=>{const o=Object.fromEntries(f.split(";").filter(Boolean).map(k=>k.split("=")));Object.assign(o,{useinbandfec:"1",stereo:"0","sprop-stereo":"0",maxaveragebitrate:"32000"});return "a=fmtp:"+pt+" "+Object.entries(o).map(([k,v])=>k+"="+v).join(";")})}
+ async function tune(pc,vmax){for(const s of pc.getSenders()){if(!s.track)continue;try{const p=s.getParameters();p.encodings=p.encodings?.length?p.encodings:[{}]
+   if(s.track.kind==="audio")Object.assign(p.encodings[0],{maxBitrate:32000,priority:"high",networkPriority:"high"})
+   else{Object.assign(p.encodings[0],{maxBitrate:vmax||300000,maxFramerate:15,priority:"low",networkPriority:"low"});p.degradationPreference="balanced"}
+   await s.setParameters(p)}catch{}}}
+ async function quality(){const c=call;if(!c?.pc||!c.q)return;try{const r=await c.pc.getStats();let rtt=null,lost=0,recv=0,relay=false,pair
+   r.forEach(x=>{if(x.type==="candidate-pair"&&x.nominated&&x.state==="succeeded")pair=x;if(x.type==="inbound-rtp"&&x.kind==="audio"){lost=x.packetsLost||0;recv=x.packetsReceived||0}})
+   if(pair){rtt=pair.currentRoundTripTime;const lc=r.get(pair.localCandidateId),rc=r.get(pair.remoteCandidateId);relay=(lc?.candidateType==="relay"||rc?.candidateType==="relay")}
+   const dl=lost-(c.ql||0),dr=recv-(c.qr||0);c.ql=lost;c.qr=recv;const pct=dr+dl>0?Math.round(100*dl/(dr+dl)):0,ms=rtt!=null?Math.round(rtt*1000):null
+   const bon=(ms==null||ms<250)&&pct<3,fe=(ms!=null&&ms>500)||pct>10
+   c.q.textContent="Rezo : "+(fe?"fèb":bon?"bon":"mwayen")+(ms!=null?" · "+ms+" ms":"")+(pct?" · pèt "+pct+" %":"")+(relay?" · relè":"")
+   c.q.className="call-q "+(fe?"q-fe":bon?"q-bon":"q-my")
+   if(c.video&&fe&&!c.low){c.low=true;tune(c.pc,120000)}else if(c.video&&bon&&c.low){c.low=false;tune(c.pc,300000)}}catch{}}
  async function makePC(){if(!ice){try{ice=await rpc("appel_config",{})}catch{ice=[{urls:["stun:stun.l.google.com:19302"]}]}}
   const c=call,pc=new RTCPeerConnection({iceServers:ice});c.pc=pc
   pc.onicecandidate=e=>{if(!e.candidate)return;const x=e.candidate.toJSON();if(c.ready)send(c.peer,c.id,"ice",x);else(c.iceQ=c.iceQ||[]).push(x)}
-  pc.ontrack=e=>{const v=c.el.querySelector(".call-remote");if(v.srcObject!==e.streams[0]){v.srcObject=e.streams[0];v.play?.().catch(()=>{})}}
+  pc.ontrack=e=>{const st=e.streams[0],v=c.el.querySelector(".call-remote"),au=c.el.querySelector(".call-aud"),son=c.el.querySelector(".call-son")
+   if(e.track.kind==="audio"&&au.srcObject!==st){au.srcObject=st;au.play?.().catch(()=>{son.hidden=false})}
+   if(v.srcObject!==st){v.muted=true;v.srcObject=st;v.play?.().catch(()=>{})}}
   pc.onconnectionstatechange=()=>{const s=pc.connectionState
-   if(s==="connected"&&!c.t0){c.t0=Date.now();c.el.classList.remove("pre");ring(false);controls("live");timer=setInterval(()=>status(mmss(Math.round((Date.now()-c.t0)/1000))),1000)}
+   if(s==="connected"&&!c.t0){c.t0=Date.now();c.el.classList.remove("pre");ring(false);controls("live");tune(pc);timer=setInterval(()=>{status(mmss(Math.round((Date.now()-c.t0)/1000)));if(((Date.now()-c.t0)/1000|0)%3===0)quality()},1000)}
    if(s==="failed"){send(c.peer,c.id,"fin");end("Connexion impossible : le réseau bloque l’appel. Essayez en Wi-Fi.",false)}
    if(s==="disconnected")status("Connexion instable…")}
   c.local.getTracks().forEach(t=>pc.addTrack(t,c.local));c.el.querySelector(".call-local").srcObject=c.video?c.local:null
@@ -92,9 +111,10 @@ export function init(box,jeton,sb,photoUrl,push){
   call={id:uuid(),peer:r.id,nom:`${r.prenom} ${r.nom}`,fonction:r.fonction,photo:r.photo,video,out:true,pend:[],facing:"user"}
   screen(call);controls("live");status("Accès au micro"+(video?" et à la caméra…":"…"))
   try{call.local=await media(video)}catch(e){return end("Micro"+(video?" ou caméra":"")+" refusé : autorisez-le dans le navigateur, puis réessayez.",false)}
-  const pc=await makePC();const o=await pc.createOffer();await pc.setLocalDescription(o)
+  const pc=await makePC();const o=await pc.createOffer();o.sdp=opus(o.sdp);await pc.setLocalDescription(o);tune(pc)
   await send(r.id,call.id,"offre",{sdp:o.sdp,video});if(!call)return;call.ready=true;for(const x of (call.iceQ||[]).splice(0))send(r.id,call.id,"ice",x);status(r.en_ligne?"Ça sonne…":"Ça sonne sur son téléphone… (s’il a activé les notifications)");ring(true,true)
-  const id=call.id;setTimeout(()=>{if(call?.id===id&&!call.t0){send(call.peer,id,"fin");end("Pas de réponse",false)}},60000);poll()}
+  const id=call.id;setTimeout(()=>{if(call?.id===id&&!call.t0){send(call.peer,id,"fin");end("Pas de réponse",false)}},60000)
+  let k=0;const rr=setInterval(()=>{if(call?.id!==id||call.t0||call.pc?.remoteDescription||++k>4)return clearInterval(rr);rpc("appel_resonner",{p_appel:id}).catch(()=>{})},12000);poll()}
 
  function incoming(s){unlockAudio()
   call={ready:true,id:s.appel,peer:s.de,nom:(s.de_nom||"").split(" — ")[0],fonction:(s.de_nom||"").split(" — ")[1]||"",photo:s.de_photo,video:!!s.payload?.video,out:false,offer:s.payload?.sdp,pend:[],facing:"user"}
@@ -105,7 +125,7 @@ export function init(box,jeton,sb,photoUrl,push){
  async function accept(){const c=call;ring(false);status("Connexion…");controls("live")
   try{c.local=await media(c.video)}catch{try{c.local=await media(false);c.video=false;c.el.classList.add("audio")}catch{send(c.peer,c.id,"refus");return end("Micro refusé : autorisez-le dans le navigateur.",false)}}
   try{const pc=await makePC();await pc.setRemoteDescription({type:"offer",sdp:c.offer});await flushIce()
-   const a=await pc.createAnswer();await pc.setLocalDescription(a);await send(c.peer,c.id,"reponse",{sdp:a.sdp})}catch(e){send(c.peer,c.id,"fin");return end("Appel impossible : réessayez.",false)}
+   const a=await pc.createAnswer();a.sdp=opus(a.sdp);await pc.setLocalDescription(a);tune(pc);await send(c.peer,c.id,"reponse",{sdp:a.sdp})}catch(e){send(c.peer,c.id,"fin");return end("Appel impossible : réessayez.",false)}
   poll()}
 
  function end(msg,quick){const c=call;if(!c)return;call=null;ring(false);clearInterval(timer)
