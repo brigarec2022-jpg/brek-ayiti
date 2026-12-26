@@ -252,7 +252,9 @@ async function viewStatus(jeton,fresh=false){
  const perso=`${SITE}/membre/?j=${jeton}`,invit=`${SITE}/membre/?ref=${m.code}`
  const wa=t=>"https://wa.me/?text="+encodeURIComponent(t)
  app.innerHTML=`
- <div class="eyebrow">Mon espace membre</div>
+ <div class="esp-head"><div class="eyebrow">Mon espace membre</div><div class="kebab"><button class="kb-btn" aria-label="Menu" aria-haspopup="true" aria-expanded="false">⋮<i class="kb-dot" hidden></i></button>
+  <div class="kb-menu" hidden role="menu"><button data-k="maj" role="menuitem">🔄 Actualiser la page<small>Charger les nouvelles fonctions</small></button>
+  <button data-k="clr" role="menuitem">📬 Messages et appels</button>${m.statut==="valide"?`<button data-k="cercle" role="menuitem">🌐 Mon cercle</button><button data-k="badge" role="menuitem">🪪 Ma carte de membre</button>`:""}<button data-k="lien" role="menuitem">🔒 Mon lien personnel</button></div></div></div>
  <h1>${esc(m.prenom)} ${esc(m.nom)}</h1>
  <p><span class="status ${m.statut}">${STATUT[m.statut]}</span> ${m.statut==="valide"?`<span class="status titre-${m.titre||"membre"}">${TITRE[m.titre||"membre"]}</span>`:""}</p>
  <div id="clr"></div>
@@ -278,12 +280,13 @@ async function viewStatus(jeton,fresh=false){
  </section>
  ${m.statut==="valide"?`<section class="panel" id="cercle" hidden><h2>🌐 Mon cercle</h2><p>Vous êtes au centre. Autour de vous : les 12 personnes que vous invitez, puis les 12 que chacune d’elles invite.</p><div id="cercle-box"></div></section>`:""}
  <section class="panel" id="chaine" hidden><h2>Ma chaîne</h2><p>Les personnes invitées par vous, puis par elles, niveau par niveau.</p><table class="rz-table"><thead><tr><th>Niveau</th><th>Membres</th><th>Cible</th></tr></thead><tbody></tbody></table></section>
- <section class="panel"><h2>🔒 Mon lien personnel (à garder pour moi)</h2>
+ <section class="panel" id="lien-perso"><h2>🔒 Mon lien personnel (à garder pour moi)</h2>
   <p>Ce lien ouvre vos données : <b>ne l’envoyez à personne</b>. Gardez-le pour revenir ici depuis n’importe quel téléphone.</p>
   <div class="linkbox"><code>${esc(perso)}</code><button class="secondary" data-copy="${esc(perso)}">Copier</button></div>
   <div class="actions"><a class="btn-wa" href="${wa("Mon lien personnel BREK-AYITI (à garder pour moi) : "+perso)}" target="_blank" rel="noopener noreferrer">📲 Me l’envoyer sur WhatsApp</a></div>
  </section>`
  app.querySelectorAll("[data-copy]").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent="Copié ✓"}catch{}})
+ kebab(app)
  sb.rpc("membre_chaine",{p_jeton:jeton}).then(({data,error})=>{if(error||!Array.isArray(data)||!data.length)return
   const sec=document.getElementById("chaine");if(!sec)return
   sec.querySelector("tbody").innerHTML=data.map(r=>`<tr><th>N${r.nivo}</th><td>${Number(r.total||0).toLocaleString("fr-FR")}</td><td>${(12**r.nivo).toLocaleString("fr-FR")}</td></tr>`).join("");sec.hidden=false})
@@ -589,3 +592,21 @@ async function viewAdmin(){
  }catch(x){app.innerHTML=`<div class="panel error">Erreur de chargement : ${esc(x.message||x)}</div>`}
 })()
 window.addEventListener("hashchange",()=>location.reload())
+
+/* ---------- Menu ⋮ de l'espace membre : actualiser quand une nouvelle version est publiée ---------- */
+const MA_VERSION=new URL(import.meta.url).searchParams.get("v")||""
+async function versionEnLigne(){try{const r=await fetch("/membre/index.html?_="+Date.now(),{cache:"no-store"});const t=await r.text();return (t.match(/membre\.js\?v=([\w-]+)/)||[])[1]||""}catch{return ""}}
+async function actualiser(){try{await fetch(location.pathname+"?_="+Date.now(),{cache:"reload"});await fetch("/membre/index.html",{cache:"reload"})}catch{};location.reload()}
+let kbTimer=null
+function kebab(app){const k=app.querySelector(".kebab");if(!k)return
+ const btn=k.querySelector(".kb-btn"),menu=k.querySelector(".kb-menu"),dot=k.querySelector(".kb-dot"),maj=menu.querySelector('[data-k="maj"]')
+ const close=()=>{menu.hidden=true;btn.setAttribute("aria-expanded","false")}
+ btn.onclick=e=>{e.stopPropagation();menu.hidden=!menu.hidden;btn.setAttribute("aria-expanded",String(!menu.hidden))}
+ document.addEventListener("click",e=>{if(!k.contains(e.target))close()})
+ const go=id=>{close();const el=document.getElementById(id);if(el&&!el.hidden)el.scrollIntoView({behavior:"smooth",block:"start"})}
+ menu.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const v=b.dataset.k
+  if(v==="maj"){b.disabled=true;b.firstChild.textContent="⏳ Actualisation… ";return actualiser()}
+  if(v==="lien")return go("lien-perso");go(v)})
+ const check=async()=>{const v=await versionEnLigne();if(v&&MA_VERSION&&v!==MA_VERSION){dot.hidden=false;maj.classList.add("kb-new");maj.firstChild.textContent="🔄 Nouvelle version disponible — actualiser"}}
+ clearInterval(kbTimer);kbTimer=setInterval(()=>{if(!document.hidden)check()},300000);check()
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden)check()})}

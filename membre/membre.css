@@ -114,3 +114,10 @@ h1{font-size:clamp(28px,6vw,44px);margin:8px 0 10px;color:#2a1d14}
 .call-son{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);z-index:5;background:#b9002c;color:#fff;border:0;border-radius:40px;padding:16px 26px;font-size:18px;font-weight:700;box-shadow:0 8px 30px #000}
 
 @media (max-width:640px){.rz-cst .nm{font-size:23px}.rz-cst .nm0{font-size:30px}.rz-cst .nm1{font-size:22px}}
+
+.esp-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.kebab{position:relative}.kb-btn{position:relative;width:44px;height:44px;border-radius:50%;padding:0;font-size:26px;line-height:1;background:transparent;color:inherit;border:1px solid rgba(0,0,0,.15)}
+.kb-dot{position:absolute;top:6px;right:6px;width:11px;height:11px;border-radius:50%;background:#b9002c;border:2px solid #fff}
+.kb-menu{position:absolute;right:0;top:50px;z-index:50;min-width:250px;background:#fff;border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.25);padding:6px;display:flex;flex-direction:column}
+.kb-menu[hidden]{display:none}.kb-menu button{background:transparent;color:#1d1915;text-align:left;border:0;border-radius:8px;padding:12px 14px;font-size:15px;font-weight:600}
+.kb-menu button:hover{background:#f6eedb}.kb-menu small{display:block;font-weight:400;color:#72695d;font-size:12px;margin-top:2px}.kb-menu .kb-new{background:#fde8ec;color:#b9002c}
