@@ -325,7 +325,7 @@ const isSE=f=>{const l=String(f||"").normalize("NFD").replace(/[\u0300-\u036f]/g
 const cibleNom=(c,ann)=>c.startsWith("m:")?(()=>{const r=(ann||[]).find(r=>String(r.id)===c.slice(2));return r?`${r.prenom} ${r.nom}`:"Une personne"})():CIBLE[c]||c
 // Un message reçu (avec accusé de réception)
 const recu=x=>`<article class="msg ${x.lu?"lu":"nouveau"}" data-mid="${x.id}"><div class="msg-h"><b>${esc(x.titre)}</b><small>${fdt(x.created_at)}</small></div>
- ${x.expediteur?`<p class="muted">De : ${esc(x.expediteur)}</p>`:""}<div class="msg-b">${para(x.corps)}<p class="msg-s">${esc(x.signe)}</p></div>
+ ${x.expediteur?`<p class="muted">De : ${esc(x.expediteur)}</p>`:""}${x.cc?`<p class="muted">Cc : ${esc(x.cc)}</p>`:""}${x.cci?`<p class="muted">🔒 Vous êtes en copie cachée (Cci)</p>`:""}<div class="msg-b">${para(x.corps)}<p class="msg-s">${esc(x.signe)}</p></div>
  <div class="actions">${x.lu?`<span class="muted">✓ Réception confirmée</span>`:`<button data-lu>Confirmer la réception</button>`}${x.envoye?"":`<button class="secondary" data-rep>↩️ Répondre</button>`}</div>
  <form class="msg-rep" hidden><label class="field">Votre réponse à ${esc((x.expediteur||"la Coordination nationale").split(" — ")[0])}<textarea name="corps" rows="5" placeholder="Écrivez votre réponse, ou enregistrez un message vocal"></textarea></label><div data-voc></div><div data-pj></div><p class="error" data-rerr role="alert"></p><div class="actions"><button>Envoyer la réponse</button><button type="button" class="secondary" data-rx>Annuler</button></div></form></article>`
 // Un message envoyé, avec le suivi des accusés de réception
@@ -337,11 +337,23 @@ const suivi=(x,ann,del)=>`<article class="msg" data-mid="${x.id}"><div class="ms
  ${del?`<div class="actions"><button class="secondary" data-del>Retirer ce message</button></div>`:""}</article>`
 // Formulaire d'envoi
 const formMsg=(id,options,signe,bouton)=>`<form class="panel" id="${id}"><h2>Nouveau message</h2><div class="fields">
- <label class="field">Destinataire<select name="cible">${options}</select></label>
+ <label class="field">À<select name="cible">${options}</select></label><details class="field cc-box"><summary>➕ Cc / Cci (copies)</summary><div data-cc></div></details>
  <label class="field">Objet<input name="titre" maxlength="160" placeholder="Ex. Convocation — réunion de la Coordination nationale"></label>
  <label class="field">Message<textarea name="corps" rows="8" placeholder="Texte du message, ou enregistrez un message vocal ci-dessous"></textarea></label><div data-voc></div><div data-pj></div>
  ${signe!=null?`<label class="field">Signature<input name="signe" maxlength="160" value="${esc(signe)}"></label>`:""}</div>
  <p class="error" data-merr role="alert"></p><div class="actions"><button>${bouton}</button></div><div data-wa></div></form>`
+// Copies : Cc (visibles) et Cci (cachées), construites à partir de la liste « À »
+const ccUI=f=>{const box=f?.querySelector("[data-cc]");if(!box||box.dataset.ok)return;box.dataset.ok=1
+ const opts=[...f.cible.options].filter(o=>o.value)
+ const col=(k,t,h)=>`<fieldset class="cc-col"><legend>${t}</legend><small class="muted">${h}</small>${opts.map(o=>`<label class="cc-o"><input type="checkbox" name="${k}" value="${esc(o.value)}"> ${esc(o.textContent)}</label>`).join("")}</fieldset>`
+ box.innerHTML=col("cc","Cc — copie","Ils reçoivent le message et voient qui est en copie.")+col("cci","Cci — copie cachée","Ils reçoivent le message ; personne ne voit qu’ils l’ont reçu.")
+ box.querySelectorAll("input").forEach(i=>i.onchange=()=>{if(i.checked){const o=box.querySelector(`input[name="${i.name==="cc"?"cci":"cc"}"][value="${CSS.escape(i.value)}"]`);if(o)o.checked=false}})}
+const copies=f=>({cc:[...f.querySelectorAll('[data-cc] input[name=cc]:checked')].map(i=>i.value).filter(v=>v!==f.cible.value),cci:[...f.querySelectorAll('[data-cc] input[name=cci]:checked')].map(i=>i.value).filter(v=>v!==f.cible.value)})
+const envoyer=(jeton,f,a)=>{const c=copies(f);return c.cc.length||c.cci.length?sb.rpc("membre_envoyer_cc",{...a,p_jeton:jeton,p_cc:c.cc,p_cci:c.cci}):sb.rpc("membre_envoyer",{...a,p_jeton:jeton})}
+const ccReset=f=>f.querySelectorAll("[data-cc] input").forEach(i=>i.checked=false)
+async function copiesAff(box,jeton){let rows=[];try{rows=(await sb.rpc("membre_copies",{p_jeton:jeton})).data||[]}catch{return}
+ for(const r of rows)box.querySelectorAll(`article.msg[data-mid="${r.id}"]:not(.lu):not(.nouveau)`).forEach(a=>{if(a.querySelector(".cc-l"))return
+  a.querySelector(".msg-h")?.insertAdjacentHTML("afterend",`${r.cc?`<p class="muted cc-l">Cc : ${esc(r.cc)}</p>`:""}${r.cci?`<p class="muted cc-l">Cci : ${esc(r.cci)}</p>`:""}`)})}
 // Texte ou message vocal : au moins l'un des deux
 const VRECS=new WeakMap(),vrec=f=>{if(!f)return null;if(!VRECS.has(f))VRECS.set(f,VOC.recorder(f.querySelector("[data-voc]")));return VRECS.get(f)}
 const PJS=new WeakMap(),pjs=f=>{if(!f)return null;if(!PJS.has(f))PJS.set(f,PJ.trombone(f.querySelector("[data-pj]")));return PJS.get(f)}
@@ -371,7 +383,7 @@ async function fils(box,jeton,recus){if(!box)return
   src.querySelectorAll("[data-goto]").forEach(b=>b.onclick=()=>{const a=box.querySelector(`article.msg.lu[data-mid="${b.dataset.goto}"],article.msg.nouveau[data-mid="${b.dataset.goto}"]`)
    if(!a)return;const pane=a.closest("[data-pane]");if(pane?.hidden)document.querySelector('.esp-tabs [data-p="msg"]')?.click()
    a.scrollIntoView({behavior:"smooth",block:"center"});a.querySelector("[data-rep]")?.click();a.classList.add("flash");setTimeout(()=>a.classList.remove("flash"),1800)})})}}
-const apres=async(box,jeton,recus)=>{await fils(box,jeton,recus);VOC.lecteurs(box,sb,jeton);PJ.afficher(box,sb,jeton)}
+const apres=async(box,jeton,recus)=>{await fils(box,jeton,recus);copiesAff(box,jeton);VOC.lecteurs(box,sb,jeton);PJ.afficher(box,sb,jeton)}
 const optsCLR=(ann,top="")=>`${top}<option value="clr">Tous les CLR</option><option value="clr-centre">CLR Centre</option><option value="clr-nord">CLR Nord</option><option value="clr-sud">CLR Sud</option>
  ${(ann||[]).length?`<optgroup label="Une seule personne">${ann.map(r=>`<option value="m:${esc(r.id)}">${esc(r.prenom)} ${esc(r.nom)} — ${esc(r.fonction)}</option>`).join("")}</optgroup>`:""}`
 const destDe=(c,ann)=>(ann||[]).filter(r=>c.startsWith("m:")?String(r.id)===c.slice(2):c==="se"?isSE(r.fonction):c==="cn"?isCN(r.fonction):c==="coord"?isCoord(r.fonction):regOf(r.fonction)&&(c==="clr"||c==="clr-"+regOf(r.fonction)))
@@ -395,9 +407,9 @@ const bindRep=(box,jeton)=>box.querySelectorAll("[data-rep]").forEach(b=>{const 
 const ecrire=(opts,role)=>formMsg("clrf",opts,null,"Envoyer").replace("Ex. Convocation — réunion de la Coordination nationale",role==="clr"?"Ex. Rapport mensuel — janvier":"Ex. Point de situation").replace("<h2>Nouveau message</h2>","<h2>✍️ Écrire</h2><p class=\"muted\">À votre responsable ou aux responsables avec qui vous travaillez : rapport, point de situation, question ou alerte.</p>")
 const optsPers=(ann,sauf=()=>false)=>{const a=(ann||[]).filter(r=>!sauf(r));return a.length?`<optgroup label="Une personne">${a.map(r=>`<option value="m:${esc(r.id)}">${esc(r.prenom)} ${esc(r.nom)} — ${esc(r.fonction)}</option>`).join("")}</optgroup>`:""}
 const mesEnvois=(envois,ann)=>envois.length?`<section class="panel"><h2>📤 Mes envois</h2>${envois.map(x=>suivi(x,ann,false)).join("")}</section>`:""
-function bindEcrire(jeton,recus){const f=document.getElementById("clrf");apres(document.getElementById("clr"),jeton,recus);if(f){vrec(f);pjs(f)};if(f)f.onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(f).entries()),btn=f.querySelector("button:not([type=button])"),er=f.querySelector("[data-merr]")
+function bindEcrire(jeton,recus){const f=document.getElementById("clrf");apres(document.getElementById("clr"),jeton,recus);if(f){vrec(f);pjs(f);ccUI(f)};if(f)f.onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(f).entries()),btn=f.querySelector("button:not([type=button])"),er=f.querySelector("[data-merr]")
   let p;try{p=prepa(f)}catch(x){er.textContent=x.message;return}
-  btn.disabled=true;const {data:id,error}=await sb.rpc("membre_envoyer",{p_jeton:jeton,p_cible:d.cible,p_titre:p.titre,p_corps:p.corps})
+  btn.disabled=true;const {data:id,error}=await envoyer(jeton,f,{p_cible:d.cible,p_titre:p.titre,p_corps:p.corps})
   if(error){btn.disabled=false;er.textContent="Envoi impossible : "+error.message;return}
   const w=await vocEnv(jeton,id,p.v,p.fs,er);btn.disabled=false;if(w){er.textContent=w;return}
   espaceCLR(jeton)}}
@@ -451,12 +463,12 @@ async function espaceCLR(jeton){
   bindLu(box,jeton);bindRep(box,jeton);tabsAppels(box,jeton,role)
   const lire=async()=>{const s=document.getElementById("sesent"),{data,error}=await sb.rpc("se_suivi",{p_jeton:jeton})
    s.innerHTML=error?`<p class="error">${esc(error.message)}</p>`:!(data||[]).length?`<p class="muted">Aucun message envoyé.</p>`:data.map(x=>suivi(x,ann,false)).join("");apres(box,jeton,recus)}
-  const f=document.getElementById("sef");vrec(f);pjs(f);f.onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(f).entries()),btn=f.querySelector("button:not([type=button])"),er=f.querySelector("[data-merr]")
+  const f=document.getElementById("sef");vrec(f);pjs(f);ccUI(f);f.onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(f).entries()),btn=f.querySelector("button:not([type=button])"),er=f.querySelector("[data-merr]")
    let p;try{p=prepa(f)}catch(x){er.textContent=x.message;return}
-   btn.disabled=true;const {data:id,error}=await sb.rpc("membre_envoyer",{p_jeton:jeton,p_cible:d.cible,p_titre:p.titre,p_corps:p.corps,p_signe:d.signe})
+   const cp=copies(f);btn.disabled=true;const {data:id,error}=await envoyer(jeton,f,{p_cible:d.cible,p_titre:p.titre,p_corps:p.corps,p_signe:d.signe})
    if(error){btn.disabled=false;er.textContent="Envoi impossible : "+error.message;return}
    const w=await vocEnv(jeton,id,p.v,p.fs,er);btn.disabled=false
-   er.textContent=w;f.querySelector("[data-wa]").innerHTML=waBox(destDe(d.cible,ann),r=>r.telephone);f.titre.value="";f.corps.value="";vrec(f).reset();pjs(f).reset();lire()}
+   er.textContent=w;f.querySelector("[data-wa]").innerHTML=waBox([...new Map([d.cible,...cp.cc,...cp.cci].flatMap(c=>destDe(c,ann)).map(r=>[r.id,r])).values()],r=>r.telephone);ccReset(f);f.titre.value="";f.corps.value="";vrec(f).reset();pjs(f).reset();lire()}
   return lire()}
  const fx=data[0].fonction
  box.innerHTML=`${role==="cn"?`<section class="panel clr-poste"><div class="eyebrow">Mon poste</div><h2>${esc(fx)}</h2>
