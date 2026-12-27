@@ -135,3 +135,12 @@ h1{font-size:clamp(28px,6vw,44px);margin:8px 0 10px;color:#2a1d14}
 .kes-reg{margin-top:14px}.kes-reg summary{cursor:pointer;font-weight:700}.kes-reg li{margin:6px 0}
 
 .kes-cov{display:block;width:100%;max-width:420px;margin:0 auto 14px;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.25)}.kes-cvd{margin-bottom:10px}.kes-cvd summary{cursor:pointer;font-weight:600;color:#72695d}.kes-cvd .kes-cov{margin-top:10px}
+/* Messages vocaux */
+.voc{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:.4rem 0}
+.voc-help{flex-basis:100%}
+.voc-live{display:inline-flex;align-items:center;gap:.5rem}
+.voc-dot{width:.7rem;height:.7rem;border-radius:50%;background:#c8102e;animation:vocp 1s infinite}
+@keyframes vocp{50%{opacity:.25}}
+.voc-done{display:inline-flex;flex-wrap:wrap;align-items:center;gap:.5rem}
+.voc audio,.voc-play audio{max-width:100%;height:40px}
+.voc-play{margin:.3rem 0 .6rem}

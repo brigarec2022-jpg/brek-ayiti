@@ -80,10 +80,11 @@ export function init(box,jeton,sb,photoUrl,push){
  async function media(video){return navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1},video:video?{facingMode:"user",width:{ideal:480},height:{ideal:360},frameRate:{ideal:15,max:20}}:false})}
  /* Ti done : son an pase anvan tout bagay — Opus ak koreksyon pèt (FEC), videyo limite */
  const opus=sdp=>{const m=sdp.match(/a=rtpmap:(\d+) opus\/48000/i);if(!m)return sdp;const pt=m[1]
-  return sdp.replace(new RegExp("a=fmtp:"+pt+" ([^\r\n]*)"),(x,f)=>{const o=Object.fromEntries(f.split(";").filter(Boolean).map(k=>k.split("=")));Object.assign(o,{useinbandfec:"1",stereo:"0","sprop-stereo":"0",maxaveragebitrate:"32000"});return "a=fmtp:"+pt+" "+Object.entries(o).map(([k,v])=>k+"="+v).join(";")})}
- async function tune(pc,vmax){for(const s of pc.getSenders()){if(!s.track)continue;try{const p=s.getParameters();p.encodings=p.encodings?.length?p.encodings:[{}]
-   if(s.track.kind==="audio")Object.assign(p.encodings[0],{maxBitrate:32000,priority:"high",networkPriority:"high"})
-   else{Object.assign(p.encodings[0],{maxBitrate:vmax||300000,maxFramerate:15,priority:"low",networkPriority:"low"});p.degradationPreference="balanced"}
+  return sdp.replace(new RegExp("a=fmtp:"+pt+" ([^\r\n]*)"),(x,f)=>{const o=Object.fromEntries(f.split(";").filter(Boolean).map(k=>k.split("=")));Object.assign(o,{useinbandfec:"1",usedtx:"0",stereo:"0","sprop-stereo":"0",maxaveragebitrate:"24000",maxplaybackrate:"16000",minptime:"20"});return "a=fmtp:"+pt+" "+Object.entries(o).map(([k,v])=>k+"="+v).join(";")})
+  .replace(/a=ptime:\d+\r?\n/g,"").replace(/(a=rtpmap:\d+ opus\/48000[^\r\n]*\r?\n)/i,"$1a=ptime:40\r\n")}
+ async function tune(pc,vmax,amax){for(const s of pc.getSenders()){if(!s.track)continue;try{const p=s.getParameters();p.encodings=p.encodings?.length?p.encodings:[{}]
+   if(s.track.kind==="audio")Object.assign(p.encodings[0],{maxBitrate:amax||24000,priority:"high",networkPriority:"high"})
+   else{Object.assign(p.encodings[0],{active:vmax!==0,maxBitrate:vmax||300000,maxFramerate:15,priority:"very-low",networkPriority:"very-low"});p.degradationPreference="maintain-framerate"}
    await s.setParameters(p)}catch{}}}
  async function quality(){const c=call;if(!c?.pc||!c.q)return;try{const r=await c.pc.getStats();let rtt=null,lost=0,recv=0,relay=false,pair
    r.forEach(x=>{if(x.type==="candidate-pair"&&x.nominated&&x.state==="succeeded")pair=x;if(x.type==="inbound-rtp"&&x.kind==="audio"){lost=x.packetsLost||0;recv=x.packetsReceived||0}})
@@ -92,19 +93,33 @@ export function init(box,jeton,sb,photoUrl,push){
    const bon=(ms==null||ms<250)&&pct<3,fe=(ms!=null&&ms>500)||pct>10
    c.q.textContent="Rezo : "+(fe?"fèb":bon?"bon":"mwayen")+(ms!=null?" · "+ms+" ms":"")+(pct?" · pèt "+pct+" %":"")+(relay?" · relè":"")
    c.q.className="call-q "+(fe?"q-fe":bon?"q-bon":"q-my")
-   if(c.video&&fe&&!c.low){c.low=true;tune(c.pc,120000)}else if(c.video&&bon&&c.low){c.low=false;tune(c.pc,300000)}}catch{}}
+   /* Rezo fèb : son an an premye — videyo a kanpe, son an desann a 16 kb/s ; li remonte lè rezo a bon ankò pandan 15 s */
+   c.good=bon?(c.good||0)+1:0
+   if(fe&&!c.low){c.low=true;tune(c.pc,c.video?0:undefined,16000);if(c.video)status("Rezo fèb : videyo a kanpe pou son an pase")}
+   else if(c.low&&c.good>=5){c.low=false;tune(c.pc,c.video?300000:undefined,24000)}}catch{}}
  async function makePC(){if(!ice){try{ice=await rpc("appel_config",{})}catch{ice=[{urls:["stun:stun.l.google.com:19302"]}]}}
-  const c=call,pc=new RTCPeerConnection({iceServers:ice});c.pc=pc
+  const c=call,pc=new RTCPeerConnection({iceServers:ice,bundlePolicy:"max-bundle",iceCandidatePoolSize:2});c.pc=pc
   pc.onicecandidate=e=>{if(!e.candidate)return;const x=e.candidate.toJSON();if(c.ready)send(c.peer,c.id,"ice",x);else(c.iceQ=c.iceQ||[]).push(x)}
-  pc.ontrack=e=>{const st=e.streams[0],v=c.el.querySelector(".call-remote"),au=c.el.querySelector(".call-aud"),son=c.el.querySelector(".call-son")
+  pc.ontrack=e=>{/* tanpon kont rezo k ap sote : son an pi estab (0,2 s reta) */try{if("jitterBufferTarget" in e.receiver)e.receiver.jitterBufferTarget=e.track.kind==="audio"?200:300;else e.receiver.playoutDelayHint=e.track.kind==="audio"?.2:.3}catch{}
+   const st=e.streams[0],v=c.el.querySelector(".call-remote"),au=c.el.querySelector(".call-aud"),son=c.el.querySelector(".call-son")
    if(e.track.kind==="audio"&&au.srcObject!==st){au.srcObject=st;au.play?.().catch(()=>{son.hidden=false})}
    if(v.srcObject!==st){v.muted=true;v.srcObject=st;v.play?.().catch(()=>{})}}
   pc.onconnectionstatechange=()=>{const s=pc.connectionState
-   if(s==="connected"&&!c.t0){c.t0=Date.now();c.el.classList.remove("pre");ring(false);controls("live");tune(pc);timer=setInterval(()=>{status(mmss(Math.round((Date.now()-c.t0)/1000)));if(((Date.now()-c.t0)/1000|0)%3===0)quality()},1000)}
-   if(s==="failed"){send(c.peer,c.id,"fin");end("Connexion impossible : le réseau bloque l’appel. Essayez en Wi-Fi.",false)}
-   if(s==="disconnected")status("Connexion instable…")}
+   if(s==="connected"&&!c.t0){c.t0=Date.now();c.el.classList.remove("pre");ring(false);controls("live");tune(pc);timer=setInterval(()=>{if(!c.lost)status(mmss(Math.round((Date.now()-c.t0)/1000)));if(((Date.now()-c.t0)/1000|0)%3===0)quality()},1000)}
+   if(s==="connected"&&c.t0){clearTimeout(c.dT);c.tries=0;if(c.lost){c.lost=false;status(mmss(Math.round((Date.now()-c.t0)/1000)))}}
+   if(s==="disconnected"){c.lost=true;status("Rezo a koupe… n ap rekonekte");clearTimeout(c.dT);c.dT=setTimeout(()=>{if(call===c&&pc.connectionState!=="connected")reconnect()},2500)}
+   if(s==="failed"){c.lost=true;reconnect()}}
   c.local.getTracks().forEach(t=>pc.addTrack(t,c.local));c.el.querySelector(".call-local").srcObject=c.video?c.local:null
   return pc}
+ /* Rekoneksyon (ICE restart) : se moun ki rele a ki relanse, jiska 4 fwa, san koupe apèl la */
+ async function reconnect(){const c=call;if(!c?.pc||c.restarting)return
+  if(!c.out){clearTimeout(c.gT);c.gT=setTimeout(()=>{if(call===c&&c.pc.connectionState!=="connected"){send(c.peer,c.id,"fin");end("Apèl la koupe : rezo a twò fèb. Rele ankò.",false)}},45000);return}
+  if((c.tries=(c.tries||0)+1)>4){send(c.peer,c.id,"fin");return end("Apèl la koupe : rezo a twò fèb. Rele ankò, oswa voye yon mesaj vokal.",false)}
+  c.restarting=true;status("Rezo a koupe… n ap rekonekte ("+c.tries+")")
+  try{if(c.tries>=2)try{c.pc.setConfiguration({...c.pc.getConfiguration(),iceTransportPolicy:"relay"})}catch{}
+   const o=await c.pc.createOffer({iceRestart:true});o.sdp=opus(o.sdp);await c.pc.setLocalDescription(o)
+   await send(c.peer,c.id,"offre",{sdp:o.sdp,video:c.video,restart:true})}catch{}
+  c.restarting=false;clearTimeout(c.dT);c.dT=setTimeout(()=>{if(call===c&&c.pc.connectionState!=="connected")reconnect()},9000)}
  const flushIce=async()=>{const c=call;if(!c?.pc?.remoteDescription)return;for(const x of c.pend.splice(0))try{await c.pc.addIceCandidate(x)}catch{}}
 
  async function startCall(r,video){if(call)return;unlockAudio()
@@ -128,7 +143,7 @@ export function init(box,jeton,sb,photoUrl,push){
    const a=await pc.createAnswer();a.sdp=opus(a.sdp);await pc.setLocalDescription(a);tune(pc);await send(c.peer,c.id,"reponse",{sdp:a.sdp})}catch(e){send(c.peer,c.id,"fin");return end("Appel impossible : réessayez.",false)}
   poll()}
 
- function end(msg,quick){const c=call;if(!c)return;call=null;ring(false);clearInterval(timer)
+ function end(msg,quick){const c=call;if(!c)return;call=null;ring(false);clearInterval(timer);clearTimeout(c.dT);clearTimeout(c.gT)
   try{c.pc?.close()}catch{};c.local?.getTracks().forEach(t=>t.stop())
   if(c.st)c.st.textContent=msg;if(c.bar)c.bar.innerHTML="";setTimeout(()=>c.el?.remove(),quick?600:2600);setTimeout(loadHist,800)}
 
@@ -137,12 +152,15 @@ export function init(box,jeton,sb,photoUrl,push){
   try{const rows=await rpc("appel_recevoir",{p_apres:last??0})
    if(last===null){last=rows.length?rows[rows.length-1].id:0
     const fini=new Set(rows.filter(r=>["fin","refus"].includes(r.type)).map(r=>r.appel))
-    const o=rows.filter(r=>r.type==="offre"&&!fini.has(r.appel)&&Date.now()-new Date(r.created_at)<60000).pop();if(o&&!call){seen.add(o.appel);incoming(o)}
+    const o=rows.filter(r=>r.type==="offre"&&!r.payload?.restart&&!fini.has(r.appel)&&Date.now()-new Date(r.created_at)<60000).pop();if(o&&!call){seen.add(o.appel);incoming(o)}
     if(o&&call)rows.filter(r=>r.type==="ice"&&r.appel===o.appel).forEach(r=>call.pend.push(r.payload))}
    else for(const s of rows){last=Math.max(last,s.id);if(seen.has(s.appel+s.type+s.id))continue;seen.add(s.appel+s.type+s.id)
+    if(s.type==="offre"&&s.payload?.restart){if(call?.id===s.appel&&call.pc&&!call.out){try{await call.pc.setRemoteDescription({type:"offer",sdp:s.payload.sdp});await flushIce()
+      const a=await call.pc.createAnswer();a.sdp=opus(a.sdp);await call.pc.setLocalDescription(a);await send(call.peer,call.id,"reponse",{sdp:a.sdp,restart:true});status("Rezo a koupe… n ap rekonekte")}catch(e){console.warn("restart",e.message)}}continue}
     if(s.type==="offre"){if(call&&call.id!==s.appel){send(s.de,s.appel,"occupe");continue}if(!call)incoming(s);continue}
     if(!call||call.id!==s.appel)continue
     if(s.type==="ice"){call.pend.push(s.payload);await flushIce()}
+    else if(s.type==="reponse"&&s.payload?.restart&&call.out&&call.pc){try{if(call.pc.signalingState==="have-local-offer"){await call.pc.setRemoteDescription({type:"answer",sdp:s.payload.sdp});await flushIce()}}catch(e){console.warn("restart",e.message)}}
     else if(s.type==="reponse"&&call.out&&call.pc&&!call.pc.remoteDescription){await call.pc.setRemoteDescription({type:"answer",sdp:s.payload.sdp});ring(false);status("Connexion…");await flushIce()}
     else if(s.type==="refus")end("Appel refusé",false)
     else if(s.type==="occupe")end("Occupé : il est déjà en communication",false)
