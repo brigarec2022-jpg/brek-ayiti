@@ -1,12 +1,13 @@
 // Dernier éditorial de BREK-AYITI, en tête de « À la une » sur la page d'accueil.
 // Pour un nouvel éditorial (label/btn facultatifs) : remplacer simplement l'objet ED ci-dessous (il remplace l'éditorial précédent).
-(()=>{const ED={href:'/tv/actualite-mi-journee-22-decembre/',image:'/tv/actualite-mi-journee-22-decembre/partage.jpg',date:'22.12.2026',
-title:'Actualité de la mi-journée — 22 décembre',
-intro:"À la une : BREK-AYITI publie sa feuille de route pour sortir de la crise. National : Jean Gardy Forges arrêté aux Cayes ; OIM, plus de 297 000 retours forcés en 2026. Monde : Ukraine, Koweït, Soudan.",
-introHt:'Nan premye paj: BREK-AYITI pibliye fèy wout li pou soti nan kriz la. Nasyonal: yo arete Jean Gardy Forges Okay; OIM, plis pase 297 000 moun yo retounen pa fòs an 2026. Entènasyonal: Ikrèn, Kowet, Soudan.',
-label:'RTV BREK · BULLETIN · À LA UNE',labelHt:'RTV BREK · BILTEN · NAN PREMYE PAJ',btn:'Lire le bulletin',btnHt:'Li bilten an',
-alt:'RTV BREK · Actualité de la mi-journée · 22 décembre 2026'};
-const TRS=[{href:'/tv/note-de-presse-22-decembre/',image:'/tv/note-de-presse-22-decembre/partage.jpg?v=2',kick:'NOTE DE PRESSE N° 2',kickHt:'NÒT POU LAPRÈS N° 2',title:'Sortir de la crise : la feuille de route de BREK-AYITI',by:'BREK-AYITI',cta:'Lire la note',ctaHt:'Li nòt la'},
+(()=>{const ED={href:'/news/liste-preliminaire-19-candidats/',image:'/news/liste-preliminaire-19-candidats/partage.jpg',date:'27.12.2026',
+title:'Présidentielle : 19 candidats agréés, les sanctionnés hors de la liste',
+intro:"La liste préliminaire du CEP retient 19 candidats sur 33 inscrits. Martelly, Bodeau, Privert, Martine Moïse, Claude Joseph et Muscadin n’y figurent pas. Liste définitive le 18 janvier 2027.",
+introHt:'Lis preliminè CEP la kenbe 19 kandida sou 33 ki te enskri. Martelly, Bodeau, Privert, Martine Moïse, Claude Joseph ak Muscadin pa ladan l. Lis definitif la ap soti 18 janvye 2027.',
+label:'DERNIÈRE HEURE · ÉLECTIONS 2027',labelHt:'DÈNYE LÈ · ELEKSYON 2027',btn:'Lire l’article',btnHt:'Li atik la',
+alt:'Dernière heure BREK-AYITI : 19 candidats agréés à la présidence'};
+const TRS=[{href:'/tv/actualite-mi-journee-22-decembre/',image:'/tv/actualite-mi-journee-22-decembre/partage.jpg',kick:'RTV BREK · BULLETIN',kickHt:'RTV BREK · BILTEN',title:'Actualité de la mi-journée — 22 décembre',by:'RTV BREK',cta:'Lire le bulletin',ctaHt:'Li bilten an'},
+{href:'/tv/note-de-presse-22-decembre/',image:'/tv/note-de-presse-22-decembre/partage.jpg?v=2',kick:'NOTE DE PRESSE N° 2',kickHt:'NÒT POU LAPRÈS N° 2',title:'Sortir de la crise : la feuille de route de BREK-AYITI',by:'BREK-AYITI',cta:'Lire la note',ctaHt:'Li nòt la'},
 {href:'/tribune/carrefour-asphyxie-methodique/',image:'/tribune/carrefour-asphyxie-methodique/partage.jpg',kick:'TRIBUNE · EXCLUSIF',kickHt:'TRIBUNE · EKSKLIZIF',title:'Carrefour : une asphyxie méthodique',by:'Michel Soukar',cta:'Lire la tribune',ctaHt:'Li tribune a'}];
 function render(){const hd=document.querySelector('section.brek-home-une .brek-une-heading h2');let el=document.getElementById('brek-editorial-latest');if(!hd){return}
 const ht=/^ht/i.test(document.documentElement.lang||'')||(document.querySelector('#root')?.textContent||'').includes('Byenveni');const lang=ht?'ht':'fr';
