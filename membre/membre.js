@@ -438,7 +438,7 @@ function tabsAppels(box,jeton,role){if(!role)return
  if(appelsOn)appelsOn.stop()
  import("/membre/appels.js?v=20261227a").then(m=>{appelsOn=m.init(cl,jeton,sb,photoUrl,ask=>pushInit(jeton,ask))}).catch(e=>{cl.innerHTML=`<p class="error">Appels indisponibles : ${esc(e.message)}</p>`})
  if(reuOn)reuOn.stop()
- import("/membre/reunion.js?v=20261227a").then(m=>{reuOn=m.init(ru,jeton,sb,role,REGION)}).catch(e=>{ru.innerHTML=`<p class="error">Réunions indisponibles : ${esc(e.message)}</p>`})
+ import("/membre/reunion.js?v=20261227b").then(m=>{reuOn=m.init(ru,jeton,sb,role,REGION)}).catch(e=>{ru.innerHTML=`<p class="error">Réunions indisponibles : ${esc(e.message)}</p>`})
  if(location.hash==="#appels")bar.querySelector('[data-p="call"]').click()
  if(location.hash==="#reunions")bar.querySelector('[data-p="reu"]').click()
 }
@@ -530,10 +530,10 @@ const niveau=f=>{const l=nrm(f);if(!l)return null;if(isCoord(f))return"coord";if
  if(/liaison d.arrondissement|^\s*(cla|kla)\b/.test(l))return"cla";if(/departemental|^\s*cd\b/.test(l))return"cd";if(/communal|^\s*cc\b/.test(l))return"com";if(/diaspora/.test(l))return"pays";return null}
 function structure(rows){const v=rows.filter(r=>r.statut==="valide"&&r.fonction),by=k=>v.filter(r=>niveau(r.fonction)===k)
  const L=[["Coordination nationale (CN)","coord",1,"Coordonnateur national"],["Membres de la Coordination nationale","cn",null,"SE, adjoints, trésoriers, porte-parole, conseillers, filiale diaspora"],
-  ["Coordonnateurs de liaison régionale (CLR)","clr",3,"Centre, Nord, Sud"],["Coordonnateurs départementaux (CD)","cd",10,"un par département"],
+  ["Coordonnateurs de liaison régionale (CLR)","clr",3,"Centre, Nord, Sud"],["Coordonnateurs départementaux (CD)","cd",15,"un par coordination départementale : Ouest 1 et 2, Nord 1 et 2, Haut et Bas-Plateau, Sud 1 et 2, Haut et Bas-Artibonite, Grand’Anse, Nippes, Sud-Est, Nord-Est, Nord-Ouest"],
   ["Coordonnateurs de liaison d’arrondissement (CLA)","cla",42,"un par arrondissement"],["Coordinations communales (CC)","com",146,"une par commune"]]
  const pays=[...new Set(by("pays").map(r=>r.pays||r.fonction.split(/[—-]/).pop().trim()))]
- return `<section class="panel"><h2>Structure de BREK-AYITI</h2><p class="muted">1 CN · 3 CLR · 10 CD · 42 CLA · 146 CC · une filiale de la diaspora, avec une coordination par pays. Les chiffres viennent de la fonction écrite dans la fiche de chaque membre validé.</p>
+ return `<section class="panel"><h2>Structure de BREK-AYITI</h2><p class="muted">1 CN · 3 CLR · 15 CD · 42 CLA · 146 CC · une filiale de la diaspora, avec une coordination par pays. <a href="/structure/coordinations/" target="_blank">🗺️ Carte des 15 coordinations</a> Les chiffres viennent de la fonction écrite dans la fiche de chaque membre validé.</p>
  <table class="rz-table st-table"><thead><tr><th>Niveau</th><th>Pourvus</th><th>Prévus</th></tr></thead><tbody>${L.map(([n,k,t,d])=>{const c=by(k).length
   return `<tr><th>${n}<br><small class="muted">${d}</small></th><td><b>${c}</b>${t?`<span class="rz-prog"><i style="--w:${Math.min(100,Math.round(c/t*100))}%"></i></span>`:""}</td><td>${t??"—"}</td></tr>`}).join("")}
  <tr><th>Diaspora — coordinations par pays<br><small class="muted">${pays.length?esc(pays.join(", ")):"aucun pays encore"}</small></th><td><b>${by("pays").length}</b></td><td>selon les pays</td></tr></tbody></table>

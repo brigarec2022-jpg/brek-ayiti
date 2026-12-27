@@ -7,10 +7,10 @@ const opus=sdp=>{const m=sdp.match(/a=rtpmap:(\d+) opus\/48000/i);if(!m)return s
 
 export function init(box,jeton,sb,role,region){
  const rpc=async(n,a={})=>{const {data,error}=await sb.rpc(n,{p_jeton:jeton,...a});if(error)throw error;return data}
- const PORT={cn:"Coordination nationale",centre:"Région Centre",nord:"Région Nord",sud:"Région Sud"},lab=p=>PORT[p]||(p?.startsWith("dep:")?"Département "+p.slice(4):"")
+ const PORT={cn:"Coordination nationale",centre:"Région Centre",nord:"Région Nord",sud:"Région Sud"},lab=p=>PORT[p]||(p?.startsWith("dep:")?"Coordination "+p.slice(4):"")
  let R=null,listT=null,ice=null
  box.innerHTML=`<section class="panel"><h2>🎥 Réunions</h2>
-  <p class="muted">Visioconférence entre responsables de BREK-AYITI, jusqu’à 8 personnes : la Coordination nationale ; le CLR avec les coordinations de sa région ; le Coordonnateur départemental avec les coordinations de son département. Le son et l’image passent directement d’un appareil à l’autre, chiffrés ; rien n’est enregistré.</p>
+  <p class="muted">Visioconférence entre responsables de BREK-AYITI, jusqu’à 8 personnes : la Coordination nationale ; le CLR avec les coordinations de sa région ; le Coordonnateur départemental avec les coordinations de sa coordination départementale. Le son et l’image passent directement d’un appareil à l’autre, chiffrés ; rien n’est enregistré.</p>
   <div id="reu-form"></div><div id="reu-list"><p>Chargement…</p></div></section>`
  const listEl=box.querySelector("#reu-list")
  let fn=null
