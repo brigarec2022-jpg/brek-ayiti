@@ -327,7 +327,7 @@ const cibleNom=(c,ann)=>c.startsWith("m:")?(()=>{const r=(ann||[]).find(r=>Strin
 const recu=x=>`<article class="msg ${x.lu?"lu":"nouveau"}" data-mid="${x.id}"><div class="msg-h"><b>${esc(x.titre)}</b><small>${fdt(x.created_at)}</small></div>
  ${x.expediteur?`<p class="muted">De : ${esc(x.expediteur)}</p>`:""}${x.cc?`<p class="muted">Cc : ${esc(x.cc)}</p>`:""}${x.cci?`<p class="muted">🔒 Vous êtes en copie cachée (Cci)</p>`:""}<div class="msg-b">${para(x.corps)}<p class="msg-s">${esc(x.signe)}</p></div>
  <div class="actions">${x.lu?`<span class="muted">✓ Réception confirmée</span>`:`<button data-lu>Confirmer la réception</button>`}${x.envoye?"":`<button class="secondary" data-rep>↩️ Répondre</button>`}</div>
- <form class="msg-rep" hidden><label class="field">Votre réponse à ${esc((x.expediteur||"la Coordination nationale").split(" — ")[0])}<textarea name="corps" rows="5" placeholder="Écrivez votre réponse, ou enregistrez un message vocal"></textarea></label><div data-voc></div><div data-pj></div><p class="error" data-rerr role="alert"></p><div class="actions"><button>Envoyer la réponse</button><button type="button" class="secondary" data-rx>Annuler</button></div></form></article>`
+ <form class="msg-rep" hidden><label class="field">Votre réponse à ${esc((x.expediteur||"la Coordination nationale").split(" — ")[0])}<textarea name="corps" rows="5" placeholder="Écrivez votre réponse, ou enregistrez un message vocal"></textarea></label><details class="field cc-box"><summary>➕ Cc / Cci (copies)</summary><div data-cc></div></details><div data-voc></div><div data-pj></div><p class="error" data-rerr role="alert"></p><div class="actions"><button>Envoyer la réponse</button><button type="button" class="secondary" data-rx>Annuler</button></div></form></article>`
 // Un message envoyé, avec le suivi des accusés de réception
 const suivi=(x,ann,del)=>`<article class="msg" data-mid="${x.id}"><div class="msg-h"><b>${esc(x.titre)}</b><small>${fdt(x.created_at)} · à : ${esc(cibleNom(x.cible,ann))}</small></div>
  ${x.expediteur?`<p class="muted">De : ${esc(x.expediteur)}</p>`:""}<div class="msg-b">${para(x.corps)}<p class="msg-s">${esc(x.signe)}</p></div>
@@ -343,12 +343,14 @@ const formMsg=(id,options,signe,bouton)=>`<form class="panel" id="${id}"><h2>Nou
  ${signe!=null?`<label class="field">Signature<input name="signe" maxlength="160" value="${esc(signe)}"></label>`:""}</div>
  <p class="error" data-merr role="alert"></p><div class="actions"><button>${bouton}</button></div><div data-wa></div></form>`
 // Copies : Cc (visibles) et Cci (cachées), construites à partir de la liste « À »
+let CCOPTS=""
 const ccUI=f=>{const box=f?.querySelector("[data-cc]");if(!box||box.dataset.ok)return;box.dataset.ok=1
- const opts=[...f.cible.options].filter(o=>o.value)
+ const sel=f.cible||Object.assign(document.createElement("select"),{innerHTML:CCOPTS}),opts=[...sel.options].filter(o=>o.value)
+ if(!opts.length){box.closest(".cc-box")?.remove();return}
  const col=(k,t,h)=>`<fieldset class="cc-col"><legend>${t}</legend><small class="muted">${h}</small>${opts.map(o=>`<label class="cc-o"><input type="checkbox" name="${k}" value="${esc(o.value)}"> ${esc(o.textContent)}</label>`).join("")}</fieldset>`
  box.innerHTML=col("cc","Cc — copie","Ils reçoivent le message et voient qui est en copie.")+col("cci","Cci — copie cachée","Ils reçoivent le message ; personne ne voit qu’ils l’ont reçu.")
  box.querySelectorAll("input").forEach(i=>i.onchange=()=>{if(i.checked){const o=box.querySelector(`input[name="${i.name==="cc"?"cci":"cc"}"][value="${CSS.escape(i.value)}"]`);if(o)o.checked=false}})}
-const copies=f=>({cc:[...f.querySelectorAll('[data-cc] input[name=cc]:checked')].map(i=>i.value).filter(v=>v!==f.cible.value),cci:[...f.querySelectorAll('[data-cc] input[name=cci]:checked')].map(i=>i.value).filter(v=>v!==f.cible.value)})
+const copies=f=>({cc:[...f.querySelectorAll('[data-cc] input[name=cc]:checked')].map(i=>i.value).filter(v=>v!==f.cible?.value),cci:[...f.querySelectorAll('[data-cc] input[name=cci]:checked')].map(i=>i.value).filter(v=>v!==f.cible?.value)})
 const envoyer=(jeton,f,a)=>{const c=copies(f);return c.cc.length||c.cci.length?sb.rpc("membre_envoyer_cc",{...a,p_jeton:jeton,p_cc:c.cc,p_cci:c.cci}):sb.rpc("membre_envoyer",{...a,p_jeton:jeton})}
 const ccReset=f=>f.querySelectorAll("[data-cc] input").forEach(i=>i.checked=false)
 async function copiesAff(box,jeton){let rows=[];try{rows=(await sb.rpc("membre_copies",{p_jeton:jeton})).data||[]}catch{return}
@@ -394,11 +396,11 @@ const bindLu=(box,jeton)=>box.querySelectorAll("[data-lu]").forEach(b=>b.onclick
  if(error){b.disabled=false;b.textContent="Réessayer";return}
  art.classList.replace("nouveau","lu");b.outerHTML=`<span class="muted">✓ Réception confirmée</span>`})
 const bindRep=(box,jeton)=>box.querySelectorAll("[data-rep]").forEach(b=>{const art=b.closest(".msg"),f=art.querySelector(".msg-rep");if(!f)return
- b.onclick=()=>{f.hidden=false;b.hidden=true;vrec(f);pjs(f);f.querySelector("textarea").focus()}
+ b.onclick=()=>{f.hidden=false;b.hidden=true;vrec(f);pjs(f);ccUI(f);f.querySelector("textarea").focus()}
  f.querySelector("[data-rx]").onclick=()=>{f.hidden=true;b.hidden=false}
  f.onsubmit=async e=>{e.preventDefault();const btn=f.querySelector("button:not([type=button])"),er=f.querySelector("[data-rerr]");btn.disabled=true;er.textContent=""
   let d;try{d=prepa(f)}catch(x){btn.disabled=false;er.textContent=x.message;return}
-  const {data:id,error}=await sb.rpc("membre_repondre",{p_jeton:jeton,p_message:Number(art.dataset.mid),p_corps:d.corps})
+  const cp=copies(f),{data:id,error}=await (cp.cc.length||cp.cci.length?sb.rpc("membre_repondre_cc",{p_jeton:jeton,p_message:Number(art.dataset.mid),p_corps:d.corps,p_cc:cp.cc,p_cci:cp.cci}):sb.rpc("membre_repondre",{p_jeton:jeton,p_message:Number(art.dataset.mid),p_corps:d.corps}))
   if(error){btn.disabled=false;er.textContent="Envoi impossible : "+error.message;return}
   const w=await vocEnv(jeton,id,d.v,d.fs,er);btn.disabled=false
   f.outerHTML=`<div class="panel success">✓ Réponse envoyée${(d.v||d.fs.length)&&!w?" avec "+[d.v?"le message vocal":"",d.fs.length?d.fs.length+" pièce"+(d.fs.length>1?"s jointes":" jointe"):""].filter(Boolean).join(" et "):""}. Vous la retrouvez dans « Mes envois ».${w}</div>`;b.remove()}})
@@ -449,7 +451,7 @@ async function espaceCLR(jeton){
  const nl=recus.filter(x=>!x.lu).length,R=REG[reg]
  let ann=null;try{const r=await sb.rpc("appel_annuaire",{p_jeton:jeton});if(!r.error)ann=r.data||[]}catch{}
  if(!role){
-  if(ann){box.innerHTML=`<section class="panel clr-poste"><div class="eyebrow">Mon poste</div><h2>${esc(data[0].fonction||"")}</h2><p>Vous écrivez et vous téléphonez aux responsables avec qui vous travaillez directement dans la chaîne de BREK-AYITI.</p></section>
+  if(ann){CCOPTS=optsPers(ann);box.innerHTML=`<section class="panel clr-poste"><div class="eyebrow">Mon poste</div><h2>${esc(data[0].fonction||"")}</h2><p>Vous écrivez et vous téléphonez aux responsables avec qui vous travaillez directement dans la chaîne de BREK-AYITI.</p></section>
    <section class="panel clr-msg"><h2>📬 Messages reçus ${nl?`<span class="pill">${nl} nouveau${nl>1?"x":""}</span>`:""}</h2>${recus.length?recus.map(recu).join(""):`<p class="muted">Aucun message pour le moment.</p>`}</section>
    ${ann.length?ecrire(optsPers(ann),role):`<p class="muted">Aucun responsable joignable pour le moment : votre responsable n’a pas encore sa fonction dans le système.</p>`}${mesEnvois(envois,ann)}`
    bindLu(box,jeton);bindRep(box,jeton);bindEcrire(jeton,recus);return tabsAppels(box,jeton,"appel")}
@@ -459,6 +461,7 @@ async function espaceCLR(jeton){
  if(role==="se"||role==="coord"){
   const co=role==="coord"
   let ann=[];try{ann=(await sb.rpc("se_annuaire",{p_jeton:jeton})).data||[]}catch{}
+  CCOPTS=optsCLR(ann,`<option value="cn">Toute la Coordination nationale</option>${co?`<option value="se">Secrétaire exécutif</option>`:`<option value="coord">Coordonnateur national</option>`}`)
   box.innerHTML=`<section class="panel clr-poste"><div class="eyebrow">Mon poste</div><h2>${co?"Coordonnateur national":"Secrétaire exécutif"}</h2>
    <p>${co?"Vous écrivez à toute la Coordination nationale, au Secrétaire exécutif, aux CLR ou à chaque membre de la Coordination nationale, et vous suivez les accusés de réception.":"Vous assurez le suivi administratif de BREK-AYITI. Vous transmettez les messages officiels du Coordonnateur national, vous suivez les accusés de réception et vous recevez les rapports mensuels des CLR (avant le 5 de chaque mois)."}</p></section>
    ${formMsg("sef",optsCLR(ann,`<option value="cn">Toute la Coordination nationale</option>${co?`<option value="se">Secrétaire exécutif</option>`:`<option value="coord">Coordonnateur national</option>`}`),co?SIGNE_CN:SIGNE,"Envoyer dans les espaces")}
@@ -475,6 +478,7 @@ async function espaceCLR(jeton){
    er.textContent=w;f.querySelector("[data-wa]").innerHTML=waBox([...new Map([d.cible,...cp.cc,...cp.cci].flatMap(c=>destDe(c,ann)).map(r=>[r.id,r])).values()],r=>r.telephone);ccReset(f);f.titre.value="";f.corps.value="";vrec(f).reset();pjs(f).reset();lire()}
   return lire()}
  const fx=data[0].fonction
+ CCOPTS=role==="clr"||role==="cn"?`<option value="se">Secrétaire exécutif</option><option value="coord">Coordonnateur national</option>`+optsPers(ann,r=>isSE(r.fonction)||isCoord(r.fonction)):""
  box.innerHTML=`${role==="cn"?`<section class="panel clr-poste"><div class="eyebrow">Mon poste</div><h2>${esc(fx)}</h2>
   <p>Vous êtes membre de la Coordination nationale de BREK-AYITI. Les messages officiels vous arrivent ici ; confirmez-en la réception.</p></section>`:""}
  ${role==="clr"?`<section class="panel clr-poste"><div class="eyebrow">Mon poste</div>
