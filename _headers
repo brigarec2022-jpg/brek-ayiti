@@ -30,3 +30,9 @@
 
 /api/*
   X-Robots-Tag: noindex
+
+/news/*
+  Cache-Control: no-cache, must-revalidate
+
+/tv/*/index.html
+  Cache-Control: no-cache, must-revalidate
