@@ -427,21 +427,25 @@ async function pushInit(jeton,ask){
  try{if(o.User.externalId!==ext)await o.login(ext)}catch{}
  return true}
 // Onglets « Messages » / « Appels » pour les responsables de la Coordination nationale
-let appelsOn=null
+let appelsOn=null,reuOn=null,REGION=null
 function tabsAppels(box,jeton,role){if(!role)return
  const msg=document.createElement("div");msg.dataset.pane="msg";while(box.firstChild)msg.appendChild(box.firstChild)
  const cl=document.createElement("div");cl.dataset.pane="call";cl.hidden=true
- const bar=document.createElement("div");bar.className="tabs esp-tabs";bar.innerHTML=`<button data-p="msg">📬 Messages</button><button class="secondary" data-p="call">📞 Appels</button>`
- box.append(bar,msg,cl)
- bar.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{bar.querySelectorAll("[data-p]").forEach(x=>x.classList.toggle("secondary",x!==b));msg.hidden=b.dataset.p!=="msg";cl.hidden=b.dataset.p!=="call";if(b.dataset.p==="call")history.replaceState(null,"","#appels")})
+ const ru=document.createElement("div");ru.dataset.pane="reu";ru.hidden=true
+ const bar=document.createElement("div");bar.className="tabs esp-tabs";bar.innerHTML=`<button data-p="msg">📬 Messages</button><button class="secondary" data-p="call">📞 Appels</button><button class="secondary" data-p="reu">🎥 Réunions</button>`
+ box.append(bar,msg,cl,ru)
+ bar.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{bar.querySelectorAll("[data-p]").forEach(x=>x.classList.toggle("secondary",x!==b));msg.hidden=b.dataset.p!=="msg";cl.hidden=b.dataset.p!=="call";ru.hidden=b.dataset.p!=="reu";if(b.dataset.p!=="msg")history.replaceState(null,"","#"+(b.dataset.p==="call"?"appels":"reunions"))})
  if(appelsOn)appelsOn.stop()
  import("/membre/appels.js?v=20261227a").then(m=>{appelsOn=m.init(cl,jeton,sb,photoUrl,ask=>pushInit(jeton,ask))}).catch(e=>{cl.innerHTML=`<p class="error">Appels indisponibles : ${esc(e.message)}</p>`})
+ if(reuOn)reuOn.stop()
+ import("/membre/reunion.js?v=20261227a").then(m=>{reuOn=m.init(ru,jeton,sb,role,REGION)}).catch(e=>{ru.innerHTML=`<p class="error">Réunions indisponibles : ${esc(e.message)}</p>`})
  if(location.hash==="#appels")bar.querySelector('[data-p="call"]').click()
+ if(location.hash==="#reunions")bar.querySelector('[data-p="reu"]').click()
 }
 async function espaceCLR(jeton){
  const box=document.getElementById("clr");if(!box)return
  const {data,error}=await sb.rpc("membre_messages",{p_jeton:jeton});if(error||!Array.isArray(data)||!data.length)return
- const role=data[0].role,reg=data[0].region,all=data.filter(x=>x.id!=null),recus=all.filter(x=>!x.envoye),envois=all.filter(x=>x.envoye)
+ const role=data[0].role,reg=data[0].region;REGION=reg;const all=data.filter(x=>x.id!=null),recus=all.filter(x=>!x.envoye),envois=all.filter(x=>x.envoye)
  const nl=recus.filter(x=>!x.lu).length,R=REG[reg]
  let ann=null;try{const r=await sb.rpc("appel_annuaire",{p_jeton:jeton});if(!r.error)ann=r.data||[]}catch{}
  if(!role){
