@@ -2,6 +2,7 @@
 // Tout reste dans le Supabase de BREK : fiches dans la base, pièces d'identité dans un dépôt privé.
 import {createClient} from "https://esm.sh/@supabase/supabase-js@2"
 import * as VOC from "/membre/vocal.js?v=20261227b"
+import * as PJ from "/membre/pj.js?v=20261227a"
 
 const SB_URL="https://arefkpzykkhfzoizsbap.supabase.co"
 const sb=createClient(SB_URL,"sb_publishable_qSyrtmo9Iijl7eakvc6UnA_7TyEbXC1")
@@ -326,7 +327,7 @@ const cibleNom=(c,ann)=>c.startsWith("m:")?(()=>{const r=(ann||[]).find(r=>Strin
 const recu=x=>`<article class="msg ${x.lu?"lu":"nouveau"}" data-mid="${x.id}"><div class="msg-h"><b>${esc(x.titre)}</b><small>${fdt(x.created_at)}</small></div>
  ${x.expediteur?`<p class="muted">De : ${esc(x.expediteur)}</p>`:""}<div class="msg-b">${para(x.corps)}<p class="msg-s">${esc(x.signe)}</p></div>
  <div class="actions">${x.lu?`<span class="muted">✓ Réception confirmée</span>`:`<button data-lu>Confirmer la réception</button>`}${x.envoye?"":`<button class="secondary" data-rep>↩️ Répondre</button>`}</div>
- <form class="msg-rep" hidden><label class="field">Votre réponse à ${esc((x.expediteur||"la Coordination nationale").split(" — ")[0])}<textarea name="corps" rows="5" placeholder="Écrivez votre réponse, ou enregistrez un message vocal"></textarea></label><div data-voc></div><p class="error" data-rerr role="alert"></p><div class="actions"><button>Envoyer la réponse</button><button type="button" class="secondary" data-rx>Annuler</button></div></form></article>`
+ <form class="msg-rep" hidden><label class="field">Votre réponse à ${esc((x.expediteur||"la Coordination nationale").split(" — ")[0])}<textarea name="corps" rows="5" placeholder="Écrivez votre réponse, ou enregistrez un message vocal"></textarea></label><div data-voc></div><div data-pj></div><p class="error" data-rerr role="alert"></p><div class="actions"><button>Envoyer la réponse</button><button type="button" class="secondary" data-rx>Annuler</button></div></form></article>`
 // Un message envoyé, avec le suivi des accusés de réception
 const suivi=(x,ann,del)=>`<article class="msg" data-mid="${x.id}"><div class="msg-h"><b>${esc(x.titre)}</b><small>${fdt(x.created_at)} · à : ${esc(cibleNom(x.cible,ann))}</small></div>
  ${x.expediteur?`<p class="muted">De : ${esc(x.expediteur)}</p>`:""}<div class="msg-b">${para(x.corps)}<p class="msg-s">${esc(x.signe)}</p></div>
@@ -338,16 +339,21 @@ const suivi=(x,ann,del)=>`<article class="msg" data-mid="${x.id}"><div class="ms
 const formMsg=(id,options,signe,bouton)=>`<form class="panel" id="${id}"><h2>Nouveau message</h2><div class="fields">
  <label class="field">Destinataire<select name="cible">${options}</select></label>
  <label class="field">Objet<input name="titre" maxlength="160" placeholder="Ex. Convocation — réunion de la Coordination nationale"></label>
- <label class="field">Message<textarea name="corps" rows="8" placeholder="Texte du message, ou enregistrez un message vocal ci-dessous"></textarea></label><div data-voc></div>
+ <label class="field">Message<textarea name="corps" rows="8" placeholder="Texte du message, ou enregistrez un message vocal ci-dessous"></textarea></label><div data-voc></div><div data-pj></div>
  ${signe!=null?`<label class="field">Signature<input name="signe" maxlength="160" value="${esc(signe)}"></label>`:""}</div>
  <p class="error" data-merr role="alert"></p><div class="actions"><button>${bouton}</button></div><div data-wa></div></form>`
 // Texte ou message vocal : au moins l'un des deux
 const VRECS=new WeakMap(),vrec=f=>{if(!f)return null;if(!VRECS.has(f))VRECS.set(f,VOC.recorder(f.querySelector("[data-voc]")));return VRECS.get(f)}
-const prepa=(f,titreDef)=>{const v=vrec(f)?.get()||null,corps=(f.corps?.value||"").trim(),titre=(f.titre?.value||"").trim()
- if(!corps&&!v)throw new Error("Écrivez un texte ou enregistrez un message vocal.")
- if(f.titre&&!titre&&!v)throw new Error("Indiquez l’objet du message.")
- return{v,titre:titre||titreDef||"Message vocal",corps:corps||"🎤 Message vocal ("+Math.floor(v.duree/60)+":"+String(v.duree%60).padStart(2,"0")+")"}}
-const vocEnv=async(jeton,id,v)=>{if(!v)return"";try{await VOC.joindre(sb,jeton,id,v);return""}catch(e){return" Le texte est parti, mais le message vocal n’a pas pu être envoyé : "+e.message}}
+const PJS=new WeakMap(),pjs=f=>{if(!f)return null;if(!PJS.has(f))PJS.set(f,PJ.trombone(f.querySelector("[data-pj]")));return PJS.get(f)}
+const prepa=(f,titreDef)=>{const v=vrec(f)?.get()||null,fs=pjs(f)?.get()||[],corps=(f.corps?.value||"").trim(),titre=(f.titre?.value||"").trim()
+ if(!corps&&!v&&!fs.length)throw new Error("Écrivez un texte, enregistrez un message vocal ou joignez un document.")
+ if(f.titre&&!titre&&!v&&!fs.length)throw new Error("Indiquez l’objet du message.")
+ const dv=v?"🎤 Message vocal ("+Math.floor(v.duree/60)+":"+String(v.duree%60).padStart(2,"0")+")":""
+ return{v,fs,titre:titre||titreDef||(v?"Message vocal":fs.length===1?fs[0].name:"Documents"),corps:corps||[dv,fs.length?"📎 "+fs.map(x=>x.name).join(", "):""].filter(Boolean).join("\n")}}
+const vocEnv=async(jeton,id,v,fs=[],er=null)=>{let w=""
+ if(v){try{await VOC.joindre(sb,jeton,id,v)}catch(e){w+=" Le message vocal n’a pas pu être envoyé : "+e.message+"."}}
+ if(fs.length){const r=await PJ.joindre(sb,jeton,id,fs,t=>{if(er)er.textContent=t});if(r.length)w+=" Pièces jointes non envoyées : "+r.join(" ; ")+"."}
+ if(er)er.textContent="";return w?"Le texte est parti."+w:""}
 // Fil de conversation : chaque réponse reçue s'affiche aussi sous le message auquel elle répond
 async function fils(box,jeton,recus){if(!box)return
  let rows=[];try{const r=await sb.rpc("membre_fils",{p_jeton:jeton});rows=r.data||[]}catch{return}
@@ -365,7 +371,7 @@ async function fils(box,jeton,recus){if(!box)return
   src.querySelectorAll("[data-goto]").forEach(b=>b.onclick=()=>{const a=box.querySelector(`article.msg.lu[data-mid="${b.dataset.goto}"],article.msg.nouveau[data-mid="${b.dataset.goto}"]`)
    if(!a)return;const pane=a.closest("[data-pane]");if(pane?.hidden)document.querySelector('.esp-tabs [data-p="msg"]')?.click()
    a.scrollIntoView({behavior:"smooth",block:"center"});a.querySelector("[data-rep]")?.click();a.classList.add("flash");setTimeout(()=>a.classList.remove("flash"),1800)})})}}
-const apres=async(box,jeton,recus)=>{await fils(box,jeton,recus);VOC.lecteurs(box,sb,jeton)}
+const apres=async(box,jeton,recus)=>{await fils(box,jeton,recus);VOC.lecteurs(box,sb,jeton);PJ.afficher(box,sb,jeton)}
 const optsCLR=(ann,top="")=>`${top}<option value="clr">Tous les CLR</option><option value="clr-centre">CLR Centre</option><option value="clr-nord">CLR Nord</option><option value="clr-sud">CLR Sud</option>
  ${(ann||[]).length?`<optgroup label="Une seule personne">${ann.map(r=>`<option value="m:${esc(r.id)}">${esc(r.prenom)} ${esc(r.nom)} — ${esc(r.fonction)}</option>`).join("")}</optgroup>`:""}`
 const destDe=(c,ann)=>(ann||[]).filter(r=>c.startsWith("m:")?String(r.id)===c.slice(2):c==="se"?isSE(r.fonction):c==="cn"?isCN(r.fonction):c==="coord"?isCoord(r.fonction):regOf(r.fonction)&&(c==="clr"||c==="clr-"+regOf(r.fonction)))
@@ -376,24 +382,24 @@ const bindLu=(box,jeton)=>box.querySelectorAll("[data-lu]").forEach(b=>b.onclick
  if(error){b.disabled=false;b.textContent="Réessayer";return}
  art.classList.replace("nouveau","lu");b.outerHTML=`<span class="muted">✓ Réception confirmée</span>`})
 const bindRep=(box,jeton)=>box.querySelectorAll("[data-rep]").forEach(b=>{const art=b.closest(".msg"),f=art.querySelector(".msg-rep");if(!f)return
- b.onclick=()=>{f.hidden=false;b.hidden=true;vrec(f);f.querySelector("textarea").focus()}
+ b.onclick=()=>{f.hidden=false;b.hidden=true;vrec(f);pjs(f);f.querySelector("textarea").focus()}
  f.querySelector("[data-rx]").onclick=()=>{f.hidden=true;b.hidden=false}
  f.onsubmit=async e=>{e.preventDefault();const btn=f.querySelector("button:not([type=button])"),er=f.querySelector("[data-rerr]");btn.disabled=true;er.textContent=""
   let d;try{d=prepa(f)}catch(x){btn.disabled=false;er.textContent=x.message;return}
   const {data:id,error}=await sb.rpc("membre_repondre",{p_jeton:jeton,p_message:Number(art.dataset.mid),p_corps:d.corps})
   if(error){btn.disabled=false;er.textContent="Envoi impossible : "+error.message;return}
-  const w=await vocEnv(jeton,id,d.v);btn.disabled=false
-  f.outerHTML=`<div class="panel success">✓ Réponse envoyée${d.v&&!w?" avec le message vocal":""}. Vous la retrouvez dans « Mes envois ».${w}</div>`;b.remove()}})
+  const w=await vocEnv(jeton,id,d.v,d.fs,er);btn.disabled=false
+  f.outerHTML=`<div class="panel success">✓ Réponse envoyée${(d.v||d.fs.length)&&!w?" avec "+[d.v?"le message vocal":"",d.fs.length?d.fs.length+" pièce"+(d.fs.length>1?"s jointes":" jointe"):""].filter(Boolean).join(" et "):""}. Vous la retrouvez dans « Mes envois ».${w}</div>`;b.remove()}})
 
 // Formulaire « Écrire » : au responsable concerné (même chaîne que les appels)
 const ecrire=(opts,role)=>formMsg("clrf",opts,null,"Envoyer").replace("Ex. Convocation — réunion de la Coordination nationale",role==="clr"?"Ex. Rapport mensuel — janvier":"Ex. Point de situation").replace("<h2>Nouveau message</h2>","<h2>✍️ Écrire</h2><p class=\"muted\">À votre responsable ou aux responsables avec qui vous travaillez : rapport, point de situation, question ou alerte.</p>")
 const optsPers=(ann,sauf=()=>false)=>{const a=(ann||[]).filter(r=>!sauf(r));return a.length?`<optgroup label="Une personne">${a.map(r=>`<option value="m:${esc(r.id)}">${esc(r.prenom)} ${esc(r.nom)} — ${esc(r.fonction)}</option>`).join("")}</optgroup>`:""}
 const mesEnvois=(envois,ann)=>envois.length?`<section class="panel"><h2>📤 Mes envois</h2>${envois.map(x=>suivi(x,ann,false)).join("")}</section>`:""
-function bindEcrire(jeton,recus){const f=document.getElementById("clrf");apres(document.getElementById("clr"),jeton,recus);if(f){vrec(f)};if(f)f.onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(f).entries()),btn=f.querySelector("button:not([type=button])"),er=f.querySelector("[data-merr]")
+function bindEcrire(jeton,recus){const f=document.getElementById("clrf");apres(document.getElementById("clr"),jeton,recus);if(f){vrec(f);pjs(f)};if(f)f.onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(f).entries()),btn=f.querySelector("button:not([type=button])"),er=f.querySelector("[data-merr]")
   let p;try{p=prepa(f)}catch(x){er.textContent=x.message;return}
   btn.disabled=true;const {data:id,error}=await sb.rpc("membre_envoyer",{p_jeton:jeton,p_cible:d.cible,p_titre:p.titre,p_corps:p.corps})
   if(error){btn.disabled=false;er.textContent="Envoi impossible : "+error.message;return}
-  const w=await vocEnv(jeton,id,p.v);btn.disabled=false;if(w){er.textContent=w;return}
+  const w=await vocEnv(jeton,id,p.v,p.fs,er);btn.disabled=false;if(w){er.textContent=w;return}
   espaceCLR(jeton)}}
 // Notifications sur le téléphone (OneSignal) : le téléphone est enregistré sous un identifiant secret donné par la base
 const OS_APP="b3b391f3-132b-4477-9efb-f941226f22fd";let osReady=null
@@ -445,12 +451,12 @@ async function espaceCLR(jeton){
   bindLu(box,jeton);bindRep(box,jeton);tabsAppels(box,jeton,role)
   const lire=async()=>{const s=document.getElementById("sesent"),{data,error}=await sb.rpc("se_suivi",{p_jeton:jeton})
    s.innerHTML=error?`<p class="error">${esc(error.message)}</p>`:!(data||[]).length?`<p class="muted">Aucun message envoyé.</p>`:data.map(x=>suivi(x,ann,false)).join("");apres(box,jeton,recus)}
-  const f=document.getElementById("sef");vrec(f);f.onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(f).entries()),btn=f.querySelector("button:not([type=button])"),er=f.querySelector("[data-merr]")
+  const f=document.getElementById("sef");vrec(f);pjs(f);f.onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(f).entries()),btn=f.querySelector("button:not([type=button])"),er=f.querySelector("[data-merr]")
    let p;try{p=prepa(f)}catch(x){er.textContent=x.message;return}
    btn.disabled=true;const {data:id,error}=await sb.rpc("membre_envoyer",{p_jeton:jeton,p_cible:d.cible,p_titre:p.titre,p_corps:p.corps,p_signe:d.signe})
    if(error){btn.disabled=false;er.textContent="Envoi impossible : "+error.message;return}
-   const w=await vocEnv(jeton,id,p.v);btn.disabled=false
-   er.textContent=w;f.querySelector("[data-wa]").innerHTML=waBox(destDe(d.cible,ann),r=>r.telephone);f.titre.value="";f.corps.value="";vrec(f).reset();lire()}
+   const w=await vocEnv(jeton,id,p.v,p.fs,er);btn.disabled=false
+   er.textContent=w;f.querySelector("[data-wa]").innerHTML=waBox(destDe(d.cible,ann),r=>r.telephone);f.titre.value="";f.corps.value="";vrec(f).reset();pjs(f).reset();lire()}
   return lire()}
  const fx=data[0].fonction
  box.innerHTML=`${role==="cn"?`<section class="panel clr-poste"><div class="eyebrow">Mon poste</div><h2>${esc(fx)}</h2>
