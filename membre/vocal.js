@@ -46,10 +46,10 @@ export async function joindre(sb,jeton,id,v){if(!v||!id)return
 export async function lecteurs(box,sb,jeton){if(!box)return
  let rows=[];try{const r=await sb.rpc("membre_vocaux",{p_jeton:jeton});rows=r.data||[]}catch{return}
  const dur=new Map(rows.map(r=>[String(r.message_id),r.duree]))
- box.querySelectorAll(".msg[data-mid]").forEach(art=>{const id=art.dataset.mid;if(!dur.has(id)||art.querySelector(".voc-play"))return
+ box.querySelectorAll(".msg[data-mid]").forEach(art=>{const id=art.dataset.mid;const mb=art.querySelector(":scope > .msg-b");if(!dur.has(id)||!mb||mb.querySelector(":scope > .voc-play"))return
   const w=document.createElement("div");w.className="voc-play"
   w.innerHTML=`<button type="button" class="secondary">▶️ Écouter le message vocal${dur.get(id)?` (${mmss(dur.get(id))})`:""}</button>`
-  art.querySelector(".msg-b")?.prepend(w)
+  mb.prepend(w)
   w.querySelector("button").onclick=async e=>{const b=e.currentTarget;b.disabled=true;b.textContent="Chargement…"
    const {data,error}=await sb.rpc("membre_vocal",{p_jeton:jeton,p_message:Number(id)})
    if(error||!data?.data){b.disabled=false;b.textContent="Réessayer d’écouter";return}

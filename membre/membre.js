@@ -1,7 +1,7 @@
 // BREK-AYITI · Espace membre (inscription sur invitation, suivi, carte, administration)
 // Tout reste dans le Supabase de BREK : fiches dans la base, pièces d'identité dans un dépôt privé.
 import {createClient} from "https://esm.sh/@supabase/supabase-js@2"
-import * as VOC from "/membre/vocal.js?v=20261227a"
+import * as VOC from "/membre/vocal.js?v=20261227b"
 
 const SB_URL="https://arefkpzykkhfzoizsbap.supabase.co"
 const sb=createClient(SB_URL,"sb_publishable_qSyrtmo9Iijl7eakvc6UnA_7TyEbXC1")
@@ -348,6 +348,24 @@ const prepa=(f,titreDef)=>{const v=vrec(f)?.get()||null,corps=(f.corps?.value||"
  if(f.titre&&!titre&&!v)throw new Error("Indiquez l’objet du message.")
  return{v,titre:titre||titreDef||"Message vocal",corps:corps||"🎤 Message vocal ("+Math.floor(v.duree/60)+":"+String(v.duree%60).padStart(2,"0")+")"}}
 const vocEnv=async(jeton,id,v)=>{if(!v)return"";try{await VOC.joindre(sb,jeton,id,v);return""}catch(e){return" Le texte est parti, mais le message vocal n’a pas pu être envoyé : "+e.message}}
+// Fil de conversation : chaque réponse reçue s'affiche aussi sous le message auquel elle répond
+async function fils(box,jeton,recus){if(!box)return
+ let rows=[];try{const r=await sb.rpc("membre_fils",{p_jeton:jeton});rows=r.data||[]}catch{return}
+ const par=new Map(rows.map(r=>[String(r.id),String(r.parent_id)])),byId=new Map((recus||[]).map(x=>[String(x.id),x]))
+ const titreDe=id=>box.querySelector(`.msg[data-mid="${id}"] .msg-h b`)?.textContent
+ const groupes=new Map()
+ for(const x of recus||[]){const p=par.get(String(x.id));if(!p)continue;(groupes.get(p)||groupes.set(p,[]).get(p)).push(x)
+  const art=box.querySelector(`article.msg.lu[data-mid="${x.id}"],article.msg.nouveau[data-mid="${x.id}"]`),t=titreDe(p)
+  if(art&&t&&!art.querySelector(".fil-tag"))art.querySelector(".msg-h").insertAdjacentHTML("afterend",`<p class="fil-tag">↩️ Réponse à votre message « ${esc(t)} »</p>`)}
+ for(const [p,rs] of groupes){box.querySelectorAll(`article.msg[data-mid="${p}"]:not(.lu):not(.nouveau)`).forEach(src=>{src.querySelector(":scope > .fil")?.remove()
+  const nv=rs.filter(x=>!x.lu).length
+  src.insertAdjacentHTML("beforeend",`<details class="fil" open><summary>💬 ${rs.length} réponse${rs.length>1?"s":""}${nv?` · <b>${nv} nouvelle${nv>1?"s":""}</b>`:""}</summary>
+   ${rs.slice().sort((a,b)=>new Date(a.created_at)-new Date(b.created_at)).map(x=>`<div class="msg fil-m ${x.lu?"":"nouveau"}" data-mid="${x.id}"><div class="msg-h"><b>${esc((x.expediteur||"").split(" — ")[0]||"Réponse")}</b><small>${fdt(x.created_at)}</small></div>
+    <div class="msg-b">${para(x.corps)}</div><div class="actions"><button type="button" class="secondary" data-goto="${x.id}">↩️ Répondre</button></div></div>`).join("")}</details>`)
+  src.querySelectorAll("[data-goto]").forEach(b=>b.onclick=()=>{const a=box.querySelector(`article.msg.lu[data-mid="${b.dataset.goto}"],article.msg.nouveau[data-mid="${b.dataset.goto}"]`)
+   if(!a)return;const pane=a.closest("[data-pane]");if(pane?.hidden)document.querySelector('.esp-tabs [data-p="msg"]')?.click()
+   a.scrollIntoView({behavior:"smooth",block:"center"});a.querySelector("[data-rep]")?.click();a.classList.add("flash");setTimeout(()=>a.classList.remove("flash"),1800)})})}}
+const apres=async(box,jeton,recus)=>{await fils(box,jeton,recus);VOC.lecteurs(box,sb,jeton)}
 const optsCLR=(ann,top="")=>`${top}<option value="clr">Tous les CLR</option><option value="clr-centre">CLR Centre</option><option value="clr-nord">CLR Nord</option><option value="clr-sud">CLR Sud</option>
  ${(ann||[]).length?`<optgroup label="Une seule personne">${ann.map(r=>`<option value="m:${esc(r.id)}">${esc(r.prenom)} ${esc(r.nom)} — ${esc(r.fonction)}</option>`).join("")}</optgroup>`:""}`
 const destDe=(c,ann)=>(ann||[]).filter(r=>c.startsWith("m:")?String(r.id)===c.slice(2):c==="se"?isSE(r.fonction):c==="cn"?isCN(r.fonction):c==="coord"?isCoord(r.fonction):regOf(r.fonction)&&(c==="clr"||c==="clr-"+regOf(r.fonction)))
@@ -371,7 +389,7 @@ const bindRep=(box,jeton)=>box.querySelectorAll("[data-rep]").forEach(b=>{const 
 const ecrire=(opts,role)=>formMsg("clrf",opts,null,"Envoyer").replace("Ex. Convocation — réunion de la Coordination nationale",role==="clr"?"Ex. Rapport mensuel — janvier":"Ex. Point de situation").replace("<h2>Nouveau message</h2>","<h2>✍️ Écrire</h2><p class=\"muted\">À votre responsable ou aux responsables avec qui vous travaillez : rapport, point de situation, question ou alerte.</p>")
 const optsPers=(ann,sauf=()=>false)=>{const a=(ann||[]).filter(r=>!sauf(r));return a.length?`<optgroup label="Une personne">${a.map(r=>`<option value="m:${esc(r.id)}">${esc(r.prenom)} ${esc(r.nom)} — ${esc(r.fonction)}</option>`).join("")}</optgroup>`:""}
 const mesEnvois=(envois,ann)=>envois.length?`<section class="panel"><h2>📤 Mes envois</h2>${envois.map(x=>suivi(x,ann,false)).join("")}</section>`:""
-function bindEcrire(jeton){const f=document.getElementById("clrf");VOC.lecteurs(document.getElementById("clr"),sb,jeton);if(f){vrec(f)};if(f)f.onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(f).entries()),btn=f.querySelector("button:not([type=button])"),er=f.querySelector("[data-merr]")
+function bindEcrire(jeton,recus){const f=document.getElementById("clrf");apres(document.getElementById("clr"),jeton,recus);if(f){vrec(f)};if(f)f.onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(f).entries()),btn=f.querySelector("button:not([type=button])"),er=f.querySelector("[data-merr]")
   let p;try{p=prepa(f)}catch(x){er.textContent=x.message;return}
   btn.disabled=true;const {data:id,error}=await sb.rpc("membre_envoyer",{p_jeton:jeton,p_cible:d.cible,p_titre:p.titre,p_corps:p.corps})
   if(error){btn.disabled=false;er.textContent="Envoi impossible : "+error.message;return}
@@ -412,7 +430,7 @@ async function espaceCLR(jeton){
   if(ann){box.innerHTML=`<section class="panel clr-poste"><div class="eyebrow">Mon poste</div><h2>${esc(data[0].fonction||"")}</h2><p>Vous écrivez et vous téléphonez aux responsables avec qui vous travaillez directement dans la chaîne de BREK-AYITI.</p></section>
    <section class="panel clr-msg"><h2>📬 Messages reçus ${nl?`<span class="pill">${nl} nouveau${nl>1?"x":""}</span>`:""}</h2>${recus.length?recus.map(recu).join(""):`<p class="muted">Aucun message pour le moment.</p>`}</section>
    ${ann.length?ecrire(optsPers(ann),role):`<p class="muted">Aucun responsable joignable pour le moment : votre responsable n’a pas encore sa fonction dans le système.</p>`}${mesEnvois(envois,ann)}`
-   bindLu(box,jeton);bindRep(box,jeton);bindEcrire(jeton);return tabsAppels(box,jeton,"appel")}
+   bindLu(box,jeton);bindRep(box,jeton);bindEcrire(jeton,recus);return tabsAppels(box,jeton,"appel")}
   if(!recus.length)return}
  const boite=(titre,vide)=>`<section class="panel clr-msg"><h2>${titre} ${nl?`<span class="pill">${nl} nouveau${nl>1?"x":""}</span>`:""}</h2>
   ${!recus.length?`<p class="muted">${vide}</p>`:recus.map(recu).join("")}</section>`
@@ -426,8 +444,8 @@ async function espaceCLR(jeton){
    <section class="panel"><h2>📤 Messages envoyés</h2><div id="sesent"><p>Chargement…</p></div></section>`
   bindLu(box,jeton);bindRep(box,jeton);tabsAppels(box,jeton,role)
   const lire=async()=>{const s=document.getElementById("sesent"),{data,error}=await sb.rpc("se_suivi",{p_jeton:jeton})
-   s.innerHTML=error?`<p class="error">${esc(error.message)}</p>`:!(data||[]).length?`<p class="muted">Aucun message envoyé.</p>`:data.map(x=>suivi(x,ann,false)).join("");VOC.lecteurs(s,sb,jeton)}
-  const f=document.getElementById("sef");vrec(f);VOC.lecteurs(box,sb,jeton);f.onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(f).entries()),btn=f.querySelector("button:not([type=button])"),er=f.querySelector("[data-merr]")
+   s.innerHTML=error?`<p class="error">${esc(error.message)}</p>`:!(data||[]).length?`<p class="muted">Aucun message envoyé.</p>`:data.map(x=>suivi(x,ann,false)).join("");apres(box,jeton,recus)}
+  const f=document.getElementById("sef");vrec(f);f.onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(f).entries()),btn=f.querySelector("button:not([type=button])"),er=f.querySelector("[data-merr]")
    let p;try{p=prepa(f)}catch(x){er.textContent=x.message;return}
    btn.disabled=true;const {data:id,error}=await sb.rpc("membre_envoyer",{p_jeton:jeton,p_cible:d.cible,p_titre:p.titre,p_corps:p.corps,p_signe:d.signe})
    if(error){btn.disabled=false;er.textContent="Envoi impossible : "+error.message;return}
@@ -448,7 +466,7 @@ async function espaceCLR(jeton){
   ${boite("📬 Messages officiels de la Coordination nationale","Aucun message pour le moment. Les messages officiels du Coordonnateur national, transmis par le Secrétaire exécutif, apparaîtront ici.")}
   ${role==="clr"||role==="cn"?ecrire(`<option value="se">Secrétaire exécutif</option><option value="coord">Coordonnateur national</option>`+optsPers(ann,r=>isSE(r.fonction)||isCoord(r.fonction)),role)+mesEnvois(envois,ann):""}`
  bindLu(box,jeton);bindRep(box,jeton);tabsAppels(box,jeton,role)
- bindEcrire(jeton)
+ bindEcrire(jeton,recus)
 }
 
 /* ---------- Carte numérique : à présenter sur le téléphone, sans impression ---------- */
