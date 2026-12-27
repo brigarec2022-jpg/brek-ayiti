@@ -320,7 +320,7 @@ const waNum=t=>{let d=String(t||"").replace(/\D/g,"");if(d.length===8)d="509"+d;
 const regOf=f=>{const l=String(f||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();if(!/liaison regionale|^\s*(clr|klr)\b/.test(l))return null;return /centre/.test(l)?"centre":/nord/.test(l)?"nord":/sud/.test(l)?"sud":"clr"}
 const nrm=f=>String(f||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()
 const isCoord=f=>/coordonnateur national/.test(nrm(f))&&!/adjoint/.test(nrm(f))
-const isCN=f=>!isCoord(f)&&(/coordonnateur national|secretaire executif|tresorier|porte.parole|conseiller|filiale/.test(nrm(f))||!!regOf(f))
+const isCN=f=>!isCoord(f)&&!/departementale?|communale?|d.arrondissement/.test(nrm(f))&&(/coordonnateur national|secretaire executif|tresorier|porte.parole|conseiller|filiale/.test(nrm(f))||!!regOf(f))
 const isSE=f=>{const l=String(f||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();return /secretaire executif/.test(l)&&!/adjoint/.test(l)}
 const cibleNom=(c,ann)=>c.startsWith("m:")?(()=>{const r=(ann||[]).find(r=>String(r.id)===c.slice(2));return r?`${r.prenom} ${r.nom}`:"Une personne"})():CIBLE[c]||c
 // Un message reçu (avec accusé de réception)
@@ -488,7 +488,7 @@ async function espaceCLR(jeton){
   <ul class="clr-dl"><li><b>Rapport d’activité écrit</b> — chaque mois, avant le 5, au Secrétaire exécutif</li>
   <li><b>Point de situation</b> — chaque semaine, sur Rezo BREK</li><li><b>Plan d’action régional</b> — dans les 30 jours après la nomination, puis chaque trimestre</li>
   <li><b>Alerte urgente</b> — immédiatement, au Coordonnateur national et au Secrétaire exécutif</li></ul>
-  <div class="actions"><a class="btn-file" href="/membre/clr/tdr.html">📄 Mes termes de référence</a></div></section>`:""}
+  <div class="actions"><a class="btn-file" href="/membre/clr/tdr.html">📄 Mes termes de référence</a><a class="btn-file" href="/membre/coordinations/postes.html">📄 Les 7 postes d’une coordination</a><a class="btn-file" href="/structure/coordinations/">🗺️ Carte des 15 coordinations</a></div></section>`:""}
   ${boite("📬 Messages officiels de la Coordination nationale","Aucun message pour le moment. Les messages officiels du Coordonnateur national, transmis par le Secrétaire exécutif, apparaîtront ici.")}
   ${role==="clr"||role==="cn"?ecrire(`<option value="se">Secrétaire exécutif</option><option value="coord">Coordonnateur national</option>`+optsPers(ann,r=>isSE(r.fonction)||isCoord(r.fonction)),role)+mesEnvois(envois,ann):""}`
  bindLu(box,jeton);bindRep(box,jeton);tabsAppels(box,jeton,role)
@@ -541,7 +541,21 @@ function structure(rows){const v=rows.filter(r=>r.statut==="valide"&&r.fonction)
  <table class="rz-table st-table"><thead><tr><th>Niveau</th><th>Pourvus</th><th>Prévus</th></tr></thead><tbody>${L.map(([n,k,t,d])=>{const c=by(k).length
   return `<tr><th>${n}<br><small class="muted">${d}</small></th><td><b>${c}</b>${t?`<span class="rz-prog"><i style="--w:${Math.min(100,Math.round(c/t*100))}%"></i></span>`:""}</td><td>${t??"—"}</td></tr>`}).join("")}
  <tr><th>Diaspora — coordinations par pays<br><small class="muted">${pays.length?esc(pays.join(", ")):"aucun pays encore"}</small></th><td><b>${by("pays").length}</b></td><td>selon les pays</td></tr></tbody></table>
- ${by("cd").length?`<p class="muted">Départements couverts par un CD : ${esc([...new Set(by("cd").map(r=>r.departement))].join(", "))}</p>`:""}</section>`}
+ ${postesQuota(v)}</section>`}
+// 7 postes par coordination et quota d'au moins 30 % de femmes (au moins 3 femmes sur 7)
+const COORDS={"Ouest":["Ouest 1","Ouest 2"],"Nord":["Nord 1","Nord 2"],"Centre":["Haut-Plateau","Bas-Plateau"],"Sud":["Sud 1","Sud 2"],"Artibonite":["Haut-Artibonite","Bas-Artibonite"],"Grand'Anse":["Grand'Anse"],"Nippes":["Nippes"],"Sud-Est":["Sud-Est"],"Nord-Est":["Nord-Est"],"Nord-Ouest":["Nord-Ouest"]}
+const fem=r=>/^f/i.test(r.sexe||"")
+const coordDe=r=>{const l=nrm(r.fonction).replace(/[^a-z0-9]/g,"");for(const c of COORDS[r.departement]||[])if(COORDS[r.departement].length>1&&l.includes(nrm(c).replace(/[^a-z0-9]/g,"")))return c;return (COORDS[r.departement]||[]).length===1?COORDS[r.departement][0]:(r.departement?r.departement+" (à préciser)":"?")}
+function postesQuota(v){const cd=v.filter(r=>niveau(r.fonction)==="cd"),com=v.filter(r=>niveau(r.fonction)==="com")
+ const ligne=(nom,l)=>{const f=l.filter(fem).length,ok=f>=3;return `<tr><th>${esc(nom)}</th><td><b>${l.length}</b>/7</td><td><span class="status ${l.length?ok?"valide":"refuse":"en_attente"}">Femmes : ${f}${l.length?ok?" ✓":" — quota non atteint":""}</span></td></tr>`}
+ const parC={};for(const r of cd)(parC[coordDe(r)]=parC[coordDe(r)]||[]).push(r)
+ const tous=[...Object.values(COORDS).flat()],extra=Object.keys(parC).filter(k=>!tous.includes(k))
+ const parCom={};for(const r of com){const k=(r.fonction.split(/—/)[1]||r.commune||"?").trim();(parCom[k]=parCom[k]||[]).push(r)}
+ const cc=Object.entries(parCom),ccOk=cc.filter(([,l])=>l.filter(fem).length>=3).length
+ return `<h3>Coordinations départementales : 7 postes et quota de femmes</h3>
+ <p class="muted">Chaque coordination compte 7 postes, dont au moins 3 femmes (quota constitutionnel d’au moins 30 %). <a href="/membre/coordinations/postes.html" target="_blank">📄 Les 7 postes</a></p>
+ <table class="rz-table st-table"><thead><tr><th>Coordination</th><th>Postes</th><th>Quota</th></tr></thead><tbody>${[...tous,...extra].map(c=>ligne(c,parC[c]||[])).join("")}</tbody></table>
+ <p class="muted">Coordinations communales : ${cc.length} avec au moins un poste pourvu · ${ccOk} respectent le quota de 3 femmes sur 7.</p>`}
 const TABS=tab=>[["en_attente","En attente"],["valide","Validés"],["rejete","Refusés"],["tous","Tous"],["reseau","Réseau"],["messages","Messages CN"],["kes","Solidarite"]].map(([k,l])=>`<button class="${tab===k?"":"secondary"}" data-tab="${k}">${l}</button>`).join("")
 async function viewMessages(tab,render){
  app.innerHTML=`<div class="eyebrow">Administration</div><h1>Messages officiels de la Coordination nationale</h1>
