@@ -313,7 +313,7 @@ async function viewStatus(jeton,fresh=false){
  document.getElementById("redo")?.addEventListener("click",()=>viewForm({redo:m,jeton}))
  const c=document.getElementById("badge")
  try{const {data:fx}=await sb.rpc("membre_fonction",{p_jeton:jeton});if(fx)m.fonction=fx}catch{}
- if(m.statut==="valide")import("/membre/bienvenue.js?v=20261228a").then(B=>{B.auto(m);app.querySelector('[data-k="bvn"]')?.addEventListener("click",()=>B.revoir(m))}).catch(()=>{})
+ if(m.statut==="valide")import("/membre/bienvenue.js?v=20261228b").then(B=>{B.auto(m);app.querySelector('[data-k="bvn"]')?.addEventListener("click",()=>B.revoir(m))}).catch(()=>{})
  document.getElementById("digi")?.addEventListener("click",()=>showDigital(m))
  if(m.statut==="valide"&&qs.get("carte"))showDigital(m)
  if(c){const draw=()=>drawBadge(c,m);window.qrcode?draw():window.addEventListener("load",draw)

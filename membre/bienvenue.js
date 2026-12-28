@@ -58,15 +58,20 @@ function montrer(m,st){
  document.querySelector(".bv-ov")?.remove()
  const c=contenu(m,st),ov=document.createElement("div");ov.className="bv-ov";ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");ov.setAttribute("aria-label",c.h)
  ov.innerHTML=`<canvas class="bv-cf"></canvas><div class="bv-box"><button type="button" class="bv-x" aria-label="Fermer">×</button>
-  <div class="bv-scene">${BOUTEILLE}<span class="bv-pop">POP!</span><i class="bv-bul"></i><i class="bv-bul"></i><i class="bv-bul"></i><i class="bv-bul"></i><i class="bv-bul"></i></div>
+  <button type="button" class="bv-son" aria-label="Mizik" hidden>🔊</button><div class="bv-scene">${BOUTEILLE}<span class="bv-pop">POP!</span><i class="bv-bul"></i><i class="bv-bul"></i><i class="bv-bul"></i><i class="bv-bul"></i><i class="bv-bul"></i></div>
   <div class="bv-eye">🍾 ${c.eye}</div><h2>${c.h}</h2><h3>${c.h2}</h3><p class="bv-ht">${c.ht}</p><p class="bv-fr">${c.fr}</p>${c.cta}
   <p class="bv-sig">— Kowòdinasyon nasyonal BREK-AYITI · Ayiti dabò, Ayiti toujou!</p></div>`
  document.body.appendChild(ov);document.body.classList.add("bv-lock")
  let stop=()=>{};requestAnimationFrame(()=>{ov.classList.add("on");setTimeout(()=>{stop=confettis(ov.querySelector(".bv-cf"))},650)})
- const fermer=()=>{marque(m,st);stop();ov.classList.remove("on");document.body.classList.remove("bv-lock");setTimeout(()=>ov.remove(),300)}
+ const au=new Audio("/membre/bienvenue.mp3?v=1");au.volume=.85;const son=ov.querySelector(".bv-son")
+ const maj=()=>{son.hidden=false;son.textContent=au.paused?"🔊 Mizik":"🔇";son.classList.toggle("off",!au.paused)}
+ au.play().then(maj).catch(maj);au.onended=maj
+ son.onclick=e=>{e.stopPropagation();au.paused?au.play().then(maj).catch(()=>{}):(au.pause(),maj())}
+ const coupe=()=>{const v0=au.volume;let i=0;const t=setInterval(()=>{i++;au.volume=Math.max(0,v0*(1-i/10));if(i>=10){clearInterval(t);au.pause()}},40)}
+ const fermer=()=>{marque(m,st);stop();coupe();ov.classList.remove("on");document.body.classList.remove("bv-lock");setTimeout(()=>ov.remove(),300)}
  ov.querySelector(".bv-x").onclick=fermer;ov.addEventListener("click",e=>{if(e.target===ov)fermer()})
  document.addEventListener("keydown",function esc_(e){if(e.key==="Escape"){fermer();document.removeEventListener("keydown",esc_)}})
- ov.querySelector("[data-bv-form]")?.addEventListener("click",e=>{e.preventDefault();marque(m,st);if(location.hash==="#formation")location.reload();else location.hash="#formation"})
+ ov.querySelector("[data-bv-form]")?.addEventListener("click",e=>{e.preventDefault();marque(m,st);coupe();if(location.hash==="#formation")location.reload();else location.hash="#formation"})
  ov.querySelector("[data-bv-inv]")?.addEventListener("click",e=>{e.preventDefault();fermer();setTimeout(()=>document.querySelector(".invite")?.scrollIntoView({behavior:"smooth"}),320)})}
 const etapeFx=m=>"fx:"+nrm(m.fonction).replace(/[^a-z0-9]+/g,"-").slice(0,60)
 export function auto(m){if(m.statut!=="valide")return

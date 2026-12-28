@@ -247,3 +247,5 @@ h1{font-size:clamp(28px,6vw,44px);margin:8px 0 10px;color:#2a1d14}
 @keyframes bvBul{0%{opacity:0;transform:translateY(0)}20%{opacity:.9}100%{opacity:0;transform:translateY(-110px)}}
 @keyframes bvPulse{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 @media (prefers-reduced-motion:reduce){.bv-btl,.bv-bouchon,.bv-mousse,.bv-pop,.bv-bul,.bv-cta{animation:none}.bv-mousse,.bv-pop{opacity:1;transform:translateX(-50%)}}
+.bv-son{position:absolute;top:10px;left:12px;z-index:3;background:#b3121f!important;border:0!important;color:#fff!important;border-radius:999px;padding:6px 12px;font-weight:800;font-size:.9em;animation:bvPulse 1.6s ease-in-out infinite}
+.bv-son.off{background:#0000001a!important;color:#1a1a1a!important;animation:none;padding:6px 10px}
