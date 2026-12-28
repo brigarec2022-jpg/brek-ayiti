@@ -2,8 +2,8 @@
 // Pour un nouvel éditorial (label/btn facultatifs) : remplacer simplement l'objet ED ci-dessous (il remplace l'éditorial précédent).
 (()=>{const ED={href:'/news/cuba-rupture-washington/',image:'/news/cuba-rupture-washington/partage.jpg',date:'28.12.2026',
 title:'Cuba rompt avec Washington : BREK-AYITI condamne la frappe contre La Havane',
-intro:"Après la frappe américaine contre le port de La Havane, Cuba rompt ses relations diplomatiques avec les États-Unis. BREK-AYITI condamne tout recours à la force contre un État souverain et exige que la Caraïbe reste une zone de paix.",
-introHt:'Apre frap ameriken an sou pò Lavàn, Kiba kase relasyon diplomatik li ak Etazini. BREK-AYITI kondane tout fòs yo itilize kont yon Leta souvren e li mande pou Karayib la rete yon zòn lapè.',
+intro:"Après la frappe étatsunienne contre le port de La Havane, Cuba rompt ses relations diplomatiques avec les États-Unis. BREK-AYITI condamne tout recours à la force contre un État souverain et exige que la Caraïbe reste une zone de paix.",
+introHt:'Apre frap etazinyen an sou pò Lavàn, Kiba kase relasyon diplomatik li ak Etazini. BREK-AYITI kondane tout fòs yo itilize kont yon Leta souvren e li mande pou Karayib la rete yon zòn lapè.',
 label:'POSITION · INTERNATIONAL',labelHt:'POZISYON · ENTÈNASYONAL',btn:'Lire la position',btnHt:'Li pozisyon an',
 alt:'Cuba et les États-Unis : relations diplomatiques rompues'};
 const TRS=[{href:'/news/liste-preliminaire-19-candidats/',image:'/news/liste-preliminaire-19-candidats/partage.jpg',kick:'DERNIÈRE HEURE · ÉLECTIONS 2027',kickHt:'DÈNYE LÈ · ELEKSYON 2027',title:'Présidentielle : 19 candidats agréés, les sanctionnés hors de la liste',by:'BREK-AYITI',cta:'Lire l’article',ctaHt:'Li atik la'},
