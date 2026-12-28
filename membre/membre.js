@@ -75,9 +75,12 @@ function studio(root,onChange){
    <button type="button" class="secondary" data-move="1,0" aria-label="Déplacer le béret à droite">➡️</button>
    <button type="button" class="secondary" data-move="0,1" aria-label="Descendre le béret">⬇️ Descendre</button></div>
    <small>Maintenez le bouton appuyé pour aller plus vite.</small></div>
-  <label class="field">Taille du béret<input type="range" min="0.35" max="1.4" step="0.01" value="${st.bw}" data-k="bw"></label>
+  <div class="field">Taille du béret<div class="pad taille">
+   <button type="button" class="secondary" data-size="-1" aria-label="Rapetisser le béret">➖ Plus petit</button>
+   <button type="button" class="secondary" data-size="1" aria-label="Agrandir le béret">➕ Plus grand</button></div>
+   <input type="range" min="0.12" max="1.4" step="0.01" value="${st.bw}" data-k="bw" aria-label="Taille du béret"></div>
   <label class="field">Inclinaison du béret<input type="range" min="-35" max="35" step="1" value="0" data-k="rot"></label>
-  <label class="field">Zoom de la photo<input type="range" min="1" max="2.5" step="0.01" value="1" data-k="zoom"></label>
+  <label class="field">Zoom de la photo<input type="range" min="0.5" max="2.5" step="0.01" value="1" data-k="zoom"></label>
   <p class="muted">Glissez le béret avec le doigt pour le poser sur la tête. Glissez avec deux doigts, ou en dehors du béret, pour déplacer la photo.</p></div></div>`
  const c=root.querySelector("canvas"),x=c.getContext("2d")
  const draw=()=>{x.fillStyle="#efe3c7";x.fillRect(0,0,S,S);const im=st.img;if(!im)return
@@ -92,6 +95,12 @@ function studio(root,onChange){
   const step=()=>{st.bx=Math.min(1,Math.max(0,st.bx+dx*.01));st.by=Math.min(1,Math.max(-.15,st.by+dy*.01));draw()}
   const stop=()=>{clearTimeout(t);clearInterval(t);t=null}
   b.addEventListener("pointerdown",e=>{e.preventDefault();stop();step();t=setTimeout(()=>{t=setInterval(step,60)},350)})
+  for(const ev of ["pointerup","pointerleave","pointercancel"])b.addEventListener(ev,stop)
+  b.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();step()}})})
+ root.querySelectorAll("[data-size]").forEach(b=>{const d=+b.dataset.size,r=root.querySelector('[data-k="bw"]');let t=null
+  const step=()=>{st.bw=Math.min(1.4,Math.max(.12,+(st.bw*(1+d*.04)).toFixed(3)));r.value=st.bw;draw()}
+  const stop=()=>{clearTimeout(t);clearInterval(t);t=null}
+  b.addEventListener("pointerdown",e=>{e.preventDefault();stop();step();t=setTimeout(()=>{t=setInterval(step,70)},350)})
   for(const ev of ["pointerup","pointerleave","pointercancel"])b.addEventListener(ev,stop)
   b.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();step()}})})
  let drag=null
