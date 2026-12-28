@@ -2346,8 +2346,10 @@
     if(location.hash==="#tes-mire" || t<closeUntil || haitiHour(t)<MIRE_FEN) return {item:MIREITEM, off:0, label:"RTV BREK · Fin des programmes", mire:true};
     if(FILL.on && haitiHour(t)<12){ /* desen anime: maten sèlman */ var fi=fillItem(t); if(fi) return {item:fi, off:0, label:fi.label, yt:true}; }
     if(t>=LOOP_FROM){
-      var pos=((t-EPOCH)/1000)%LOOPDUR;
-      for(var k=0;k<LOOP.length;k++){ if(pos<LOOP[k].dur) return {item:LOOP[k], off:pos, label:(LOOP[k]===GEN?"RTV BREK":"SANSIBILIZASYON BREK")+" · "+LOOP[k].title}; pos-=LOOP[k].dur; }
+      /* Chak spot pase poukont li: apre chak spot, kat « À suivre » la (PROG_SEC) separe l ak pwochen an — menm bagay pou tout moun */
+      var pos=((t-EPOCH)/1000)%(LOOPDUR+LOOP.length*PROG_SEC);
+      for(var k=0;k<LOOP.length;k++){ if(pos<LOOP[k].dur) return {item:LOOP[k], off:pos, label:(LOOP[k]===GEN?"RTV BREK":"SANSIBILIZASYON BREK")+" · "+LOOP[k].title}; pos-=LOOP[k].dur;
+        if(pos<PROG_SEC){ if(progUntil<t) progUntil=t+(PROG_SEC-pos)*1000; return {item:PROGITEM, off:0, label:"RTV BREK · À suivre", prog:true}; } pos-=PROG_SEC; }
     }
     return null;
   }
