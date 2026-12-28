@@ -444,7 +444,7 @@ function tabsAppels(box,jeton,role){if(!role)return
  import("/membre/reunion.js?v=20261227b").then(m=>{reuOn=m.init(ru,jeton,sb,role,REGION)}).catch(e=>{ru.innerHTML=`<p class="error">Réunions indisponibles : ${esc(e.message)}</p>`})
  if(location.hash==="#appels")bar.querySelector('[data-p="call"]').click()
  if(formOn)formOn.stop()
- import("/membre/formation.js?v=20261228a").then(m=>{formOn=m.init(fo,jeton,sb,FONC,role==="coord"||role==="se")}).catch(e=>{fo.innerHTML=`<p class="error">Formation indisponible : ${esc(e.message)}</p>`})
+ import("/membre/formation.js?v=20261228b").then(m=>{formOn=m.init(fo,jeton,sb,FONC,role==="coord"||role==="se")}).catch(e=>{fo.innerHTML=`<p class="error">Formation indisponible : ${esc(e.message)}</p>`})
  if(location.hash==="#reunions")bar.querySelector('[data-p="reu"]').click()
  if(location.hash==="#formation")bar.querySelector('[data-p="form"]').click()
 }

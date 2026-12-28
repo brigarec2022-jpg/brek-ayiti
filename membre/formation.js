@@ -1,6 +1,6 @@
 // Formation en ligne des coordonnateurs BREK-AYITI (Diaspora, CLR, KLA, CD, CC)
 // Le contenu est dans formation-data.js ; les bonnes réponses, le score et l'attestation sont calculés sur le serveur.
-import {MODULES,PARCOURS,PNOM} from "/membre/formation-data.js?v=20261228a"
+import {MODULES,PARCOURS,PNOM} from "/membre/formation-data.js?v=20261228b"
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))
 const nrm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")
 const T={fr:{titre:"Formation des coordonnateurs",intro:"Votre parcours de formation BREK-AYITI : 3 modules communs, puis le module de votre fonction. Chaque module se termine par un petit test ; il faut 80 % pour le réussir. Quand tous les modules sont réussis, vous recevez une attestation vérifiable.",
