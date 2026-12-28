@@ -5,6 +5,7 @@
 @font-face{font-family:Cinzel;src:url(cinzel-latin-400-normal.woff2) format("woff2");font-weight:400}
 @font-face{font-family:Cinzel;src:url(cinzel-latin-700-normal.woff2) format("woff2");font-weight:700}
 @font-face{font-family:Vibes;src:url(great-vibes-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Play;src:url(playfair-display-latin-700-italic.woff2) format("woff2");font-style:italic;font-weight:700}
 @font-face{font-family:Corm;src:url(cormorant-garamond-latin-500-normal.woff2) format("woff2");font-weight:500}
 @font-face{font-family:Corm;src:url(cormorant-garamond-latin-600-normal.woff2) format("woff2");font-weight:600}
 @font-face{font-family:Corm;src:url(cormorant-garamond-latin-500-italic.woff2) format("woff2");font-style:italic}
@@ -36,7 +37,7 @@ h1{font-family:Cinzel;font-weight:700;font-size:15mm;letter-spacing:3mm;margin:5
 .sub{font-family:Cinzel;font-size:4.6mm;letter-spacing:2.2mm;color:var(--rouge);margin-top:2mm}
 .orn{width:110mm;height:5mm;margin:3mm 0 2mm}
 .dec{font-style:italic;font-size:5.6mm;color:#4b3f2e}
-.titre{font-family:Cinzel;font-weight:700;font-size:5.4mm;letter-spacing:.5mm;color:#2b2318;margin-top:1.2mm}.nom{font-family:Vibes,cursive;font-size:17mm;white-space:nowrap;max-width:230mm;line-height:1.15;margin:1mm 0 0;color:#1a140c;padding:0 10mm;border-bottom:.4mm solid var(--or);min-width:150mm}
+.titre{font-family:Cinzel;font-weight:700;font-size:5.4mm;letter-spacing:.5mm;color:#2b2318;margin-top:1.2mm}.nom{font-family:Play,Georgia,serif;font-style:italic;font-weight:700;font-size:14mm;white-space:nowrap;max-width:230mm;line-height:1.15;margin:1mm 0 0;color:#1a140c;padding:0 10mm;border-bottom:.4mm solid var(--or);min-width:150mm}
 .txt{font-size:5.2mm;max-width:215mm;margin-top:4mm;line-height:1.35}
 .par{font-family:Cinzel;font-weight:700;font-size:6mm;letter-spacing:.6mm;color:var(--rouge);margin:2mm 0 1mm}
 .date{font-size:5mm;margin-top:2mm}
@@ -91,7 +92,7 @@ async function go(){const h=document.getElementById("holder")
    <div class="date">${T.le} ${esc(d)}</div></div>
   <div class="foot"><div class="sig"><i></i>${T.cn}</div><div class="seal">${seal()}</div><div class="sig"><i></i>${T.se}</div></div>
   </div>`
- const n=h.querySelector(".nom");if(n){let f=17;const lim=n.parentElement.clientWidth*0.92;while(n.scrollWidth>lim&&f>9){f-=.5;n.style.fontSize=f+"mm"}}
+ const n=h.querySelector(".nom");if(n){let f=14;const lim=n.parentElement.clientWidth*0.92;while(n.scrollWidth>lim&&f>8){f-=.5;n.style.fontSize=f+"mm"}}
  fit()}
 function fit(){const h=document.getElementById("holder"),c=h.querySelector(".cert");if(!c)return;const w=c.offsetWidth,s=Math.min(1,(innerWidth-20)/w);h.style.transform=`scale(${s})`;h.style.width=w*s+"px";h.style.height=c.offsetHeight*s+"px"}
 addEventListener("resize",fit);document.getElementById("pr").onclick=()=>print();go()
