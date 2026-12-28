@@ -1480,6 +1480,15 @@
         "Kòmanse " + nextItem.start + " · nan " + remainStr + " · lè Ayiti", false);
       el.lowerThird.hidden = true;
     }
+    /* Fim ki depase lè griy la (apre minwi, oswa nan yon twou nan griy la): panno a di sa k ap pase vre, pa « Ouvèti » ni « Demen » */
+    var TN2 = window.__tvNow || "";
+    if (currentIdx < 0 && TN2 && !/^(SANSIBILIZASYON BREK|RTV BREK)/.test(TN2)) {
+      el.onair.classList.add("live");
+      if (!studioMode) el.onairText.textContent = "À L'ANTENNE";
+      el.nowEyebrow.textContent = "À l'antenne";
+      el.nowTitle.textContent = TN2.replace(/\s*\(YouTube\)\s*$/,"").replace(/\s+—\s+©.*$/,"").replace(/^[^·]+·\s*/,"");
+      el.nowMeta.textContent = "Fim nan ap kontinye jiska fen li · lè Ayiti";
+    }
   }
 
   /* ---------- banderole : anba ekran aktif la ----------
