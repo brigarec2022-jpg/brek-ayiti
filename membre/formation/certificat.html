@@ -61,7 +61,7 @@ import {createClient} from "https://esm.sh/@supabase/supabase-js@2"
 const sb=createClient("https://arefkpzykkhfzoizsbap.supabase.co","sb_publishable_qSyrtmo9Iijl7eakvc6UnA_7TyEbXC1")
 const Q=new URLSearchParams(location.search),code=(Q.get("c")||"").toUpperCase(),L=Q.get("l")==="ht"?"ht":"fr"
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))
-const P={cn:["Coordination nationale et Fondateurs","Kowòdinasyon nasyonal ak Fondatè yo"],clr:["Coordonnateur(trice) de liaison régionale","Kowòdonatè liyezon rejyonal"],cd:["Coordination départementale","Kowòdinasyon depatmantal"],kla:["Coordonnateur(trice) de liaison d'arrondissement","Kowòdonatè liyezon awondisman"],cc:["Coordination communale","Kowòdinasyon kominal"],dia:["Coordonnateur(trice) de liaison avec la Diaspora","Kowòdonatè liyezon ak Dyaspora"]}
+const P={akademi:["BREK-Akademi — Compétences numériques","BREK-Akademi — Konpetans nimerik"],cn:["Coordination nationale et Fondateurs","Kowòdinasyon nasyonal ak Fondatè yo"],clr:["Coordonnateur(trice) de liaison régionale","Kowòdonatè liyezon rejyonal"],cd:["Coordination départementale","Kowòdinasyon depatmantal"],kla:["Coordonnateur(trice) de liaison d'arrondissement","Kowòdonatè liyezon awondisman"],cc:["Coordination communale","Kowòdinasyon kominal"],dia:["Coordonnateur(trice) de liaison avec la Diaspora","Kowòdonatè liyezon ak Dyaspora"]}
 const M={fr:["Identité et doctrine de BREK-AYITI","Structure et chaîne de communication","Règles, éthique et protection des membres"],ht:["Idantite ak doktrin BREK-AYITI","Estrikti ak chèn kominikasyon","Règ, etik ak pwoteksyon manm yo"]}
 const T={fr:{sub:"DE FORMATION",dec:"Le présent certificat est décerné",txt:"pour avoir suivi et réussi le parcours de formation des responsables de BREK-AYITI",mods:"comprenant les modules : ",mods2:" et le module propre à la fonction, avec au moins 80 % à chaque évaluation.",le:"Délivré le",cn:"Le Coordonnateur national",se:"Le Secrétaire exécutif",num:"Certificat n°",ver:"Authenticité vérifiable en ligne : brek-ayiti.pages.dev/membre/formation/verifier.html — code ",scan:"Scanner pour vérifier",org:"Brigade de la Révolution Classique",bad:"Ce code de certificat est inconnu."},
  ht:{sub:"FÒMASYON",dec:"Yo bay sètifika sa a",txt:"paske li swiv e li pase pakou fòmasyon responsab BREK-AYITI yo",mods:"ki gen modil sa yo : ",mods2:" ak modil fonksyon an, ak omwen 80 % nan chak evalyasyon.",le:"Bay",cn:"Kowòdonatè nasyonal",se:"Sekretè egzekitif",num:"Sètifika nimewo",ver:"Ou ka verifye l sou entènèt : brek-ayiti.pages.dev/membre/formation/verifier.html — kòd ",scan:"Eskane pou verifye",org:"Brigad Revolisyon Klasik",bad:"Kòd sètifika sa a pa egziste."}}[L]
@@ -76,7 +76,8 @@ async function go(){const h=document.getElementById("holder")
  if(!code){h.innerHTML=`<div id="msg">${T.bad}</div>`;return}
  const {data,error}=await sb.rpc("formation_verifier",{p_code:code});const x=(data||[])[0]
  if(error||!x){h.innerHTML=`<div id="msg">${T.bad}</div>`;return}
- const titre=(x.fonction||"").replace(/\s+/g," ").trim()
+ const AK=x.parcours==="akademi"
+ const titre=AK?"":(x.fonction||"").replace(/\s+/g," ").trim()
  const fem=/^f/i.test(x.sexe||"")||(!x.sexe&&/^(coordonnatrice|trésorière|tresoriere|secrétaire générale|conseillère|déléguée|responsable .*e\b)/i.test(titre))
  const d=new Date(x.quand).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"}),url=`https://brek-ayiti.pages.dev/membre/formation/verifier.html?c=${encodeURIComponent(code)}`
  let qr="";try{const q=qrcode(0,"M");q.addData(url);q.make();qr=q.createSvgTag({cellSize:2,margin:0,scalable:true})}catch{}
@@ -84,11 +85,11 @@ async function go(){const h=document.getElementById("holder")
   <div class="num">${T.num}<br><b style="font-size:3.4mm;letter-spacing:.5mm">${esc(code)}</b></div>
   <div class="qr"><div>${qr}</div>${T.scan}<br>brek-ayiti.pages.dev</div>
   <div class="in"><div class="org"><div class="drap"><i></i><i></i><img src="/membre/logo-brek-carre.png" alt="Blason de BREK-AYITI"></div><div><b>BREK-AYITI</b><small>${T.org}</small></div></div>
-   <h1>CERTIFICAT</h1><div class="sub">${T.sub}</div>
+   <h1>CERTIFICAT</h1><div class="sub">${AK?"BREK-AKADEMI":T.sub}</div>
    <svg class="orn" viewBox="0 0 220 10"><path d="M0 5H92M128 5H220" stroke="#b08a3e" stroke-width=".8"/><path d="M98 5l6-4 6 4-6 4z" fill="#a3121c"/><circle cx="116" cy="5" r="2.2" fill="#b08a3e"/><circle cx="92" cy="5" r="1.4" fill="#b08a3e"/><circle cx="128" cy="5" r="1.4" fill="#b08a3e"/></svg>
    <div class="dec">${T.dec}${L==="fr"?(fem?" à la":" au"):""}</div>${titre?`<div class="titre">${esc(titre)}</div>`:""}<div class="nom">${esc(x.nom)}</div>
-   <div class="txt">${T.txt}</div><div class="par">${esc((P[x.parcours]||[x.parcours,x.parcours])[L==="fr"?0:1])}</div>
-   <div class="txt" style="margin-top:0;font-size:4.2mm;font-style:italic;color:#4b3f2e">${T.mods}${M[L].join(" · ")}${T.mods2}</div>
+   <div class="txt">${AK?(L==="fr"?"pour avoir suivi et réussi le programme de formation des membres":"paske li swiv e li pase pwogram fòmasyon manm yo"):T.txt}</div><div class="par">${esc((P[x.parcours]||[x.parcours,x.parcours])[L==="fr"?0:1])}</div>
+   <div class="txt" style="margin-top:0;font-size:4.2mm;font-style:italic;color:#4b3f2e">${AK?(L==="fr"?"Intelligence artificielle · Cybersécurité · Vérification de l'information · Le téléphone, votre bureau · Communication numérique — avec au moins 80 % à chaque évaluation.":"Entèlijans atifisyèl · Sekirite sou entènèt · Verifye enfòmasyon · Telefòn ou, se biwo ou · Kominikasyon nimerik — ak omwen 80 % nan chak evalyasyon."):T.mods+M[L].join(" · ")+T.mods2}</div>
    <div class="date">${T.le} ${esc(d)}</div></div>
   <div class="foot"><div class="sig"><i></i>${T.cn}</div><div class="seal">${seal()}</div><div class="sig"><i></i>${T.se}</div></div>
   </div>`
