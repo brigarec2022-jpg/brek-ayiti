@@ -13,7 +13,7 @@ form{display:flex;gap:8px;margin:14px 0}input{flex:1;font:16px system-ui;padding
 <script type="module">
 import {createClient} from "https://esm.sh/@supabase/supabase-js@2"
 const sb=createClient("https://arefkpzykkhfzoizsbap.supabase.co","sb_publishable_qSyrtmo9Iijl7eakvc6UnA_7TyEbXC1")
-const P={clr:"Coordonnateur(trice) de liaison régionale (CLR)",cd:"Coordination départementale (CD)",kla:"Coordonnateur(trice) de liaison d'arrondissement (KLA)",cc:"Coordination communale (CC)",dia:"Coordonnateur(trice) de liaison avec la Diaspora"}
+const P={cn:"Coordination nationale et Fondateurs (CN)",clr:"Coordonnateur(trice) de liaison régionale (CLR)",cd:"Coordination départementale (CD)",kla:"Coordonnateur(trice) de liaison d'arrondissement (KLA)",cc:"Coordination communale (CC)",dia:"Coordonnateur(trice) de liaison avec la Diaspora"}
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))
 const r=document.getElementById("r"),c=document.getElementById("c")
 async function go(code){r.innerHTML="<p>Vérification…</p>";const {data,error}=await sb.rpc("formation_verifier",{p_code:code})

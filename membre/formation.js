@@ -1,6 +1,6 @@
 // Formation en ligne des coordonnateurs BREK-AYITI (Diaspora, CLR, KLA, CD, CC)
 // Le contenu est dans formation-data.js ; les bonnes réponses, le score et l'attestation sont calculés sur le serveur.
-import {MODULES,PARCOURS,PNOM} from "/membre/formation-data.js?v=20261228b"
+import {MODULES,PARCOURS,PNOM} from "/membre/formation-data.js?v=20261228c"
 import {LECTURE} from "/membre/lecture-6g.js?v=20261228b"
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))
 const nrm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")
@@ -12,13 +12,14 @@ const T={fr:{lec:"📖 Lecture obligatoire",lire:"Lire le document",avant:"Avant
  bravo:"Bravo! Ou pase modil la",rate:"Poko: fòk ou jwenn 80 %. Reli modil la epi rekòmanse.",score:"Nòt ou",att:"Jwenn sètifika mwen",attT:"Sètifika fòmasyon",attP:"swiv e pase pakou fòmasyon",code:"Kòd verifikasyon",verif:"Verifye sou entènèt",imprimer:"Enprime",voir:"Gade e enprime sètifika mwen",suivi:"Swivi fòmasyon an",suiviV:"Pa gen okenn responsab ki kòmanse fòmasyon an ankò.",reussis:"modil pase",atts:"Atestasyon",aucun:"Fonksyon w poko gen yon pakou fòmasyon. Kowòdonatè nasyonal la ap di w ki pakou pa w.",sig:"Kowòdinasyon nasyonal BREK-AYITI",prog:"modil pase sou"}}
 export function parcoursDe(f){const x=nrm(f)
  if(/diaspora/.test(x))return"dia"
+ if(/coordonnateur national|secretaire executif|coordination nationale|fondateur/.test(x))return"cn"
  if(/liaison regionale|\bclr\b|\bcrl\b/.test(x))return"clr"
  if(/arrondissement|\bkla\b|\bcla\b/.test(x))return"kla"
  if(/departementa/.test(x))return"cd"
  if(/communa/.test(x))return"cc"
  return null}
 export function init(box,jeton,sb,fonction,superviseur){
- let L=(()=>{try{return localStorage.getItem("brekFormLang")||"fr"}catch{return"fr"}})(),P=parcoursDe(fonction)||(superviseur?"clr":null),res={},vue="liste",cur=null,stop=false
+ let L=(()=>{try{return localStorage.getItem("brekFormLang")||"fr"}catch{return"fr"}})(),P=parcoursDe(fonction)||(superviseur?"cn":null),res={},vue="liste",cur=null,stop=false
  const t=k=>T[L][k],tx=o=>o?.[L]??o?.fr??""
  const charger=async()=>{const {data,error}=await sb.rpc("formation_moi",{p_jeton:jeton});res={};if(!error)(data||[]).forEach(r=>res[r.module]=r);rendre()}
  const etat=id=>res[id]?.ok?"ok":res[id]?"ko":"no"
