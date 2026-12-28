@@ -2007,7 +2007,9 @@
     if(d && d.event==="onError"){ /* videyo bloke (limit laj, retire, entèdi andedan sit): pase nan pwogram swivan an */
             failItem(serState.item); return; }
     var info=d&&d.info; if(!info) return;
-    if(info.playerState===1) serState.playing=true;
+    if(info.playerState===1) serState.playing=true; if(typeof info.playerState==="number") serState.ps=info.playerState;
+    if(serState.item.__film && serState.item.yt && serState.item.t0 && serState.ps===1 && typeof info.currentTime==="number"){ /* koreksyon: si aparèy la dekale (telefòn ki te an veye, rezo ki te koupe), li retounen nan menm moman ak tout lòt moun */
+      var want=(now()-serState.item.t0)/1000; if(Math.abs(info.currentTime-want)>20 && now()-(serState.fixAt||0)>15000){ serState.fixAt=now(); ytCmd2("seekTo",[want,true]); } }
     if(serState.item.vend){ if(info.playerState===0){ endItem(serState.item); } return; }
     if(serState.item.fill){ /* ranpli: kite lis la jwe youn dèyè lòt; lè lis la fini nèt, pase nan lis swivan an */
       if(info.playerState===1){ clearTimeout(serState.endT); serState.endT=null; }
@@ -2101,7 +2103,7 @@
   function filmSticky(t){
     if(cur && cur.__film && !serDone[cur.key] && cur.t0 && t-cur.t0<4*3600e3) return {item:cur, off:(t-cur.t0)/1000};
     var r=filmOff(t); if(!r) return null;
-    if(!r.item.__film){ r.item.__film=true; r.item.t0=(lastFilmEnd && t-lastFilmEnd<3*60e3)? t : t-r.off*1000; }
+    if(!r.item.__film){ r.item.__film=true; r.item.t0=t-r.off*1000; /* tout aparèy swiv menm lè a: fim nan toujou nan menm moman pou tout moun */ }
     return {item:r.item, off:(t-r.item.t0)/1000};
   }
   /* FLASH SPÉCIAL: pase nan premye moman lib nan chak fenèt (pa janm koupe yon fim), yon fwa pa fenèt */
