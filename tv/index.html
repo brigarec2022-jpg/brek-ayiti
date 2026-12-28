@@ -978,7 +978,7 @@
     <div class="screen-wrap" id="emisyon-generique">
       <div class="screen film-open" id="screen" data-kind="cinema">
         <button id="fsBtn" type="button" aria-label="Plein écran" title="Plein écran"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Plein écran</span></button>
-        <video id="player" playsinline webkit-playsinline controls preload="none"></video>
+        <video id="player" playsinline webkit-playsinline disablepictureinpicture controlslist="nodownload noplaybackrate" preload="none"></video>
         <div class="film-slate" id="film-slate">
           <span class="film-kicker">CINÉMA — FILM LA</span>
           <h2>Left Behind 3<br /><span>World At War</span></h2>
@@ -2038,7 +2038,7 @@
   });
   function ytCmd2(f,a){ try{ ytf && ytf.contentWindow.postMessage(JSON.stringify({event:"command",func:f,args:a}),"*"); }catch(e){} }
   function ytCmd(f){ try{ ytf && ytf.contentWindow.postMessage(JSON.stringify({event:"command",func:f,args:[]}),"*"); }catch(e){} }
-  function stopYt(){ if(serState&&serState.endT) clearTimeout(serState.endT); serState=null; if(ytf){ ytf.remove(); ytf=null; } player.style.display="block"; }
+  function stopYt(){ if(serState&&serState.endT) clearTimeout(serState.endT); serState=null; if(ytf){ ytf.remove(); ytf=null; } var sh0=screen.querySelector("[data-shield]"); if(sh0) sh0.style.display="none"; player.style.display="block"; }
   /* MIRE: TV a fèmen chak swa de 00:00 a 06:00 (lè Ayiti) — bann koulè, logo, lè rekòmansman ak revèy */
   /* Lè dènye fim swa a (23:45) fini, TV a fèmen touswit: mire a rete jiska 6:00 */
   var closeUntil=0;
@@ -2404,15 +2404,18 @@
       try{ player.pause(); }catch(e){} player.removeAttribute("src"); player.style.display="none";
       ytf=document.createElement("iframe");
       if(c.item.list){
-        ytf.src="https://www.youtube-nocookie.com/embed/videoseries?list="+c.item.list+"&index="+(c.item.idx-1)+"&autoplay=1&mute="+(soundOn?0:1)+"&playsinline=1&rel=0&modestbranding=1&enablejsapi=1"+((!c.item.doc && !c.item.fill && c.off>8)?"&start="+Math.floor(c.off):""); /* epizòd: kòmanse dirèkteman nan bon moman an, menm si mesaj YouTube yo pa rive */
+        ytf.src="https://www.youtube-nocookie.com/embed/videoseries?list="+c.item.list+"&index="+(c.item.idx-1)+"&autoplay=1&mute="+(soundOn?0:1)+"&playsinline=1&rel=0&modestbranding=1&enablejsapi=1&controls=0&disablekb=1&fs=0&iv_load_policy=3"+((!c.item.doc && !c.item.fill && c.off>8)?"&start="+Math.floor(c.off):""); /* epizòd: kòmanse dirèkteman nan bon moman an, menm si mesaj YouTube yo pa rive */
         serWatch(c);
       } else {
       if(c.item.vend) serWatch(c);
-      ytf.src="https://www.youtube-nocookie.com/embed/"+c.item.yt+"?autoplay=1&mute="+(soundOn?0:1)+"&playsinline=1&rel=0&modestbranding=1&enablejsapi=1&start="+Math.floor(c.off); }
+      ytf.src="https://www.youtube-nocookie.com/embed/"+c.item.yt+"?autoplay=1&mute="+(soundOn?0:1)+"&playsinline=1&rel=0&modestbranding=1&enablejsapi=1&controls=0&disablekb=1&fs=0&iv_load_policy=3&start="+Math.floor(c.off); }
       ytf.allow="autoplay; encrypted-media; picture-in-picture; fullscreen"; ytf.setAttribute("allowfullscreen","");
       ytf.style.cssText="position:absolute;inset:0;width:100%;height:100%;border:0;z-index:5;background:#000";
       ytf.onload=function(){ if(soundOn){ ytCmd("unMute"); ytCmd("playVideo"); } };
       screen.appendChild(ytf);
+      /* TV, pa YouTube: pèsonn pa ka avanse, rekile ni mete fim nan sou poz — yon vit transparan kouvri videyo a */
+      var sh=screen.querySelector("[data-shield]"); if(!sh){ sh=document.createElement("div"); sh.setAttribute("data-shield",""); sh.style.cssText="position:absolute;inset:0;z-index:6;background:transparent;cursor:default"; sh.onclick=function(){ ytCmd("playVideo"); }; sh.oncontextmenu=function(e){ e.preventDefault(); }; screen.appendChild(sh); }
+      sh.style.display="block";
       return;
     }
     if(c.live){
@@ -2462,6 +2465,7 @@
   };
   function wake(){ sc.classList.remove('fs-idle'); clearTimeout(idle); idle=setTimeout(function(){ if(isFs()) sc.classList.add('fs-idle'); },3000); }
   ['mousemove','touchstart','keydown'].forEach(function(ev){ document.addEventListener(ev,wake,{passive:true}); });
+  sc.addEventListener('dblclick',function(){ fb.click(); }); /* de klik (oswa de tap) sou ekran an = plen ekran, paske kontwòl YouTube yo kache */
   document.addEventListener('fullscreenchange',function(){ wake(); });
   document.addEventListener('webkitfullscreenchange',function(){ wake(); });
   document.addEventListener('keydown',function(e){ if((e.key==='f'||e.key==='F')&&!/INPUT|TEXTAREA/.test((e.target||{}).tagName||'')) fb.click(); });
