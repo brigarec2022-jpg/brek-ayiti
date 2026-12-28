@@ -1,12 +1,13 @@
 // Formation en ligne des coordonnateurs BREK-AYITI (Diaspora, CLR, KLA, CD, CC)
 // Le contenu est dans formation-data.js ; les bonnes réponses, le score et l'attestation sont calculés sur le serveur.
 import {MODULES,PARCOURS,PNOM} from "/membre/formation-data.js?v=20261228b"
+import {LECTURE} from "/membre/lecture-6g.js?v=20261228b"
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))
 const nrm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")
-const T={fr:{titre:"Formation des coordonnateurs",intro:"Votre parcours de formation BREK-AYITI : 3 modules communs, puis le module de votre fonction. Chaque module se termine par un petit test ; il faut 80 % pour le réussir. Quand tous les modules sont réussis, vous recevez une attestation vérifiable.",
+const T={fr:{lec:"📖 Lecture obligatoire",lire:"Lire le document",avant:"Avant de commencer ce module, lisez ce document :",titre:"Formation des coordonnateurs",intro:"Votre parcours de formation BREK-AYITI : 3 modules communs, puis le module de votre fonction. Chaque module se termine par un petit test ; il faut 80 % pour le réussir. Quand tous les modules sont réussis, vous recevez une attestation vérifiable.",
  parcours:"Mon parcours",choisir:"Choisir un parcours",mod:"Module",fait:"Réussi",afaire:"À faire",echec:"À reprendre",commencer:"Commencer",revoir:"Revoir",reprendre:"Reprendre",retour:"← Retour au parcours",test:"Petit test",valider:"Valider mes réponses",toutes:"Répondez à toutes les questions.",
  bravo:"Bravo ! Module réussi",rate:"Pas encore : il faut 80 %. Relisez le module et recommencez.",score:"Votre score",att:"Obtenir mon certificat",attT:"Certificat de formation",attP:"a suivi et réussi le parcours de formation",code:"Code de vérification",verif:"Vérifier en ligne",imprimer:"Imprimer",voir:"Voir et imprimer mon certificat",suivi:"Suivi de la formation",suiviV:"Aucun responsable n'a encore commencé la formation.",reussis:"modules réussis",atts:"Attestation",aucun:"Votre fonction n'a pas encore de parcours de formation. Le Coordonnateur national vous indiquera votre parcours.",sig:"La Coordination nationale de BREK-AYITI",prog:"modules réussis sur"},
- ht:{titre:"Fòmasyon kowòdonatè yo",intro:"Pakou fòmasyon BREK-AYITI ou: 3 modil pou tout moun, apre sa modil fonksyon pa w. Chak modil fini ak yon ti tès; fòk ou jwenn 80 % pou w pase. Lè w pase tout modil yo, ou resevwa yon atestasyon moun ka verifye.",
+ ht:{lec:"📖 Lekti obligatwa",lire:"Li dokiman an",avant:"Anvan ou kòmanse modil sa a, li dokiman sa a:",titre:"Fòmasyon kowòdonatè yo",intro:"Pakou fòmasyon BREK-AYITI ou: 3 modil pou tout moun, apre sa modil fonksyon pa w. Chak modil fini ak yon ti tès; fòk ou jwenn 80 % pou w pase. Lè w pase tout modil yo, ou resevwa yon atestasyon moun ka verifye.",
  parcours:"Pakou mwen",choisir:"Chwazi yon pakou",mod:"Modil",fait:"Pase",afaire:"Pou fè",echec:"Pou refè",commencer:"Kòmanse",revoir:"Revize",reprendre:"Refè",retour:"← Retounen nan pakou a",test:"Ti tès",valider:"Valide repons mwen",toutes:"Reponn tout kesyon yo.",
  bravo:"Bravo! Ou pase modil la",rate:"Poko: fòk ou jwenn 80 %. Reli modil la epi rekòmanse.",score:"Nòt ou",att:"Jwenn sètifika mwen",attT:"Sètifika fòmasyon",attP:"swiv e pase pakou fòmasyon",code:"Kòd verifikasyon",verif:"Verifye sou entènèt",imprimer:"Enprime",voir:"Gade e enprime sètifika mwen",suivi:"Swivi fòmasyon an",suiviV:"Pa gen okenn responsab ki kòmanse fòmasyon an ankò.",reussis:"modil pase",atts:"Atestasyon",aucun:"Fonksyon w poko gen yon pakou fòmasyon. Kowòdonatè nasyonal la ap di w ki pakou pa w.",sig:"Kowòdinasyon nasyonal BREK-AYITI",prog:"modil pase sou"}}
 export function parcoursDe(f){const x=nrm(f)
@@ -28,6 +29,7 @@ export function init(box,jeton,sb,fonction,superviseur){
   return`<section class="panel fm"><div class="eyebrow">BREK-AYITI · Akademi</div><h2>🎓 ${t("titre")}</h2>${langue()}<p>${t("intro")}</p>
    ${superviseur?`<label class="fm-sel">${t("choisir")} <select data-p>${Object.keys(PARCOURS).map(k=>`<option value="${k}" ${k===P?"selected":""}>${esc(tx(PNOM[k]))}</option>`).join("")}</select></label>`:""}
    <h3>${t("parcours")} : ${esc(tx(PNOM[P]))}</h3>
+   <div class="fm-lec"><div><span class="fm-n">${t("lec")}</span><b>${esc(tx(LECTURE.titre))}</b><small>${esc(tx(LECTURE.resume))}</small></div><button type="button" data-lec>${t("lire")}</button></div>
    <div class="fm-bar"><i style="width:${n/mods.length*100}%"></i></div><p class="muted">${n} ${t("prog")} ${mods.length}</p>
    <ol class="fm-mods">${mods.map((m,i)=>{const e=etat(m.id),r=res[m.id];return`<li class="fm-m ${e}"><div><span class="fm-n">${t("mod")} ${i+1}</span><b>${esc(tx(m.titre))}</b>
     <small>${e==="ok"?`✓ ${t("fait")} · ${r.score}/${r.total}`:e==="ko"?`${t("echec")} · ${r.score}/${r.total}`:t("afaire")}</small></div>
@@ -37,14 +39,17 @@ export function init(box,jeton,sb,fonction,superviseur){
  function module(m){const i=PARCOURS[P].indexOf(m.id)+1
   return`<section class="panel fm"><button type="button" class="secondary" data-back>${t("retour")}</button>${langue()}
    <div class="eyebrow">${t("mod")} ${i} · ${esc(tx(PNOM[P]))}</div><h2>${esc(tx(m.titre))}</h2>
+   ${m.id==="t2"?`<p class="fm-lecp">${t("avant")} <a href="#formation" data-lec>${esc(tx(LECTURE.titre))}</a></p>`:""}
    ${m.sections.map(s=>`<h3>${esc(tx(s.h))}</h3><p>${esc(tx(s.p))}</p>`).join("")}
    <form class="fm-quiz" data-q><h3>📝 ${t("test")}</h3>${m.quiz.map((q,k)=>`<fieldset><legend>${k+1}. ${esc(tx(q.q))}</legend>${q.o.map((o,j)=>`<label><input type="radio" name="q${k}" value="${j}"> ${esc(tx(o))}</label>`).join("")}</fieldset>`).join("")}
    <p class="error" data-err></p><button type="submit">${t("valider")}</button><div data-out></div></form></section>`}
- function rendre(){if(stop)return;box.innerHTML=vue==="liste"?liste():module(cur)
+ function lecture(){return`<section class="panel fm lec"><button type="button" class="secondary" data-back>${t("retour")}</button>${langue()}<div class="eyebrow">${t("lec")}</div><h2>${esc(tx(LECTURE.titre))}</h2>${LECTURE.corps(L)}<div class="actions"><button type="button" class="secondary" data-back>${t("retour")}</button></div></section>`}
+ function rendre(){if(stop)return;box.innerHTML=vue==="liste"?liste():vue==="lec"?lecture():module(cur)
   box.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{L=b.dataset.l;try{localStorage.setItem("brekFormLang",L)}catch{}rendre()})
   box.querySelector("[data-p]")?.addEventListener("change",e=>{P=e.target.value;rendre()})
   box.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{cur=MODULES.find(m=>m.id===b.dataset.m);vue="mod";rendre();box.scrollIntoView({behavior:"smooth"})})
-  box.querySelector("[data-back]")?.addEventListener("click",()=>{vue="liste";rendre()})
+  box.querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>{vue="liste";rendre();box.scrollIntoView({behavior:"smooth"})})
+  box.querySelectorAll("[data-lec]").forEach(b=>b.onclick=e=>{e.preventDefault();vue="lec";rendre();box.scrollIntoView({behavior:"smooth"})})
   const f=box.querySelector("[data-q]");if(f)f.onsubmit=async e=>{e.preventDefault();const er=f.querySelector("[data-err]"),out=f.querySelector("[data-out]"),btn=f.querySelector("button[type=submit]")
    const rep=cur.quiz.map((_,k)=>{const x=f.querySelector(`input[name=q${k}]:checked`);return x?+x.value:null})
    if(rep.includes(null)){er.textContent=t("toutes");return}er.textContent="";btn.disabled=true
