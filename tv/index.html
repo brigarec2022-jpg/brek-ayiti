@@ -950,7 +950,7 @@
 #tvInstallHelp b{color:#f5c542}#tvInstallHelp button{float:right;background:none;border:0;color:#fff;font-size:1.3rem;cursor:pointer;margin:-6px -6px 0 8px}
 </style>
 <style>
-#fsBtn{display:none!important;position:absolute;left:10px;top:10px;z-index:12;display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 13px 0 11px;border-radius:999px;border:1.5px solid rgba(255,255,255,.75);background:#c8102e;color:#fff;font:800 14px/1 system-ui,sans-serif;cursor:pointer;opacity:.95;box-shadow:0 3px 12px rgba(0,0,0,.45);transition:opacity .3s}
+#fsBtn{position:absolute;left:10px;top:10px;z-index:12;display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 13px 0 11px;border-radius:999px;border:1.5px solid rgba(255,255,255,.75);background:#c8102e;color:#fff;font:800 14px/1 system-ui,sans-serif;cursor:pointer;opacity:.95;box-shadow:0 3px 12px rgba(0,0,0,.45);transition:opacity .3s}
 #screen:fullscreen #fsBtn span,#screen:-webkit-full-screen #fsBtn span{display:none}
 #fsBtn:hover{opacity:1;background:rgba(200,16,46,.85)}
 #screen:fullscreen{width:100vw!important;height:100vh!important;max-width:none!important;aspect-ratio:auto!important;border-radius:0!important;background:#000}
@@ -2471,7 +2471,7 @@
     var r=sc.requestFullscreen||sc.webkitRequestFullscreen; if(r){ var p=r.call(sc); if(p&&p.catch) p.catch(function(){}); }
     try{ screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(function(){}); }catch(_){}
   };
-  function wake(){ sc.classList.remove('fs-idle'); clearTimeout(idle); idle=setTimeout(function(){ if(isFs()) sc.classList.add('fs-idle'); },3000); }
+  function wake(){ sc.classList.remove('fs-idle'); clearTimeout(idle); idle=setTimeout(function(){ sc.classList.add('fs-idle'); },4000); }
   ['mousemove','touchstart','keydown'].forEach(function(ev){ document.addEventListener(ev,wake,{passive:true}); });
   sc.addEventListener('dblclick',function(){ fb.click(); }); /* de klik (oswa de tap) sou ekran an = plen ekran, paske kontwòl YouTube yo kache */
   document.addEventListener('fullscreenchange',function(){ wake(); });
