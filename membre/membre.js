@@ -311,7 +311,7 @@ async function viewStatus(jeton,fresh=false){
   const sec=document.getElementById("cercle");if(!sec)return;const rz=await import("/membre/rezo.js?v=20261226b")
   if(rz.renderCercle(sec.querySelector("#cercle-box"),data.map(r=>({...r,titre:null}))))sec.hidden=false}).catch(()=>{})
  if(m.statut==="valide")espaceCLR(jeton)
- if(m.statut==="valide"){const ak=document.getElementById("akademi");if(ak)import("/membre/akademi.js?v=20261228a").then(A=>A.init(ak,jeton,sb)).catch(()=>{})}
+ if(m.statut==="valide"){const ak=document.getElementById("akademi");if(ak)import("/membre/akademi.js?v=20261228b").then(A=>A.init(ak,jeton,sb)).catch(()=>{})}
  document.getElementById("redo")?.addEventListener("click",()=>viewForm({redo:m,jeton}))
  const c=document.getElementById("badge")
  try{const {data:fx}=await sb.rpc("membre_fonction",{p_jeton:jeton});if(fx)m.fonction=fx}catch{}
