@@ -1,0 +1,24 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vérifier un certificat de formation | BREK-AYITI</title><meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="/icons/brek-ayiti-192-v2.png">
+<style>body{margin:0;font:17px/1.6 system-ui,sans-serif;background:#f3ecdc;color:#1d1813}main{max-width:620px;margin:40px auto;padding:0 18px}
+.card{background:#fff;border-radius:16px;padding:26px;box-shadow:0 10px 30px #0001;border-top:6px solid #111;position:relative}.card:before{content:"";position:absolute;top:-6px;right:0;width:58%;height:6px;background:#b3121f}
+h1{font:400 1.7rem Georgia,serif;margin:.2em 0}.k{font:700 12px system-ui;letter-spacing:.2em;color:#b3121f;text-transform:uppercase}
+form{display:flex;gap:8px;margin:14px 0}input{flex:1;font:16px system-ui;padding:10px 12px;border:1px solid #ccc;border-radius:10px;text-transform:uppercase}button{font:700 15px system-ui;border:0;border-radius:10px;padding:10px 16px;background:#b3121f;color:#fff}
+.ok{background:#2e7d3214;border:1px solid #2e7d32;border-radius:12px;padding:14px}.ko{background:#b3121f12;border:1px solid #b3121f;border-radius:12px;padding:14px}a{color:#b3121f}</style></head><body><main><div class="card">
+<div class="k">BREK-AYITI · Formation des coordonnateurs</div><h1>Vérifier un certificat</h1>
+<p>Entrez le code inscrit sur le certificat (par exemple BF-1A2B3C4D).</p>
+<form id="f"><input id="c" placeholder="BF-XXXXXXXX" required><button>Vérifier</button></form><div id="r"></div>
+<p><a href="/">← BREK-AYITI</a></p></div></main>
+<script type="module">
+import {createClient} from "https://esm.sh/@supabase/supabase-js@2"
+const sb=createClient("https://arefkpzykkhfzoizsbap.supabase.co","sb_publishable_qSyrtmo9Iijl7eakvc6UnA_7TyEbXC1")
+const P={clr:"Coordonnateur(trice) de liaison régionale (CLR)",cd:"Coordination départementale (CD)",kla:"Coordonnateur(trice) de liaison d'arrondissement (KLA)",cc:"Coordination communale (CC)",dia:"Coordonnateur(trice) de liaison avec la Diaspora"}
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))
+const r=document.getElementById("r"),c=document.getElementById("c")
+async function go(code){r.innerHTML="<p>Vérification…</p>";const {data,error}=await sb.rpc("formation_verifier",{p_code:code})
+ if(error){r.innerHTML=`<p class="ko">Vérification impossible pour le moment.</p>`;return}
+ const x=(data||[])[0];r.innerHTML=x?`<div class="ok"><b>✓ Certificat authentique</b><br>${esc(x.nom)} a réussi le parcours <b>${esc(P[x.parcours]||x.parcours)}</b>, le ${new Date(x.quand).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"})}.</div>`:`<div class="ko"><b>✗ Code inconnu.</b> Ce certificat n'a pas été délivré par BREK-AYITI.</div>`}
+document.getElementById("f").onsubmit=e=>{e.preventDefault();go(c.value.trim())}
+const q=new URLSearchParams(location.search).get("c");if(q){c.value=q;go(q)}
+</script></body></html>

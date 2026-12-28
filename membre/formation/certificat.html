@@ -1,0 +1,98 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Certificat de formation | BREK-AYITI</title><meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="/icons/brek-ayiti-192-v2.png">
+<style>
+@font-face{font-family:Cinzel;src:url(cinzel-latin-400-normal.woff2) format("woff2");font-weight:400}
+@font-face{font-family:Cinzel;src:url(cinzel-latin-700-normal.woff2) format("woff2");font-weight:700}
+@font-face{font-family:Vibes;src:url(great-vibes-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Corm;src:url(cormorant-garamond-latin-500-normal.woff2) format("woff2");font-weight:500}
+@font-face{font-family:Corm;src:url(cormorant-garamond-latin-600-normal.woff2) format("woff2");font-weight:600}
+@font-face{font-family:Corm;src:url(cormorant-garamond-latin-500-italic.woff2) format("woff2");font-style:italic}
+:root{--or:#b08a3e;--or2:#d8bd7c;--encre:#1f1a14;--rouge:#a3121c}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:#3a332b;font-family:Corm,Georgia,serif;color:var(--encre);min-height:100vh;display:flex;flex-direction:column;align-items:center}
+.bar{width:100%;display:flex;gap:10px;justify-content:center;padding:14px;font:600 14px system-ui,sans-serif}
+.bar button,.bar a{font:600 14px system-ui;border:0;border-radius:999px;padding:10px 18px;background:var(--or);color:#1b1306;cursor:pointer;text-decoration:none}
+.bar a{background:#fff2;color:#fff}
+#wrap{width:100%;display:flex;justify-content:center;padding:0 10px 30px}
+#holder{transform-origin:top left}
+.cert{width:297mm;height:210mm;position:relative;background:#fbf7ec;overflow:hidden;box-shadow:0 20px 60px #0008}
+.cert:before{content:"";position:absolute;inset:0;background:
+ radial-gradient(circle at 50% 50%,transparent 58%,#e9dcbc55 100%),
+ repeating-radial-gradient(circle at 0 0,transparent 0 18px,#c9ad6a10 18px 19px),
+ repeating-radial-gradient(circle at 100% 100%,transparent 0 18px,#c9ad6a10 18px 19px)}
+.frame{position:absolute;inset:8mm;border:2.2mm solid transparent;border-image:repeating-linear-gradient(45deg,var(--or) 0 3px,var(--or2) 3px 6px) 8}
+.frame2{position:absolute;inset:12.5mm;border:.6mm solid var(--or)}
+.frame3{position:absolute;inset:14mm;border:.25mm solid var(--or2)}
+.corner{position:absolute;width:24mm;height:24mm}
+.corner.tl{top:10mm;left:10mm}.corner.tr{top:10mm;right:10mm;transform:scaleX(-1)}.corner.bl{bottom:10mm;left:10mm;transform:scaleY(-1)}.corner.br{bottom:10mm;right:10mm;transform:scale(-1)}
+.wm{position:absolute;left:50%;top:50%;width:118mm;height:118mm;transform:translate(-50%,-50%);opacity:.045;clip-path:circle(46%);background:url(/membre/logo-brek-carre.png) center/contain no-repeat;filter:grayscale(1)}
+.flag{position:absolute;top:40mm;bottom:40mm;left:15.5mm;width:3.2mm;display:grid;grid-template-rows:1fr 1fr}
+.flag i:first-child{background:#111}.flag i:last-child{background:var(--rouge)}
+.in{position:absolute;inset:18mm 24mm 16mm;display:flex;flex-direction:column;align-items:center;text-align:center}
+.org{display:flex;align-items:center;gap:5mm}.drap{position:relative;width:30mm;height:20mm;display:grid;grid-template-columns:1fr 1fr;box-shadow:0 .6mm 2mm #0004;outline:.4mm solid var(--or);outline-offset:.6mm}.drap i:first-child{background:#111}.drap i:nth-child(2){background:#c0141f}.drap img{position:absolute;left:50%;top:50%;width:16mm!important;height:16mm!important;transform:translate(-50%,-50%);border-radius:50%;box-shadow:0 0 0 .5mm #d8bd7c!important}.org img{width:17mm;height:17mm;border-radius:50%;object-fit:cover;box-shadow:0 0 0 .6mm var(--or)}
+.org div{text-align:left;font-family:Cinzel;line-height:1.25}.org b{display:block;font-size:5.2mm;letter-spacing:.6mm}.org small{font-size:3.1mm;letter-spacing:.5mm;color:#6c5a3c}
+h1{font-family:Cinzel;font-weight:700;font-size:15mm;letter-spacing:3mm;margin:5mm 0 0;color:var(--encre);line-height:1}
+.sub{font-family:Cinzel;font-size:4.6mm;letter-spacing:2.2mm;color:var(--rouge);margin-top:2mm}
+.orn{width:110mm;height:5mm;margin:3mm 0 2mm}
+.dec{font-style:italic;font-size:5.6mm;color:#4b3f2e}
+.titre{font-family:Cinzel;font-weight:700;font-size:5.4mm;letter-spacing:.5mm;color:#2b2318;margin-top:1.2mm}.nom{font-family:Vibes,cursive;font-size:17mm;white-space:nowrap;max-width:230mm;line-height:1.15;margin:1mm 0 0;color:#1a140c;padding:0 10mm;border-bottom:.4mm solid var(--or);min-width:150mm}
+.txt{font-size:5.2mm;max-width:215mm;margin-top:4mm;line-height:1.35}
+.par{font-family:Cinzel;font-weight:700;font-size:6mm;letter-spacing:.6mm;color:var(--rouge);margin:2mm 0 1mm}
+.date{font-size:5mm;margin-top:2mm}
+.foot{position:absolute;left:24mm;right:24mm;bottom:19mm;display:grid;grid-template-columns:1fr 46mm 1fr;align-items:end;gap:8mm}
+.sig{text-align:center;font-family:Cinzel;font-size:3.4mm;letter-spacing:.4mm}.sig i{display:block;border-top:.35mm solid #3b3123;margin-bottom:1.6mm;width:72mm;margin-inline:auto}
+.seal{position:relative;width:40mm;height:40mm;margin:0 auto -2mm}
+.seal img{position:absolute;inset:9mm;width:22mm;height:22mm;border-radius:50%;object-fit:cover}
+.qr{position:absolute;right:18mm;top:18mm;text-align:center;font:600 2.4mm system-ui,sans-serif;color:#5c4d34}
+.qr div{background:#fff;padding:1.2mm;border:.3mm solid var(--or2);width:23mm;height:23mm}.qr svg{width:100%;height:100%;display:block}
+.num{position:absolute;left:24mm;top:19mm;font:600 2.8mm system-ui,sans-serif;letter-spacing:.3mm;color:#5c4d34;text-align:left}
+.ver{position:absolute;bottom:9.2mm;left:0;right:0;text-align:center;font:500 2.5mm system-ui,sans-serif;color:#7a6847}
+#msg{color:#fff;font:16px system-ui;padding:40px;text-align:center}
+@page{size:A4 landscape;margin:0}
+@media print{body{background:none;display:block}.bar{display:none}#wrap{padding:0;display:block}#holder{transform:none!important;width:auto!important;height:auto!important}.cert{box-shadow:none;print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style>
+<script src="qrcode.js"></script></head><body>
+<div class="bar"><button id="pr" type="button">🖨️ Imprimer / PDF</button><a href="/membre/">← Espace membre</a></div>
+<div id="wrap"><div id="holder"><div id="msg">Chargement du certificat…</div></div></div>
+<script type="module">
+import {createClient} from "https://esm.sh/@supabase/supabase-js@2"
+const sb=createClient("https://arefkpzykkhfzoizsbap.supabase.co","sb_publishable_qSyrtmo9Iijl7eakvc6UnA_7TyEbXC1")
+const Q=new URLSearchParams(location.search),code=(Q.get("c")||"").toUpperCase(),L=Q.get("l")==="ht"?"ht":"fr"
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))
+const P={clr:["Coordonnateur(trice) de liaison régionale","Kowòdonatè liyezon rejyonal"],cd:["Coordination départementale","Kowòdinasyon depatmantal"],kla:["Coordonnateur(trice) de liaison d'arrondissement","Kowòdonatè liyezon awondisman"],cc:["Coordination communale","Kowòdinasyon kominal"],dia:["Coordonnateur(trice) de liaison avec la Diaspora","Kowòdonatè liyezon ak Dyaspora"]}
+const M={fr:["Identité et doctrine de BREK-AYITI","Structure et chaîne de communication","Règles, éthique et protection des membres"],ht:["Idantite ak doktrin BREK-AYITI","Estrikti ak chèn kominikasyon","Règ, etik ak pwoteksyon manm yo"]}
+const T={fr:{sub:"DE FORMATION",dec:"Le présent certificat est décerné",txt:"pour avoir suivi et réussi le parcours de formation des responsables de BREK-AYITI",mods:"comprenant les modules : ",mods2:" et le module propre à la fonction, avec au moins 80 % à chaque évaluation.",le:"Délivré le",cn:"Le Coordonnateur national",se:"Le Secrétaire exécutif",num:"Certificat n°",ver:"Authenticité vérifiable en ligne : brek-ayiti.pages.dev/membre/formation/verifier.html — code ",scan:"Scanner pour vérifier",org:"Brigade de la Révolution Classique",bad:"Ce code de certificat est inconnu."},
+ ht:{sub:"FÒMASYON",dec:"Yo bay sètifika sa a",txt:"paske li swiv e li pase pakou fòmasyon responsab BREK-AYITI yo",mods:"ki gen modil sa yo : ",mods2:" ak modil fonksyon an, ak omwen 80 % nan chak evalyasyon.",le:"Bay",cn:"Kowòdonatè nasyonal",se:"Sekretè egzekitif",num:"Sètifika nimewo",ver:"Ou ka verifye l sou entènèt : brek-ayiti.pages.dev/membre/formation/verifier.html — kòd ",scan:"Eskane pou verifye",org:"Brigad Revolisyon Klasik",bad:"Kòd sètifika sa a pa egziste."}}[L]
+const corner=`<svg class="corner" viewBox="0 0 100 100" fill="none" stroke="#b08a3e" stroke-width="2"><path d="M4 96V30C4 15 15 4 30 4h66"/><path d="M12 96V34c0-12 10-22 22-22h62" stroke-width="1"/><circle cx="30" cy="30" r="9"/><circle cx="30" cy="30" r="4" fill="#b08a3e"/><path d="M30 39c0 18 8 30 26 34M39 30c18 0 30 8 34 26" stroke-width="1.2"/></svg>`
+const seal=()=>{let p="";for(let i=0;i<36;i++){const a=i*10*Math.PI/180;p+=`<path d="M50 50 L${50+48*Math.cos(a)} ${50+48*Math.sin(a)}" stroke="#d8bd7c" stroke-width=".5"/>`}
+ return`<svg viewBox="0 0 100 100" style="position:absolute;inset:0"><defs><radialGradient id="g"><stop offset="0" stop-color="#e9cf8e"/><stop offset="1" stop-color="#a5802f"/></radialGradient></defs>
+ <path d="M50 2 ${Array.from({length:24},(_,i)=>{const a=(i+.5)*15*Math.PI/180,r=i%2?44:49;return`L${50+r*Math.sin(a)} ${50-r*Math.cos(a)}`}).join(" ")}Z" fill="url(#g)"/>${p}
+ <circle cx="50" cy="50" r="38" fill="none" stroke="#7a5a1c" stroke-width="1"/><circle cx="50" cy="50" r="34" fill="#fbf7ec" stroke="#7a5a1c" stroke-width=".6"/>
+ <path id="c" d="M50 50 m-29 0 a29 29 0 1 1 58 0 a29 29 0 1 1 -58 0" fill="none"/><text font-family="Cinzel" font-size="5.2" letter-spacing="1.1" fill="#7a5a1c"><textPath href="#c">BREK-AYITI · AYITI D'ABORD · AYITI TOUJOURS ·</textPath></text>
+ <path d="M30 88 L22 104 L30 100 L34 108 L40 90Z M70 88 L78 104 L70 100 L66 108 L60 90Z" fill="#a3121c"/></svg><img src="/membre/logo-brek-carre.png" alt="">`}
+async function go(){const h=document.getElementById("holder")
+ if(!code){h.innerHTML=`<div id="msg">${T.bad}</div>`;return}
+ const {data,error}=await sb.rpc("formation_verifier",{p_code:code});const x=(data||[])[0]
+ if(error||!x){h.innerHTML=`<div id="msg">${T.bad}</div>`;return}
+ const titre=(x.fonction||"").replace(/\s+/g," ").trim()
+ const fem=/^f/i.test(x.sexe||"")||(!x.sexe&&/^(coordonnatrice|trésorière|tresoriere|secrétaire générale|conseillère|déléguée|responsable .*e\b)/i.test(titre))
+ const d=new Date(x.quand).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"}),url=`https://brek-ayiti.pages.dev/membre/formation/verifier.html?c=${encodeURIComponent(code)}`
+ let qr="";try{const q=qrcode(0,"M");q.addData(url);q.make();qr=q.createSvgTag({cellSize:2,margin:0,scalable:true})}catch{}
+ h.innerHTML=`<div class="cert"><div class="wm"></div><div class="frame"></div><div class="frame2"></div><div class="frame3"></div>${["tl","tr","bl","br"].map(c=>corner.replace('class="corner"',`class="corner ${c}"`)).join("")}<div class="flag"><i></i><i></i></div>
+  <div class="num">${T.num}<br><b style="font-size:3.4mm;letter-spacing:.5mm">${esc(code)}</b></div>
+  <div class="qr"><div>${qr}</div>${T.scan}<br>brek-ayiti.pages.dev</div>
+  <div class="in"><div class="org"><div class="drap"><i></i><i></i><img src="/membre/logo-brek-carre.png" alt="Blason de BREK-AYITI"></div><div><b>BREK-AYITI</b><small>${T.org}</small></div></div>
+   <h1>CERTIFICAT</h1><div class="sub">${T.sub}</div>
+   <svg class="orn" viewBox="0 0 220 10"><path d="M0 5H92M128 5H220" stroke="#b08a3e" stroke-width=".8"/><path d="M98 5l6-4 6 4-6 4z" fill="#a3121c"/><circle cx="116" cy="5" r="2.2" fill="#b08a3e"/><circle cx="92" cy="5" r="1.4" fill="#b08a3e"/><circle cx="128" cy="5" r="1.4" fill="#b08a3e"/></svg>
+   <div class="dec">${T.dec}${L==="fr"?(fem?" à la":" au"):""}</div>${titre?`<div class="titre">${esc(titre)}</div>`:""}<div class="nom">${esc(x.nom)}</div>
+   <div class="txt">${T.txt}</div><div class="par">${esc((P[x.parcours]||[x.parcours,x.parcours])[L==="fr"?0:1])}</div>
+   <div class="txt" style="margin-top:0;font-size:4.2mm;font-style:italic;color:#4b3f2e">${T.mods}${M[L].join(" · ")}${T.mods2}</div>
+   <div class="date">${T.le} ${esc(d)}</div></div>
+  <div class="foot"><div class="sig"><i></i>${T.cn}</div><div class="seal">${seal()}</div><div class="sig"><i></i>${T.se}</div></div>
+  </div>`
+ const n=h.querySelector(".nom");if(n){let f=17;const lim=n.parentElement.clientWidth*0.92;while(n.scrollWidth>lim&&f>9){f-=.5;n.style.fontSize=f+"mm"}}
+ fit()}
+function fit(){const h=document.getElementById("holder"),c=h.querySelector(".cert");if(!c)return;const w=c.offsetWidth,s=Math.min(1,(innerWidth-20)/w);h.style.transform=`scale(${s})`;h.style.width=w*s+"px";h.style.height=c.offsetHeight*s+"px"}
+addEventListener("resize",fit);document.getElementById("pr").onclick=()=>print();go()
+</script></body></html>

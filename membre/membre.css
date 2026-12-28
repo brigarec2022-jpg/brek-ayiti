@@ -182,3 +182,19 @@ h1{font-size:clamp(28px,6vw,44px);margin:8px 0 10px;color:#2a1d14}
 .reu-bar button{border:0;border-radius:50%;width:58px;height:58px;background:#3a1019;color:#fff;font-size:22px;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .reu-bar button small{font-size:9px}.reu-bar button.off{background:#777}.reu-bar .reu-no{background:#c8102e}
 .reu-son{margin:6px auto;border:0;border-radius:8px;padding:8px 14px;background:#ffcf6b;color:#1a0408;font-weight:800}
+/* Formation des coordonnateurs */
+.fm-lang{display:flex;gap:6px;margin:6px 0 10px}.fm-lang button{padding:6px 12px;font-size:13px}
+.fm-sel{display:block;margin:10px 0}.fm-sel select{margin-left:6px}
+.fm-bar{height:10px;border-radius:99px;background:#0002;overflow:hidden;margin:8px 0 2px}.fm-bar i{display:block;height:100%;background:linear-gradient(90deg,#111 0 42%,#b3121f 42%)}
+.fm-mods{list-style:none;padding:0;margin:12px 0;display:grid;gap:10px}
+.fm-m{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;border:1px solid #0002;border-radius:12px;background:#fff8}
+.fm-m div{display:flex;flex-direction:column;gap:2px}.fm-m small{opacity:.75}.fm-m.ok{border-color:#2e7d32;background:#2e7d3212}.fm-m.ko{border-color:#b3121f}
+.fm-n{font:700 11px system-ui;letter-spacing:.14em;text-transform:uppercase;color:#b3121f}
+.fm h3{margin-top:18px}.fm-quiz fieldset{border:1px solid #0002;border-radius:12px;margin:10px 0;padding:10px 14px}.fm-quiz legend{font-weight:700;padding:0 4px}
+.fm-quiz label{display:flex!important;flex-direction:row!important;gap:10px;align-items:flex-start;justify-content:flex-start;text-align:left;padding:6px 0;cursor:pointer;font-weight:400}
+.fm-quiz input[type=radio]{width:auto!important;flex:none;margin:5px 0 0;min-height:0}
+.fm-res{margin-top:12px;padding:12px 14px;border-radius:12px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.fm-res.ok{background:#2e7d3220}.fm-res.ko{background:#b3121f18}
+.fm-att{margin-top:14px;text-align:center;border:3px double #b3121f;border-radius:14px;padding:24px 18px;background:#fffdf6;color:#1b1510}
+.fm-flag{display:inline-grid;grid-template-columns:42% 58%;width:90px;height:58px;border-radius:4px;overflow:hidden;margin-bottom:8px}.fm-flag i:first-child{background:#111}.fm-flag i:last-child{background:#b3121f}
+.fm-nom{font:700 1.6rem Georgia,serif;margin:6px 0}.fm-p{font-weight:700;font-size:1.1rem}.fm-code b{letter-spacing:.08em}.fm-sig{font-style:italic;margin-top:12px}
+.fm-t{width:100%;border-collapse:collapse}.fm-t td{padding:8px;border-bottom:1px solid #0001;vertical-align:top}

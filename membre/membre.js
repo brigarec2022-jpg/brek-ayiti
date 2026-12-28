@@ -429,25 +429,29 @@ async function pushInit(jeton,ask){
  try{if(o.User.externalId!==ext)await o.login(ext)}catch{}
  return true}
 // Onglets « Messages » / « Appels » pour les responsables de la Coordination nationale
-let appelsOn=null,reuOn=null,REGION=null
+let appelsOn=null,reuOn=null,formOn=null,REGION=null,FONC=""
 function tabsAppels(box,jeton,role){if(!role)return
  const msg=document.createElement("div");msg.dataset.pane="msg";while(box.firstChild)msg.appendChild(box.firstChild)
  const cl=document.createElement("div");cl.dataset.pane="call";cl.hidden=true
  const ru=document.createElement("div");ru.dataset.pane="reu";ru.hidden=true
- const bar=document.createElement("div");bar.className="tabs esp-tabs";bar.innerHTML=`<button data-p="msg">📬 Messages</button><button class="secondary" data-p="call">📞 Appels</button><button class="secondary" data-p="reu">🎥 Réunions</button>`
- box.append(bar,msg,cl,ru)
- bar.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{bar.querySelectorAll("[data-p]").forEach(x=>x.classList.toggle("secondary",x!==b));msg.hidden=b.dataset.p!=="msg";cl.hidden=b.dataset.p!=="call";ru.hidden=b.dataset.p!=="reu";if(b.dataset.p!=="msg")history.replaceState(null,"","#"+(b.dataset.p==="call"?"appels":"reunions"))})
+ const bar=document.createElement("div");bar.className="tabs esp-tabs";bar.innerHTML=`<button data-p="msg">📬 Messages</button><button class="secondary" data-p="call">📞 Appels</button><button class="secondary" data-p="reu">🎥 Réunions</button><button class="secondary" data-p="form">🎓 Formation</button>`
+ const fo=document.createElement("div");fo.dataset.pane="form";fo.hidden=true
+ box.append(bar,msg,cl,ru,fo)
+ bar.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{bar.querySelectorAll("[data-p]").forEach(x=>x.classList.toggle("secondary",x!==b));msg.hidden=b.dataset.p!=="msg";cl.hidden=b.dataset.p!=="call";ru.hidden=b.dataset.p!=="reu";fo.hidden=b.dataset.p!=="form";if(b.dataset.p!=="msg")history.replaceState(null,"","#"+({call:"appels",reu:"reunions",form:"formation"})[b.dataset.p])})
  if(appelsOn)appelsOn.stop()
  import("/membre/appels.js?v=20261227a").then(m=>{appelsOn=m.init(cl,jeton,sb,photoUrl,ask=>pushInit(jeton,ask))}).catch(e=>{cl.innerHTML=`<p class="error">Appels indisponibles : ${esc(e.message)}</p>`})
  if(reuOn)reuOn.stop()
  import("/membre/reunion.js?v=20261227b").then(m=>{reuOn=m.init(ru,jeton,sb,role,REGION)}).catch(e=>{ru.innerHTML=`<p class="error">Réunions indisponibles : ${esc(e.message)}</p>`})
  if(location.hash==="#appels")bar.querySelector('[data-p="call"]').click()
+ if(formOn)formOn.stop()
+ import("/membre/formation.js?v=20261228a").then(m=>{formOn=m.init(fo,jeton,sb,FONC,role==="coord"||role==="se")}).catch(e=>{fo.innerHTML=`<p class="error">Formation indisponible : ${esc(e.message)}</p>`})
  if(location.hash==="#reunions")bar.querySelector('[data-p="reu"]').click()
+ if(location.hash==="#formation")bar.querySelector('[data-p="form"]').click()
 }
 async function espaceCLR(jeton){
  const box=document.getElementById("clr");if(!box)return
  const {data,error}=await sb.rpc("membre_messages",{p_jeton:jeton});if(error||!Array.isArray(data)||!data.length)return
- const role=data[0].role,reg=data[0].region;REGION=reg;const all=data.filter(x=>x.id!=null),recus=all.filter(x=>!x.envoye),envois=all.filter(x=>x.envoye)
+ const role=data[0].role,reg=data[0].region;REGION=reg;FONC=data[0].fonction||"";const all=data.filter(x=>x.id!=null),recus=all.filter(x=>!x.envoye),envois=all.filter(x=>x.envoye)
  const nl=recus.filter(x=>!x.lu).length,R=REG[reg]
  let ann=null;try{const r=await sb.rpc("appel_annuaire",{p_jeton:jeton});if(!r.error)ann=r.data||[]}catch{}
  if(!role){
