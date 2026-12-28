@@ -266,7 +266,7 @@ async function viewStatus(jeton,fresh=false){
  app.innerHTML=`
  <div class="esp-head"><div class="eyebrow">Mon espace membre</div><div class="kebab"><button class="kb-btn" aria-label="Menu" aria-haspopup="true" aria-expanded="false">⋮<i class="kb-dot" hidden></i></button>
   <div class="kb-menu" hidden role="menu"><button data-k="maj" role="menuitem">🔄 Actualiser la page<small>Charger les nouvelles fonctions</small></button>
-  <button data-k="clr" role="menuitem">📬 Messages et appels</button>${m.statut==="valide"?`<button data-k="cercle" role="menuitem">🌐 Mon cercle</button><button data-k="solidarite" role="menuitem">🤝 BREK-Solidarite</button><button data-k="badge" role="menuitem">🪪 Ma carte de membre</button>`:""}<button data-k="lien" role="menuitem">🔒 Mon lien personnel</button></div></div></div>
+  <button data-k="clr" role="menuitem">📬 Messages et appels</button>${m.statut==="valide"?`<button data-k="cercle" role="menuitem">🌐 Mon cercle</button><button data-k="solidarite" role="menuitem">🤝 BREK-Solidarite</button><button data-k="badge" role="menuitem">🪪 Ma carte de membre</button><button data-k="bvn" role="menuitem">🍾 Mon message de bienvenue</button>`:""}<button data-k="lien" role="menuitem">🔒 Mon lien personnel</button></div></div></div>
  <h1>${esc(m.prenom)} ${esc(m.nom)}</h1>
  <p><span class="status ${m.statut}">${STATUT[m.statut]}</span> ${m.statut==="valide"?`<span class="status titre-${m.titre||"membre"}">${TITRE[m.titre||"membre"]}</span>`:""}</p>
  <div id="clr"></div>
@@ -313,6 +313,7 @@ async function viewStatus(jeton,fresh=false){
  document.getElementById("redo")?.addEventListener("click",()=>viewForm({redo:m,jeton}))
  const c=document.getElementById("badge")
  try{const {data:fx}=await sb.rpc("membre_fonction",{p_jeton:jeton});if(fx)m.fonction=fx}catch{}
+ if(m.statut==="valide")import("/membre/bienvenue.js?v=20261228a").then(B=>{B.auto(m);app.querySelector('[data-k="bvn"]')?.addEventListener("click",()=>B.revoir(m))}).catch(()=>{})
  document.getElementById("digi")?.addEventListener("click",()=>showDigital(m))
  if(m.statut==="valide"&&qs.get("carte"))showDigital(m)
  if(c){const draw=()=>drawBadge(c,m);window.qrcode?draw():window.addEventListener("load",draw)
@@ -702,6 +703,7 @@ function kebab(app){const k=app.querySelector(".kebab");if(!k)return
  const go=id=>{close();const el=document.getElementById(id);if(el&&!el.hidden)el.scrollIntoView({behavior:"smooth",block:"start"})}
  menu.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const v=b.dataset.k
   if(v==="maj"){b.disabled=true;b.firstChild.textContent="⏳ Actualisation… ";return actualiser()}
+  if(v==="bvn")return close()
   if(v==="lien")return go("lien-perso");go(v)})
  const check=async()=>{const v=await versionEnLigne();if(v&&MA_VERSION&&v!==MA_VERSION){dot.hidden=false;maj.classList.add("kb-new");maj.firstChild.textContent="🔄 Nouvelle version disponible — actualiser"}}
  clearInterval(kbTimer);kbTimer=setInterval(()=>{if(!document.hidden)check()},300000);check()
