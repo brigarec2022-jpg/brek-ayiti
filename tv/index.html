@@ -950,9 +950,9 @@
 #tvInstallHelp b{color:#f5c542}#tvInstallHelp button{float:right;background:none;border:0;color:#fff;font-size:1.3rem;cursor:pointer;margin:-6px -6px 0 8px}
 </style>
 <style>
-#fsBtn{position:absolute;left:10px;top:10px;z-index:12;display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 13px 0 11px;border-radius:999px;border:1.5px solid rgba(255,255,255,.75);background:#c8102e;color:#fff;font:800 14px/1 system-ui,sans-serif;cursor:pointer;opacity:.95;box-shadow:0 3px 12px rgba(0,0,0,.45);transition:opacity .3s}
-#screen:fullscreen #fsBtn span,#screen:-webkit-full-screen #fsBtn span{display:none}
-#fsBtn:hover{opacity:1;background:rgba(200,16,46,.85)}
+#fsBtn{position:absolute;right:8px;bottom:8px;z-index:12;display:flex;align-items:center;justify-content:center;width:30px;height:30px;padding:0;border-radius:6px;border:0;background:rgba(0,0,0,.4);color:#fff;cursor:pointer;opacity:.8;transition:opacity .3s}
+#fsBtn span{display:none}
+#fsBtn:hover{opacity:1;background:rgba(0,0,0,.6)}
 #screen:fullscreen{width:100vw!important;height:100vh!important;max-width:none!important;aspect-ratio:auto!important;border-radius:0!important;background:#000}
 #screen:-webkit-full-screen{width:100vw!important;height:100vh!important;max-width:none!important;aspect-ratio:auto!important;border-radius:0!important;background:#000}
 #screen.fs-idle #fsBtn{opacity:0}
@@ -977,7 +977,7 @@
   <div class="stage" id="direct">
     <div class="screen-wrap" id="emisyon-generique">
       <div class="screen film-open" id="screen" data-kind="cinema">
-        <button id="fsBtn" type="button" aria-label="Plein écran" title="Plein écran"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Plein écran</span></button>
+        <button id="fsBtn" type="button" aria-label="Plein écran" title="Plein écran"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg><span>Plein écran</span></button>
         <video id="player" playsinline webkit-playsinline disablepictureinpicture controlslist="nodownload noplaybackrate" preload="none"></video>
         <div class="film-slate" id="film-slate">
           <span class="film-kicker">CINÉMA — FILM LA</span>
