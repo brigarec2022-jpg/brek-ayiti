@@ -251,3 +251,9 @@ h1{font-size:clamp(28px,6vw,44px);margin:8px 0 10px;color:#2a1d14}
 .bv-son.off{background:#0000001a!important;color:#1a1a1a!important;animation:none;padding:6px 10px}
 .ak-prix{font-weight:800;font-size:1.1em;color:#b3121f;margin:10px 0 6px}.ak-ins{display:grid;gap:8px;max-width:520px}.ak-ins label{display:grid;gap:4px;font-weight:600}
 .ak .fm-m>span,.ak .fm-m>:last-child:not(button){font-size:1.2em}
+.ld-nav{display:flex;align-items:center;justify-content:center;gap:14px;margin:10px 0;text-transform:capitalize}.ld-nav b{font-size:1.1em;min-width:150px;text-align:center}
+.ld-l{list-style:none;padding:0;display:grid;gap:8px}.ld-l li{display:grid;grid-template-columns:36px 1fr auto auto;gap:10px;align-items:center;padding:10px 12px;border:1px solid #0002;border-radius:12px;background:#fff8}
+.ld-l li.top{border:2px solid #d4a017;background:#d4a01714}.ld-rk{font-size:1.3em;text-align:center;font-weight:800}.ld-n{display:flex;flex-direction:column}.ld-n small{opacity:.7}
+.ld-s{display:flex;gap:10px}.ld-s span{display:flex;flex-direction:column;align-items:center;font-size:.72em;opacity:.85}.ld-s b{font-size:1.45em}
+.ld-ok{font-weight:700;color:#2e7d32;font-size:.9em}.ld-l button{font-size:.85em;padding:8px 10px}
+@media(max-width:640px){.ld-l li{grid-template-columns:32px 1fr}.ld-s,.ld-l li>button,.ld-ok{grid-column:2}}
