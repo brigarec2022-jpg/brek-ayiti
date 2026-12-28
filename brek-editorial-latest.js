@@ -1,12 +1,13 @@
 // Dernier éditorial de BREK-AYITI, en tête de « À la une » sur la page d'accueil.
 // Pour un nouvel éditorial (label/btn facultatifs) : remplacer simplement l'objet ED ci-dessous (il remplace l'éditorial précédent).
-(()=>{const ED={href:'/news/liste-preliminaire-19-candidats/',image:'/news/liste-preliminaire-19-candidats/partage.jpg',date:'27.12.2026',
-title:'Présidentielle : 19 candidats agréés, les sanctionnés hors de la liste',
-intro:"La liste préliminaire du CEP retient 19 candidats sur 33 inscrits. Martelly, Bodeau, Privert, Martine Moïse, Claude Joseph et Muscadin n’y figurent pas. Liste définitive le 18 janvier 2027.",
-introHt:'Lis preliminè CEP la kenbe 19 kandida sou 33 ki te enskri. Martelly, Bodeau, Privert, Martine Moïse, Claude Joseph ak Muscadin pa ladan l. Lis definitif la ap soti 18 janvye 2027.',
-label:'DERNIÈRE HEURE · ÉLECTIONS 2027',labelHt:'DÈNYE LÈ · ELEKSYON 2027',btn:'Lire l’article',btnHt:'Li atik la',
-alt:'Dernière heure BREK-AYITI : 19 candidats agréés à la présidence'};
-const TRS=[{href:'/tv/actualite-mi-journee-22-decembre/',image:'/tv/actualite-mi-journee-22-decembre/partage.jpg',kick:'RTV BREK · BULLETIN',kickHt:'RTV BREK · BILTEN',title:'Actualité de la mi-journée — 22 décembre',by:'RTV BREK',cta:'Lire le bulletin',ctaHt:'Li bilten an'},
+(()=>{const ED={href:'/news/cuba-rupture-washington/',image:'/news/cuba-rupture-washington/partage.jpg',date:'28.12.2026',
+title:'Cuba rompt avec Washington : BREK-AYITI condamne la frappe contre La Havane',
+intro:"Après la frappe américaine contre le port de La Havane, Cuba rompt ses relations diplomatiques avec les États-Unis. BREK-AYITI condamne tout recours à la force contre un État souverain et exige que la Caraïbe reste une zone de paix.",
+introHt:'Apre frap ameriken an sou pò Lavàn, Kiba kase relasyon diplomatik li ak Etazini. BREK-AYITI kondane tout fòs yo itilize kont yon Leta souvren e li mande pou Karayib la rete yon zòn lapè.',
+label:'POSITION · INTERNATIONAL',labelHt:'POZISYON · ENTÈNASYONAL',btn:'Lire la position',btnHt:'Li pozisyon an',
+alt:'Cuba et les États-Unis : relations diplomatiques rompues'};
+const TRS=[{href:'/news/liste-preliminaire-19-candidats/',image:'/news/liste-preliminaire-19-candidats/partage.jpg',kick:'DERNIÈRE HEURE · ÉLECTIONS 2027',kickHt:'DÈNYE LÈ · ELEKSYON 2027',title:'Présidentielle : 19 candidats agréés, les sanctionnés hors de la liste',by:'BREK-AYITI',cta:'Lire l’article',ctaHt:'Li atik la'},
+{href:'/tv/actualite-mi-journee-22-decembre/',image:'/tv/actualite-mi-journee-22-decembre/partage.jpg',kick:'RTV BREK · BULLETIN',kickHt:'RTV BREK · BILTEN',title:'Actualité de la mi-journée — 22 décembre',by:'RTV BREK',cta:'Lire le bulletin',ctaHt:'Li bilten an'},
 {href:'/tv/note-de-presse-22-decembre/',image:'/tv/note-de-presse-22-decembre/partage.jpg?v=2',kick:'NOTE DE PRESSE N° 2',kickHt:'NÒT POU LAPRÈS N° 2',title:'Sortir de la crise : la feuille de route de BREK-AYITI',by:'BREK-AYITI',cta:'Lire la note',ctaHt:'Li nòt la'},
 {href:'/tribune/carrefour-asphyxie-methodique/',image:'/tribune/carrefour-asphyxie-methodique/partage.jpg',kick:'TRIBUNE · EXCLUSIF',kickHt:'TRIBUNE · EKSKLIZIF',title:'Carrefour : une asphyxie méthodique',by:'Michel Soukar',cta:'Lire la tribune',ctaHt:'Li tribune a'}];
 function render(){const hd=document.querySelector('section.brek-home-une .brek-une-heading h2');let el=document.getElementById('brek-editorial-latest');if(!hd){return}
