@@ -257,6 +257,30 @@ async function drawBadge(c,m){
 }
 
 /* ---------- Suivi personnel ---------- */
+async function chFoto(box,jeton){if(!box)return
+ let e={};try{const {data}=await sb.rpc("membre_photo_etat",{p_jeton:jeton});e=data||{}}catch{}
+ if(e.attente){box.innerHTML=`<p class="success">⏳ Nouvo foto ou a ap tann verifikasyon. Ansyen foto a rete sou kat la jiskaske yon responsab apwouve l.</p>`;return}
+ box.innerHTML=`${e.motif?`<p class="error">Dènye foto ou voye a pa t aksepte : ${esc(e.motif)}</p>`:""}
+  <div class="actions"><button class="secondary" id="chOpen">📷 Chanje foto kat la</button></div>
+  <div id="chZone" hidden><p class="muted">Fè yon nouvo foto ak berè a, figi w byen gwo nan kad la. Sèvi ak zoom nan pou figi w ranpli kad la. Yon responsab ap konpare l ak pyès idantite w anvan l parèt sou kat la.</p>
+  <details class="gid-foto"><summary>🎬 Gade videyo a: kijan pou w fè foto a ak berè a</summary><video src="/membre/gid-foto.mp4" poster="/membre/gid-foto.jpg" controls playsinline preload="none"></video></details>
+  <div class="actions"><button type="button" class="secondary" id="chCam">📷 Pran yon foto</button>
+   <label class="btn-file secondary">🖼️ Chwazi yon foto<input type="file" accept="image/*" id="chFile" hidden></label>
+   <label class="btn-file secondary" id="chCap" hidden>📷 Louvri kamera a<input type="file" accept="image/*" capture="user" hidden></label></div>
+  <div id="chStudio" hidden></div>
+  <div class="actions"><button id="chSend">Voye nouvo foto a</button></div><p class="error" id="chErr" role="alert"></p></div>`
+ const zone=box.querySelector("#chZone"),err=box.querySelector("#chErr"),sd=box.querySelector("#chStudio"),st=studio(sd)
+ const show=b=>{sd.hidden=false;st.set(b);sd.scrollIntoView({behavior:"smooth",block:"center"})}
+ box.querySelector("#chOpen").onclick=()=>{zone.hidden=!zone.hidden}
+ box.querySelector("#chCam").onclick=async()=>{try{show(await openCamera("user"))}catch(x){if(x.message==="nocam"){const l=box.querySelector("#chCap");l.hidden=false;l.querySelector("input").click()}}}
+ box.querySelector("#chFile").onchange=ev=>ev.target.files[0]&&show(ev.target.files[0])
+ box.querySelector("#chCap input").onchange=ev=>ev.target.files[0]&&show(ev.target.files[0])
+ box.querySelector("#chSend").onclick=async ev=>{err.textContent="";if(!st.has()){err.textContent="Pran oswa chwazi yon foto anvan.";return}
+  const b=ev.target;b.disabled=true;b.textContent="N ap voye l…"
+  try{const u=await session();const path=await upload("membres-photos",u.id,await st.blob())
+   const {error}=await sb.rpc("membre_photo_demander",{p_jeton:jeton,p_path:path});if(error)throw error
+   chFoto(box,jeton)}catch(x){err.textContent="Nou pa ka voye l : "+(x.message||x);b.disabled=false;b.textContent="Voye nouvo foto a"}}
+}
 async function viewStatus(jeton,fresh=false){
  const {data:m,error}=await sb.rpc("membre_fiche",{p_jeton:jeton})
  if(error||!m){app.innerHTML=`<div class="panel error">Ce lien personnel n’est pas reconnu.</div><p><a href="/membre/">Revenir à l’inscription</a></p>`;return}
@@ -285,7 +309,8 @@ async function viewStatus(jeton,fresh=false){
  ${m.statut==="en_attente"?`<section class="panel"><h2>Vérification en cours</h2><p>Un responsable compare vos informations avec votre pièce d’identité. Dès que c’est fait, votre carte de membre apparaîtra ici.</p></section>`:""}
  ${m.statut==="valide"?`<section class="panel"><h2>Ma carte de membre</h2><div class="badge-wrap"><canvas id="badge" aria-label="Carte de membre de ${esc(m.prenom)} ${esc(m.nom)}"></canvas></div>
   <div class="actions"><button id="digi">📱 Ma carte numérique</button><button class="secondary" id="dl">Télécharger ma carte</button></div>
-  <p class="muted">La carte numérique suffit : présentez-la sur votre téléphone, pas besoin de l’imprimer. Astuce : ajoutez cette page à l’écran d’accueil de votre téléphone pour l’ouvrir en un geste.</p></section>`:""}
+  <p class="muted">La carte numérique suffit : présentez-la sur votre téléphone, pas besoin de l’imprimer. Astuce : ajoutez cette page à l’écran d’accueil de votre téléphone pour l’ouvrir en un geste.</p>
+  <div id="chfoto"></div></section>`:""}
  <section class="panel"><h2>Mon équipe</h2>
   <p>Invitez au moins ${OBJECTIF} personnes avec votre lien d’invitation. Chaque personne inscrite par votre lien rejoint votre équipe.</p>
   <div class="stat"><div><b>${m.filleuls}</b>inscrits</div><div><b>${m.filleuls_valides}</b>validés</div><div><b>${Math.max(0,OBJECTIF-m.filleuls_valides)}</b>pour atteindre ${OBJECTIF}</div></div>
@@ -317,6 +342,7 @@ async function viewStatus(jeton,fresh=false){
  try{const {data:fx}=await sb.rpc("membre_fonction",{p_jeton:jeton});if(fx)m.fonction=fx}catch{}
  if(m.statut==="valide")import("/membre/bienvenue.js?v=20261228b").then(B=>{B.auto(m);app.querySelector('[data-k="bvn"]')?.addEventListener("click",()=>B.revoir(m))}).catch(()=>{})
  document.getElementById("digi")?.addEventListener("click",()=>showDigital(m))
+ if(m.statut==="valide")chFoto(document.getElementById("chfoto"),jeton)
  if(m.statut==="valide"&&qs.get("carte"))showDigital(m)
  if(c){const draw=()=>drawBadge(c,m);window.qrcode?draw():window.addEventListener("load",draw)
   document.getElementById("dl").onclick=()=>{try{const a=document.createElement("a");a.download=`carte-BREK-${m.numero}.png`;a.href=c.toDataURL("image/png");a.click()}catch{alert("Téléchargement impossible : faites une capture d’écran de la carte.")}}}
@@ -576,7 +602,7 @@ function postesQuota(v){const cd=v.filter(r=>niveau(r.fonction)==="cd"),com=v.fi
  <p class="muted">Chaque coordination compte 7 postes, dont au moins 3 femmes (quota constitutionnel d’au moins 30 %). <a href="/membre/coordinations/postes.html" target="_blank">📄 Les 7 postes</a></p>
  <table class="rz-table st-table"><thead><tr><th>Coordination</th><th>Postes</th><th>Quota</th></tr></thead><tbody>${[...tous,...extra].map(c=>ligne(c,parC[c]||[])).join("")}</tbody></table>
  <p class="muted">Coordinations communales : ${cc.length} avec au moins un poste pourvu · ${ccOk} respectent le quota de 3 femmes sur 7.</p>`}
-const TABS=tab=>[["en_attente","En attente"],["valide","Validés"],["rejete","Refusés"],["tous","Tous"],["reseau","Réseau"],["messages","Messages CN"],["kes","Solidarite"]].map(([k,l])=>`<button class="${tab===k?"":"secondary"}" data-tab="${k}">${l}</button>`).join("")
+const TABS=tab=>[["en_attente","En attente"],["valide","Validés"],["rejete","Refusés"],["tous","Tous"],["reseau","Réseau"],["messages","Messages CN"],["kes","Solidarite"],["photos","Photos"]].map(([k,l])=>`<button class="${tab===k?"":"secondary"}" data-tab="${k}">${l}</button>`).join("")
 async function viewMessages(tab,render){
  app.innerHTML=`<div class="eyebrow">Administration</div><h1>Messages officiels de la Coordination nationale</h1>
  <div class="tabs">${TABS(tab)}<button class="secondary" id="out">Se déconnecter</button></div>
@@ -619,6 +645,29 @@ async function viewAdmin(){
   if(tab==="kes"){app.innerHTML=`<div class="eyebrow">Administration</div><h1>BREK-Solidarite — kès yo</h1><div class="tabs">${TABS(tab)}<button class="secondary" id="out">Se déconnecter</button></div><div id="kesadm"><p>Chargement…</p></div>`
    app.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});document.getElementById("out").onclick=async()=>{await sb.auth.signOut();viewAdmin()}
    const K=await import("/membre/kes.js?v=20261226d");return K.admin(document.getElementById("kesadm"),sb)}
+  if(tab==="photos"){
+   app.innerHTML=`<div class="eyebrow">Administration</div><h1>Nouvelles photos de carte</h1>
+   <p>Comparez la nouvelle photo avec la pièce d’identité et l’ancienne photo. Acceptez seulement si c’est bien la même personne.</p>
+   <div class="tabs">${TABS(tab)}<button class="secondary" id="out">Se déconnecter</button></div><section class="panel" id="phbox"><p>Chargement…</p></section>`
+   app.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()})
+   document.getElementById("out").onclick=async()=>{await sb.auth.signOut();viewAdmin()}
+   const box=document.getElementById("phbox"),{data,error}=await sb.rpc("admin_photos")
+   if(error){box.innerHTML=`<p class="error">${esc(error.message)}</p>`;return}
+   if(!(data||[]).length){box.innerHTML=`<p class="muted">Aucune demande.</p>`;return}
+   box.innerHTML=data.map(m=>`<article class="card" data-id="${m.id}" style="grid-template-columns:1fr"><div>
+    <h3>${esc(m.prenom)} ${esc(m.nom)} <small>${esc(m.numero||"")}</small></h3><p>${esc(m.commune)} · ${esc(m.departement)} · demandé le ${fmtDate(m.le)}</p>
+    <div style="display:flex;gap:12px;flex-wrap:wrap"><figure style="margin:0"><img src="${photoUrl(m.photo_path)}" alt="" style="width:150px;border-radius:8px"><figcaption class="muted">Ancienne</figcaption></figure>
+    <figure style="margin:0"><img src="${photoUrl(m.photo_attente_path)}" alt="" style="width:150px;border-radius:8px;outline:3px solid #e2bd5c"><figcaption class="muted">Nouvelle</figcaption></figure></div>
+    <div class="actions"><button class="secondary" data-piece="${esc(m.piece_path)}">Ouvrir la pièce d’identité</button><button data-pok>Accepter la nouvelle photo</button></div>
+    <div class="actions"><textarea rows="2" placeholder="Motif du refus (sera montré au membre)" data-motif></textarea><button class="secondary" data-pko>Refuser</button></div><p class="error" data-err></p></div></article>`).join("")
+   box.querySelectorAll("[data-piece]").forEach(b=>b.onclick=async()=>{const w=window.open("","_blank")
+    const {data,error}=await sb.storage.from("membres-pieces").createSignedUrl(b.dataset.piece,600)
+    if(error){w?.close();alert("Impossible d’ouvrir la pièce : "+error.message)}else if(w)w.location=data.signedUrl;else location.href=data.signedUrl})
+   box.querySelectorAll(".card").forEach(card=>{const id=card.dataset.id,ep=card.querySelector("[data-err]")
+    card.querySelector("[data-pok]").onclick=async()=>{const {error}=await sb.rpc("admin_photo_decider",{p_id:id,p_ok:true});error?ep.textContent=error.message:render()}
+    card.querySelector("[data-pko]").onclick=async()=>{const mo=card.querySelector("[data-motif]").value.trim();if(!mo){ep.textContent="Écrivez le motif du refus.";return}
+     const {error}=await sb.rpc("admin_photo_decider",{p_id:id,p_ok:false,p_motif:mo});error?ep.textContent=error.message:render()}})
+   return}
   if(tab==="reseau"){
    app.innerHTML=`<div class="eyebrow">Administration</div><h1>Réseau BREK — la chaîne de 12</h1>
    <div class="tabs">${TABS(tab)}
