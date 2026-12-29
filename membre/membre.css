@@ -274,3 +274,19 @@ h1{font-size:clamp(28px,6vw,44px);margin:8px 0 10px;color:#2a1d14}
 .pr-cl li div{display:flex;flex-direction:column}.pr-cl small{opacity:.75}.pr-cl .pr-p{white-space:pre-line;font-style:italic}.pr-cl li.c-approuve{border-color:#2e7d32;background:#2e7d320d}.pr-cl li.c-rejete{opacity:.6}
 .pr-c{display:flex!important;grid-template-columns:none}.pr-c input{width:auto!important;flex:none;margin:4px 0 0}.pr-c div{flex:1;text-align:left}
 .pr-recu code{white-space:nowrap;font-size:clamp(16px,5vw,22px)}
+
+/* Konferans de près simile */
+.pp-live{border-top:4px solid #b8860b}
+.pp-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:.4rem}
+.pp-t{font:700 1.6rem/1 ui-monospace,monospace;color:#0b2545}.pp-t.urg{color:#b3261e;animation:ppb 1s infinite}
+@keyframes ppb{50%{opacity:.35}}
+.pp-j{margin:.9rem 0 .3rem;color:#555}
+.pp-q{font-size:1.2rem;font-weight:600;margin:.2rem 0 1rem;padding:.8rem 1rem;border-left:4px solid #b8860b;background:#fbf7ec;border-radius:6px}
+.pp textarea{width:100%;box-sizing:border-box;font:inherit;padding:.7rem;border-radius:8px;border:1px solid #ccc}
+.pp-b{padding-left:1.2rem}.pp-b>li{margin:1rem 0}
+.pp-r,.pp-k{margin:.35rem 0;padding:.5rem .7rem;border-radius:6px}.pp-r{background:#f3f4f6}.pp-k{background:#eef6ee;border-left:3px solid #2e7d32}
+.pp-r p,.pp-k p{margin:.2rem 0;white-space:pre-wrap}.pp-r small,.pp-k small{font-weight:700;color:#555}
+.pp-pg{font-size:.72rem;background:#b3261e;color:#fff;padding:.1rem .45rem;border-radius:9px;vertical-align:middle}
+.pp-h{list-style:none;padding:0}.pp-h li{padding:.45rem 0;border-bottom:1px solid #eee}.pp-h small{display:block;color:#555}
+.pp-g{display:grid;gap:.45rem;margin-top:.6rem}.pp-g label{display:flex;justify-content:space-between;gap:.6rem;align-items:center}
+.pp details summary{cursor:pointer}
