@@ -77,7 +77,8 @@ async function go(){const h=document.getElementById("holder")
  const {data,error}=await sb.rpc("formation_verifier",{p_code:code});const x=(data||[])[0]
  if(error||!x){h.innerHTML=`<div id="msg">${T.bad}</div>`;return}
  const AK=x.parcours==="akademi"
- const titre=AK?"":(x.fonction||"").replace(/\s+/g," ").trim()
+ const SP=/^sup/.test(x.parcours||"");let SPF=null;if(SP){try{const r=await sb.rpc("sup_catalogue");SPF=(r.data||[]).find(f=>f.filiere===x.parcours)}catch{}}
+ const titre=AK||SP?"":(x.fonction||"").replace(/\s+/g," ").trim()
  const fem=/^f/i.test(x.sexe||"")||(!x.sexe&&/^(coordonnatrice|trésorière|tresoriere|secrétaire générale|conseillère|déléguée|responsable .*e\b)/i.test(titre))
  const d=new Date(x.quand).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"}),url=`https://brek-ayiti.pages.dev/membre/formation/verifier.html?c=${encodeURIComponent(code)}`
  let qr="";try{const q=qrcode(0,"M");q.addData(url);q.make();qr=q.createSvgTag({cellSize:2,margin:0,scalable:true})}catch{}
@@ -85,11 +86,11 @@ async function go(){const h=document.getElementById("holder")
   <div class="num">${T.num}<br><b style="font-size:3.4mm;letter-spacing:.5mm">${esc(code)}</b></div>
   <div class="qr"><div>${qr}</div>${T.scan}<br>brek-ayiti.pages.dev</div>
   <div class="in"><div class="org"><div class="drap"><i></i><i></i><img src="/membre/logo-brek-carre.png" alt="Blason de BREK-AYITI"></div><div><b>BREK-AYITI</b><small>${T.org}</small></div></div>
-   <h1>CERTIFICAT</h1><div class="sub">${AK?"BREK-AKADEMI":T.sub}</div>
+   <h1>CERTIFICAT</h1><div class="sub">${SP?(L==="fr"?"BREK-AKADEMI SUPÉRIEUR":"BREK-AKADEMI SIPERYÈ"):AK?"BREK-AKADEMI":T.sub}</div>
    <svg class="orn" viewBox="0 0 220 10"><path d="M0 5H92M128 5H220" stroke="#b08a3e" stroke-width=".8"/><path d="M98 5l6-4 6 4-6 4z" fill="#a3121c"/><circle cx="116" cy="5" r="2.2" fill="#b08a3e"/><circle cx="92" cy="5" r="1.4" fill="#b08a3e"/><circle cx="128" cy="5" r="1.4" fill="#b08a3e"/></svg>
    <div class="dec">${T.dec}${L==="fr"?(fem?" à la":" au"):""}</div>${titre?`<div class="titre">${esc(titre)}</div>`:""}<div class="nom">${esc(x.nom)}</div>
-   <div class="txt">${AK?(L==="fr"?"pour avoir suivi et réussi le programme de formation des membres":"paske li swiv e li pase pwogram fòmasyon manm yo"):T.txt}</div><div class="par">${esc((P[x.parcours]||[x.parcours,x.parcours])[L==="fr"?0:1])}</div>
-   <div class="txt" style="margin-top:0;font-size:4.2mm;font-style:italic;color:#4b3f2e">${AK?(L==="fr"?"Intelligence artificielle · Cybersécurité · Vérification de l'information · Le téléphone, votre bureau · Communication numérique — avec au moins 80 % à chaque évaluation.":"Entèlijans atifisyèl · Sekirite sou entènèt · Verifye enfòmasyon · Telefòn ou, se biwo ou · Kominikasyon nimerik — ak omwen 80 % nan chak evalyasyon."):T.mods+M[L].join(" · ")+T.mods2}</div>
+   <div class="txt">${SP?(L==="fr"?"pour avoir suivi et réussi la filière de formation des cadres":"paske li swiv e li pase filyè fòmasyon kad yo"):AK?(L==="fr"?"pour avoir suivi et réussi le programme de formation des membres":"paske li swiv e li pase pwogram fòmasyon manm yo"):T.txt}</div><div class="par">${SP&&SPF?esc(SPF.titre[L]||SPF.titre.fr):esc((P[x.parcours]||[x.parcours,x.parcours])[L==="fr"?0:1])}</div>
+   <div class="txt" style="margin-top:0;font-size:4.2mm;font-style:italic;color:#4b3f2e">${SP?((SPF?.modules||[]).map(m=>esc(m.titre[L]||m.titre.fr)).join(" · ")+(L==="fr"?" — avec au moins 80 % à chaque évaluation.":" — ak omwen 80 % nan chak evalyasyon.")):AK?(L==="fr"?"Intelligence artificielle · Cybersécurité · Vérification de l'information · Le téléphone, votre bureau · Communication numérique — avec au moins 80 % à chaque évaluation.":"Entèlijans atifisyèl · Sekirite sou entènèt · Verifye enfòmasyon · Telefòn ou, se biwo ou · Kominikasyon nimerik — ak omwen 80 % nan chak evalyasyon."):T.mods+M[L].join(" · ")+T.mods2}</div>
    <div class="date">${T.le} ${esc(d)}</div></div>
   <div class="foot"><div class="sig"><i></i>${T.cn}</div><div class="seal">${seal()}</div><div class="sig"><i></i>${T.se}</div></div>
   </div>`
