@@ -266,7 +266,7 @@ async function viewStatus(jeton,fresh=false){
  app.innerHTML=`
  <div class="esp-head"><div class="eyebrow">Mon espace membre</div><div class="kebab"><button class="kb-btn" aria-label="Menu" aria-haspopup="true" aria-expanded="false">⋮<i class="kb-dot" hidden></i></button>
   <div class="kb-menu" hidden role="menu"><button data-k="maj" role="menuitem">🔄 Actualiser la page<small>Charger les nouvelles fonctions</small></button>
-  <button data-k="clr" role="menuitem">📬 Messages et appels</button>${m.statut==="valide"?`<button data-k="cercle" role="menuitem">🌐 Mon cercle</button><button data-k="solidarite" role="menuitem">🤝 BREK-Solidarite</button><button data-k="badge" role="menuitem">🪪 Ma carte de membre</button><button data-k="akademi" role="menuitem">🎓 BREK-Akademi</button><button data-k="siperye" role="menuitem">🏛️ BREK-Akademi Siperyè</button><button data-k="bvn" role="menuitem">🍾 Mon message de bienvenue</button>`:""}<button data-k="lien" role="menuitem">🔒 Mon lien personnel</button></div></div></div>
+  <button data-k="clr" role="menuitem">📬 Messages et appels</button>${m.statut==="valide"?`<button data-k="cercle" role="menuitem">🌐 Mon cercle</button><button data-k="solidarite" role="menuitem">🤝 BREK-Solidarite</button><button data-k="badge" role="menuitem">🪪 Ma carte de membre</button><button data-k="primaires" role="menuitem">🗳️ Primè BREK</button><button data-k="akademi" role="menuitem">🎓 BREK-Akademi</button><button data-k="siperye" role="menuitem">🏛️ BREK-Akademi Siperyè</button><button data-k="bvn" role="menuitem">🍾 Mon message de bienvenue</button>`:""}<button data-k="lien" role="menuitem">🔒 Mon lien personnel</button></div></div></div>
  <h1>${esc(m.prenom)} ${esc(m.nom)}</h1>
  <p><span class="status ${m.statut}">${STATUT[m.statut]}</span> ${m.statut==="valide"?`<span class="status titre-${m.titre||"membre"}">${TITRE[m.titre||"membre"]}</span>`:""}</p>
  <div id="clr"></div>
@@ -292,7 +292,7 @@ async function viewStatus(jeton,fresh=false){
   ${m.statut==="valide"?`<p class="muted">Votre lien d’invitation se trouve plus haut, dans « Lien pour inviter dans mon équipe ».</p>`
   :`<p class="muted">Votre lien d’invitation sera actif dès que votre adhésion sera validée.</p>`}
  </section>
- ${m.statut==="valide"?`<div id="akademi"></div><div id="siperye"></div>`:""}
+ ${m.statut==="valide"?`<div id="primaires"></div><div id="akademi"></div><div id="siperye"></div>`:""}
  ${m.statut==="valide"?`<section class="panel" id="cercle" hidden><h2>🌐 Mon cercle</h2><p>Vous êtes au centre. Autour de vous : les 12 personnes que vous invitez, puis les 12 que chacune d’elles invite.</p><div id="cercle-box"></div></section>`:""}
  ${m.statut==="valide"?`<section class="panel kes" id="solidarite" hidden></section>`:""}
  <section class="panel" id="chaine" hidden><h2>Ma chaîne</h2><p>Les personnes invitées par vous, puis par elles, niveau par niveau.</p><table class="rz-table"><thead><tr><th>Niveau</th><th>Membres</th><th>Cible</th></tr></thead><tbody></tbody></table></section>
@@ -311,7 +311,7 @@ async function viewStatus(jeton,fresh=false){
   const sec=document.getElementById("cercle");if(!sec)return;const rz=await import("/membre/rezo.js?v=20261226b")
   if(rz.renderCercle(sec.querySelector("#cercle-box"),data.map(r=>({...r,titre:null}))))sec.hidden=false}).catch(()=>{})
  if(m.statut==="valide")espaceCLR(jeton)
- if(m.statut==="valide"){const ak=document.getElementById("akademi");if(ak)import("/membre/akademi.js?v=20261228b").then(A=>A.init(ak,jeton,sb)).catch(()=>{});const sp=document.getElementById("siperye");if(sp)import("/membre/superieur.js?v=20261228a").then(S=>S.init(sp,jeton,sb)).catch(()=>{})}
+ if(m.statut==="valide"){const ak=document.getElementById("akademi");if(ak)import("/membre/akademi.js?v=20261228b").then(A=>A.init(ak,jeton,sb)).catch(()=>{});const sp=document.getElementById("siperye");if(sp)import("/membre/superieur.js?v=20261228a").then(S=>S.init(sp,jeton,sb)).catch(()=>{});const pr=document.getElementById("primaires");if(pr)import("/membre/primaires.js?v=20261228b").then(X=>X.init(pr,jeton,sb)).catch(()=>{})}
  document.getElementById("redo")?.addEventListener("click",()=>viewForm({redo:m,jeton}))
  const c=document.getElementById("badge")
  try{const {data:fx}=await sb.rpc("membre_fonction",{p_jeton:jeton});if(fx)m.fonction=fx}catch{}
