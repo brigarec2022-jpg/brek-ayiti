@@ -696,7 +696,10 @@ async function viewAdmin(){
     ${m.motif?`<p class="error">Motif du refus : ${esc(m.motif)}</p>`:""}
     ${m.statut==="valide"?`<div class="actions"><label class="field">Fonction dans BREK <small>(facultatif ; choisissez dans la liste ou écrivez-la, ex. Coordonnateur national)</small><input data-fonction maxlength="60" list="fonctions" value="${esc(fx[m.id]||"")}"></label><button class="secondary" data-fsave>Enregistrer la fonction</button></div>
     <div class="actions"><label class="field">Titre sur la carte<select data-titre>${Object.entries(TITRE).map(([k,l])=>`<option value="${k}" ${m.titre===k?"selected":""}>${l}</option>`).join("")}</select></label></div>`:""}
-    <div class="actions"><button class="secondary" data-piece="${esc(m.piece_path)}">Ouvrir la pièce d’identité</button>${m.statut==="valide"?`<button class="secondary" data-digi>📱 Carte numérique</button>`:""}</div>
+    <div class="actions"><button class="secondary" data-piece="${esc(m.piece_path)}">Ouvrir la pièce d’identité</button><button class="secondary" data-digi>${m.statut==="valide"?"📱 Carte numérique":"👁️ Aperçu de la carte"}</button><button class="secondary" data-chph>📷 Changer la photo</button></div>
+    <div data-chzone hidden><p class="muted">Choisissez la photo, puis réglez le zoom pour que le visage remplisse bien le cadre. Vérifiez l’aperçu avant d’enregistrer.</p>
+     <div class="actions"><label class="btn-file secondary">🖼️ Choisir une photo<input type="file" accept="image/*" data-chfile hidden></label></div>
+     <div data-chstudio hidden></div><div class="actions"><button data-chsave>Enregistrer la nouvelle photo</button></div></div>
     ${m.statut!=="valide"?`<label class="oath"><input type="checkbox" data-check><span>J’ai contrôlé la pièce : l’identité et la date de naissance correspondent, et la personne a au moins 18 ans.</span></label>
      <div class="actions"><button data-ok>Valider et émettre la carte</button></div><p class="error" data-err-ok role="alert"></p>`:""}
     <div class="actions"><textarea rows="2" placeholder="Motif du refus (sera montré à la personne)" data-motif></textarea><button class="secondary" data-ko>Rejeter</button></div>
@@ -717,7 +720,15 @@ async function viewAdmin(){
      try{const {data:rz}=await sb.rpc("admin_reseau");const me=(rz||[]).find(r=>r.id==id),pa=me&&(rz||[]).find(r=>r.id==me.parrain_id)
       if(pa&&pa.titre==="fondateur"&&me.titre!=="cofondateur")await sb.rpc("admin_titre",{p_id:id,p_titre:"cofondateur"})}catch{}
      tab="valide";render()}})
-   card.querySelector("[data-digi]")?.addEventListener("click",()=>{const m=(data||[]).find(x=>String(x.id)===String(id));if(m)showDigital({...m,depuis:m.valide_le||m.depuis||m.created_at,fonction:fx[m.id]})})
+   card.querySelector("[data-digi]")?.addEventListener("click",()=>{const m=(data||[]).find(x=>String(x.id)===String(id));if(m)showDigital({...m,numero:m.numero||"BREK-APERÇU",depuis:m.valide_le||m.depuis||m.created_at,fonction:fx[m.id]})})
+   {const z=card.querySelector("[data-chzone]"),sd=card.querySelector("[data-chstudio]");let st=null
+    card.querySelector("[data-chph]").onclick=()=>{z.hidden=!z.hidden;if(!st)st=studio(sd)}
+    card.querySelector("[data-chfile]").onchange=e=>{const f=e.target.files[0];if(!f)return;if(!st)st=studio(sd);sd.hidden=false;st.set(f)}
+    card.querySelector("[data-chsave]").onclick=async e=>{errp.textContent="";if(!st||!st.has()){errp.textContent="Choisissez d’abord une photo.";return}
+     const b=e.target;b.disabled=true;b.textContent="Enregistrement…"
+     try{const u=(await sb.auth.getUser()).data.user;const path=await upload("membres-photos",u.id,await st.blob())
+      const {error}=await sb.rpc("admin_photo_remplacer",{p_id:id,p_path:path});if(error)throw error;render()}
+     catch(x){errp.textContent="Impossible d’enregistrer : "+(x.message||x);b.disabled=false;b.textContent="Enregistrer la nouvelle photo"}}}
    card.querySelector("[data-fsave]")?.addEventListener("click",async()=>{const v=card.querySelector("[data-fonction]").value.trim()
     const {error}=await sb.rpc("admin_fonction",{p_id:id,p_fonction:v});errp.innerHTML=error?esc(error.message):`<span class="success">Fonction enregistrée${v?" : "+esc(v):" (effacée)"}. Elle apparaît sur la carte du membre.</span>`})
    card.querySelector("[data-titre]")?.addEventListener("change",async e=>{const {data,error}=await sb.rpc("admin_titre",{p_id:id,p_titre:e.target.value})
