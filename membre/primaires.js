@@ -7,7 +7,7 @@ const bars=(r,tot)=>{const sum=r.reduce((a,x)=>a+x.voix,0)||1;return`<ol class="
 export function init(box,jeton,sb){
  let mes=[],adm=null,geo=[],stop=false,armed=null
  async function charger(){const [a,b]=await Promise.all([sb.rpc("prim_mes_scrutins",{p_jeton:jeton}),sb.rpc("prim_admin_liste",{p_jeton:jeton})]);if(stop)return
-  if(a.error&&b.error){box.innerHTML="";return}mes=a.data||[];adm=b.error?null:(b.data||[])
+  if(a.error&&b.error){box.innerHTML=`<section class="panel pr"><h2>🗳️ Primè BREK</h2><p class="error">Primè yo pa disponib: ${esc(a.error.message)}</p></section>`;return}mes=a.data||[];adm=b.error?null:(b.data||[])
   if(adm&&!geo.length){const g=await sb.rpc("prim_geo");geo=g.data||[]}rendre()}
  function carte(s){const [ic,lab]=ST[s.statut]||["",s.statut]
   let corps=""
