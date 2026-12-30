@@ -1,0 +1,80 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le Vœu · Hymne de BREK-AYITI</title>
+<meta name="description" content="Le Vœu, serment chanté du cadre dessalinien : « Liberté ou la mort ! Je le jure, je le jure encore ! » Écoutez et chantez l’hymne de BREK-AYITI, paroles à l’écran.">
+<meta property="og:type" content="music.song"><meta property="og:site_name" content="BREK-AYITI"><meta property="og:title" content="Le Vœu · Hymne de BREK-AYITI"><meta property="og:description" content="« Liberté ou la mort ! Je le jure, je le jure encore ! » Écoutez et chantez, paroles à l’écran.">
+<meta property="og:url" content="https://brek-ayiti.pages.dev/voeu/"><meta property="og:image" content="https://brek-ayiti.pages.dev/voeu/partage.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://brek-ayiti.pages.dev/voeu/partage.jpg">
+<link rel="canonical" href="https://brek-ayiti.pages.dev/voeu/">
+<style>
+*{box-sizing:border-box}html,body{margin:0}
+body{min-height:100vh;color:#fff;font:18px/1.5 Georgia,'Times New Roman',serif;background:linear-gradient(90deg,#0b0b0b 0 50%,#8f0d16 50% 100%) fixed}
+body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse at 50% 30%,rgba(255,215,140,.14),transparent 60%),linear-gradient(180deg,rgba(0,0,0,.35),rgba(0,0,0,.15) 40%,rgba(0,0,0,.7));pointer-events:none}
+a{color:#e2bd5c}
+.top{position:sticky;top:0;z-index:5;background:rgba(10,6,6,.88);backdrop-filter:blur(6px);border-bottom:2px solid #e2bd5c;padding:12px 16px}
+.row{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:14px}
+.med{width:62px;height:62px;border-radius:50%;border:3px solid #e2bd5c;background:url(/voeu/dessalines.webp) center 18%/cover;flex:none}
+.tt{flex:1;min-width:0}.tt h1{margin:0;font-size:22px;color:#f1d48a}.tt small{display:block;font:600 12px system-ui,sans-serif;letter-spacing:2px;color:#e8d8b0}
+#play{flex:none;width:58px;height:58px;border-radius:50%;border:0;background:#e2bd5c;color:#1a0b0b;font-size:24px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+.bar{max-width:760px;margin:10px auto 0;display:flex;align-items:center;gap:10px;font:12px system-ui,sans-serif;color:#e8d8b0}
+.bar input{flex:1;accent-color:#e2bd5c}
+main{position:relative;max-width:760px;margin:0 auto;padding:30px 18px 45vh}
+.sec{margin:34px 0 8px;font:700 12px system-ui,sans-serif;letter-spacing:3px;color:#e2bd5c;text-transform:uppercase}
+.l{margin:0;padding:6px 10px;border-radius:8px;font-size:22px;color:rgba(255,255,255,.5);transition:color .35s,background .35s,transform .35s;cursor:pointer}
+.ref .l{font-style:italic}
+.l.on{color:#fff;background:rgba(226,189,92,.16);transform:scale(1.03);text-shadow:0 2px 8px #000}
+.l.past{color:rgba(255,255,255,.78)}
+.intro{font-size:16px;color:#f0e4c8;text-align:center}
+.credit{margin-top:50px;font:13px/1.6 system-ui,sans-serif;color:#d9c9a5;text-align:center}
+.btns{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:22px 0}
+.btns a,.btns button{border:1px solid #e2bd5c;color:#f1d48a;background:rgba(0,0,0,.35);border-radius:8px;padding:9px 14px;font:700 14px system-ui,sans-serif;text-decoration:none;cursor:pointer}
+#tap{display:none;position:fixed;left:0;right:0;bottom:0;z-index:9;background:#e2bd5c;color:#1a0b0b;border:0;font:800 22px system-ui,sans-serif;padding:26px}
+#out{display:none;width:100%;height:140px;font:12px monospace}
+@media(max-width:500px){.l{font-size:19px}.tt h1{font-size:18px}}
+</style></head><body>
+<div class="top"><div class="row"><div class="med" role="img" aria-label="Jean-Jacques Dessalines"></div><div class="tt"><h1>Le Vœu</h1><small>HYMNE DE BREK-AYITI · SERMENT DU CADRE DESSALINIEN</small></div><button id="play" aria-label="Écouter">▶</button></div>
+<div class="bar"><span id="cur">0:00</span><input id="seek" type="range" min="0" max="263" step="0.1" value="0" aria-label="Position"><span id="dur">4:23</span></div></div>
+<audio id="a" src="/voeu/le-voeu.mp3" preload="metadata"></audio>
+<main>
+<p class="intro">Appuyez sur ▶ : les paroles défilent avec la musique. Touchez une ligne pour y aller.</p>
+<div id="lyr"></div>
+<div class="btns"><button id="share" type="button">Partager l’hymne</button><a href="/news/1804-2027-223-ans-independance/">1804 – 2027 : 223 ans d’Indépendance</a><a href="/membre/">Espace membre</a></div>
+<p class="credit">Paroles : BREK-AYITI, d’après l’Acte de l’Indépendance du 1<sup>er</sup> janvier 1804 (domaine public).<br>Musique générée avec l’intelligence artificielle (Suno).<br>© 2026 BREK-AYITI. Tous droits réservés.</p>
+<textarea id="out" readonly></textarea>
+</main>
+<button id="tap" type="button">▼ LIGNE SUIVANTE</button>
+<script>
+const S=[
+['Couplet 1 — Gonaïves',0,['Aux Gonaïves, un matin,','Le Père a levé la main :','« Jurons à l’univers entier »','Que ce sol vivrait libéré.','Deux siècles ont passé depuis,','Sa voix nous parle aujourd’hui :','« Ce n’est pas assez » d’être libres,','Il faut que la liberté vive !']],
+['Refrain',1,null],
+['Couplet 2 — Les chaînes d’aujourd’hui',0,['Ils ne viennent plus en vaisseaux,','Ils viennent en prêts, en réseaux,','En dettes qu’on ne peut payer,','En ordres qu’on veut nous dicter.','Je renonce, et pour jamais,','À vivre sous leur volonté :','Plutôt debout et sans frayeur','Qu’à genoux et sans honneur !']],
+['Refrain',1,null],
+['Couplet 3 — Bâtir',0,['La terre au peuple qui la sert,','L’école ouverte à l’univers,','La gourde ferme dans nos mains,','Nos champs nourrissant nos gamins.','Bêchons, formons, construisons,','Dix départements, une Nation ;','De la montagne jusqu’au port,','Nous marchons unis, toujours plus forts !']],
+['Refrain',1,null],
+['Couplet 4 — Le vœu',0,['Je ne serai jamais vendu,','Ni acheté, ni retenu ;','Je dirai vrai, je servirai,','À mes enfants je transmettrai.','Et quand viendra l’heure du repos,','D’autres mains lèveront le drapeau,','Noir et rouge, au vent du Nord,','Comme en mil huit cent quatre, encore !']],
+['Refrain final — an ayitien',1,['Libète oswa lanmò!','Mwen sèmante, m sèmante ankò!','Nan ranje nou pa gen trèt,','Tè sa a, se nou ki mèt!','Ayiti anvan tout bagay, Ayiti toutan,','Mwen ba w kè m, mwen ba w tan m!']],
+['Final',1,['Libète oswa lanmò!']]];
+const REF=['Liberté ou la mort !','Je le jure, je le jure encore !','Dans nos rangs point de traîtres,','Du sol soyons seuls maîtres !','Ayiti d’abord, Ayiti toujours,','Je te donne ma vie, mes jours !'];
+// Débuts des lignes (secondes). Calés sur la musique.
+let T=null;
+const a=document.getElementById('a'),lyr=document.getElementById('lyr'),L=[];
+S.forEach(([t,r,ls])=>{const d=document.createElement('div');if(r)d.className='ref';d.innerHTML='<div class="sec">'+t+'</div>';(ls||REF).forEach(x=>{const p=document.createElement('p');p.className='l';p.textContent=x;p.onclick=()=>{if(T){a.currentTime=T[L.indexOf(p)];a.play()}};d.appendChild(p);L.push(p)});lyr.appendChild(d)});
+if(!T){T=[];const g=3.3333;for(let i=0;i<14;i++)T.push(9.38+i*g);const n=L.length-14,s=56,e=254;for(let i=0;i<n;i++)T.push(s+i*(e-s)/n)}
+const fm=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+const play=document.getElementById('play'),seek=document.getElementById('seek');
+play.onclick=()=>a.paused?a.play():a.pause();
+a.onplay=()=>play.textContent='❚❚';a.onpause=()=>play.textContent='▶';
+a.onloadedmetadata=()=>{seek.max=a.duration;document.getElementById('dur').textContent=fm(a.duration)};
+seek.oninput=()=>a.currentTime=+seek.value;
+let last=-1;
+a.ontimeupdate=()=>{const t=a.currentTime;seek.value=t;document.getElementById('cur').textContent=fm(t);
+ if(sync)return;let k=-1;for(let i=0;i<T.length;i++)if(t>=T[i]-0.15)k=i;
+ if(k!==last){L.forEach((p,i)=>{p.classList.toggle('on',i===k);p.classList.toggle('past',i<k)});if(k>=0)L[k].scrollIntoView({behavior:'smooth',block:'center'});last=k}};
+document.getElementById('share').onclick=async()=>{const d={title:document.title,url:location.href.split('?')[0]};try{if(navigator.share)await navigator.share(d);else{await navigator.clipboard.writeText(d.url);share.textContent='Lien copié ✓'}}catch(e){}};
+// Mode réglage : /voeu/?regle=1 — appuyer au début de chaque ligne
+const sync=new URLSearchParams(location.search).has('regle');
+if(sync){const tap=document.getElementById('tap'),out=document.getElementById('out');tap.style.display='block';let i=0;const R=[];
+ tap.onclick=()=>{if(a.paused){a.currentTime=0;a.play();tap.textContent='▼ Touchez au DÉBUT de : '+L[0].textContent;return}
+  R[i]=+a.currentTime.toFixed(2);L.forEach((p,j)=>p.classList.toggle('on',j===i));L[i].scrollIntoView({behavior:'smooth',block:'center'});i++;
+  if(i<L.length)tap.textContent='▼ Suivante : '+L[i].textContent;else{tap.textContent='✓ Fini ! Copiez le code ci-dessous';out.style.display='block';out.value='VOEU:'+JSON.stringify(R);out.scrollIntoView();navigator.clipboard&&navigator.clipboard.writeText(out.value).catch(()=>{})}};
+ tap.textContent='▶ Commencer le réglage';}
+</script>
+<script defer src="/brek-site.js?v=2"></script></body></html>
