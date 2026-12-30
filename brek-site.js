@@ -25,4 +25,27 @@
   a.after(w)})}
  const go=()=>{wa();new MutationObserver(wa).observe(document.body,{childList:true,subtree:true})};
  if(document.body)go();else addEventListener('DOMContentLoaded',go);
+
+ // 4. Protection des textes de BREK-AYITI (droit d'auteur)
+ const ALL=/^\/(programme\/national|brochure)/.test(p);
+ const SEL='.fm, .brek-prot';
+ const CR='© 2026 BREK-AYITI — Tous droits réservés. Reproduction, copie, téléchargement ou diffusion interdits sans l’autorisation écrite de la Coordination nationale. · Tout dwa rezève. Li entèdi kopye, telechaje oswa pataje san otorizasyon ekri Kowòdinasyon nasyonal la.';
+ try{const st=document.createElement('style');st.textContent=
+  (ALL?'body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}':'')+
+  SEL.split(',').map(x=>x.trim()+'{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}').join('')+
+  '.fm input,.fm textarea,.fm select,input,textarea{-webkit-user-select:text;user-select:text}'+
+  '.fm{background-image:url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="320" height="200"><text x="20" y="120" transform="rotate(-24 160 100)" font-family="sans-serif" font-size="18" fill="rgba(140,20,30,0.07)">© BREK-AYITI · usage interne</text></svg>')+'")}'+
+  '.brek-cr{font-size:.75em;line-height:1.4;color:#7a6a5a;border-top:1px solid rgba(0,0,0,.12);margin-top:18px;padding-top:8px}'+
+  '@media print{'+(ALL?'body > *{display:none!important}body:after{content:"'+'© BREK-AYITI — impression non autorisée. Enpresyon pa otorize.'+'";display:block;padding:40px;font:20px sans-serif}':'')+'.fm{display:none!important}}';
+  document.head.appendChild(st)}catch(e){}
+ const inProt=el=>ALL||!!(el&&el.closest&&el.closest(SEL));
+ const msg=()=>{try{let t=document.getElementById('brek-cr-toast');if(!t){t=document.createElement('div');t.id='brek-cr-toast';t.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111;color:#fff;border-left:5px solid #b3121b;padding:10px 16px;border-radius:8px;font:14px sans-serif;z-index:99999;max-width:90vw;text-align:center';document.body.appendChild(t)}
+  t.textContent='© BREK-AYITI — copie interdite · Kopi entèdi';t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',2500)}catch(e){}};
+ ['copy','cut','contextmenu','dragstart','selectstart'].forEach(ev=>document.addEventListener(ev,e=>{const tg=e.target;if(tg&&/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName))return;if(inProt(tg)){e.preventDefault();if(ev!=='selectstart')msg()}},true));
+ document.addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey))return;const k=(e.key||'').toLowerCase();const tg=document.activeElement;if(tg&&/^(INPUT|TEXTAREA)$/.test(tg.tagName)&&k!=='p'&&k!=='s')return;
+  if(['c','x','s','p','u','a'].includes(k)&&(ALL||document.querySelector('.fm'))){e.preventDefault();msg()}},true);
+ function crNote(){document.querySelectorAll('.fm').forEach(f=>{if(!f.querySelector(':scope > .brek-cr')){const d=document.createElement('p');d.className='brek-cr';d.textContent=CR;f.appendChild(d)}});
+  if(ALL&&!document.getElementById('brek-cr-page')){const d=document.createElement('p');d.id='brek-cr-page';d.className='brek-cr';d.style.cssText='max-width:900px;margin:24px auto;padding:10px 16px';d.textContent=CR;document.body.appendChild(d)}}
+ const go2=()=>{crNote();new MutationObserver(crNote).observe(document.body,{childList:true,subtree:true})};
+ if(document.body)go2();else addEventListener('DOMContentLoaded',go2);
 })();

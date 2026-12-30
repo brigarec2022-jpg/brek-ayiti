@@ -47,4 +47,4 @@ for(const dep of ORD){const cs=D.coords.filter(o=>o.d===dep).sort((a,b)=>a.c.loc
   const div=document.createElement("div");div.className="co-i";div.dataset.c=o.c
   div.innerHTML=`<span class="sw" style="background:${COL[o.c]}"></span><span><b>${nomC(o.c)}</b><small>${cm.length} communes · arrondissement${ar.length>1?"s":""} : ${ar.join(", ")}</small><small><i>Communes :</i> ${cm.map(x=>x.n).sort((a,b)=>a.localeCompare(b)).join(", ")}</small></span>`
   div.onclick=()=>{const on=div.classList.contains("on");mark(on?null:o.c);info.innerHTML=on?"Touchez une commune sur la carte.":`<b>${nomC(o.c)}</b> · ${cm.length} communes`};leg.append(div)}}
-</script><script defer src="/brek-site.js?v=1"></script></body></html>
+</script><script defer src="/brek-site.js?v=2"></script></body></html>

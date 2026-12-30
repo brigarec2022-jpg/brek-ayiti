@@ -21,4 +21,4 @@ async function go(code){r.innerHTML="<p>Vérification…</p>";const {data,error}
  const x=(data||[])[0];r.innerHTML=x?`<div class="ok"><b>✓ Certificat authentique</b><br>${esc(x.nom)} a réussi le parcours <b>${esc(P[x.parcours]||(/^sup/.test(x.parcours)?"BREK-Akademi Siperyè ("+x.parcours.replace("sup","filière ")+")":x.parcours))}</b>, le ${new Date(x.quand).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"})}.</div>`:`<div class="ko"><b>✗ Code inconnu.</b> Ce certificat n'a pas été délivré par BREK-AYITI.</div>`}
 document.getElementById("f").onsubmit=e=>{e.preventDefault();go(c.value.trim())}
 const q=new URLSearchParams(location.search).get("c");if(q){c.value=q;go(q)}
-</script><script defer src="/brek-site.js?v=1"></script></body></html>
+</script><script defer src="/brek-site.js?v=2"></script></body></html>
