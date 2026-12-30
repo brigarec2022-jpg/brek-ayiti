@@ -2067,7 +2067,7 @@
   var MIRE_FEN=6, MIREITEM={src:"mire",dur:0,title:"Mire"}, mire=null, mireT=null;
   var DRAPO={src:"/tv/spots/salut-au-drapeau.mp4?v=2", dur:41.0, title:"Salut au drapeau"};
   /* Le Vœu, himn BREK: chak maten. Lendi-vandredi apre Salut au drapeau ak himn nan; samdi-dimanch a 8:00 */
-  var VOEU={src:"/tv/spots/le-voeu.mp4?v=1", dur:262.8, title:"Le Vœu · Hymne de BREK-AYITI"};
+  var VOEU={src:"/tv/spots/le-voeu.mp4?v=2", dur:262.8, title:"Le Vœu · Hymne de BREK-AYITI"};
   function voeuOff(t){ try{ var f=new Intl.DateTimeFormat("en-GB",{timeZone:"America/Port-au-Prince",weekday:"short",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).formatToParts(new Date(t)), o={}; f.forEach(function(x){o[x.type]=x.value;});
       if(location.hash==="#tes-voeu"){ var q=(t/1000)%300; return q<VOEU.dur?q:null; }
       var wk=["Mon","Tue","Wed","Thu","Fri"].indexOf(o.weekday)>=0, st=wk?(DRAPO.dur+(typeof HYMNE!=="undefined"&&HYMNE.dur||0)):0;
