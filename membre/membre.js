@@ -196,7 +196,7 @@ async function viewForm({ref=null,redo=null,jeton=null}={}){
    if(error)throw error
    if(d.village&&d.departement!=="Diaspora"){try{await sb.rpc("membre_village",{p_jeton:data.jeton,p_village:String(d.village).trim().slice(0,80)})}catch{}}
    store.set(data.jeton);history.replaceState(null,"","/membre/?j="+data.jeton);viewStatus(data.jeton,true)
-  }catch(x){err.textContent="Impossible d’envoyer : "+(x.message||x);go.disabled=false;go.textContent=redo?"Renvoyer mon inscription":"Envoyer mon inscription"}}
+  }catch(x){const mm=String(x.message||x);err.textContent=/^DOUBLON_/.test(mm)?"⚠️ "+mm.replace(/^DOUBLON_\w+:\s*/,""):"Impossible d’envoyer : "+mm;go.disabled=false;go.textContent=redo?"Renvoyer mon inscription":"Envoyer mon inscription"}}
 }
 
 /* ---------- Carte de membre ---------- */
@@ -605,7 +605,7 @@ function postesQuota(v){const cd=v.filter(r=>niveau(r.fonction)==="cd"),com=v.fi
  <p class="muted">Chaque coordination compte 7 postes, dont au moins 3 femmes (quota constitutionnel d’au moins 30 %). <a href="/membre/coordinations/postes.html" target="_blank">📄 Les 7 postes</a></p>
  <table class="rz-table st-table"><thead><tr><th>Coordination</th><th>Postes</th><th>Quota</th></tr></thead><tbody>${[...tous,...extra].map(c=>ligne(c,parC[c]||[])).join("")}</tbody></table>
  <p class="muted">Coordinations communales : ${cc.length} avec au moins un poste pourvu · ${ccOk} respectent le quota de 3 femmes sur 7.</p>`}
-const TABS=tab=>[["en_attente","En attente"],["valide","Validés"],["rejete","Refusés"],["tous","Tous"],["reseau","Réseau"],["messages","Messages CN"],["kes","Solidarite"],["photos","Photos"],["stats","Statistiques"]].map(([k,l])=>`<button class="${tab===k?"":"secondary"}" data-tab="${k}">${l}</button>`).join("")
+const TABS=tab=>[["en_attente","En attente"],["valide","Validés"],["rejete","Refusés"],["tous","Tous"],["reseau","Réseau"],["messages","Messages CN"],["kes","Solidarite"],["photos","Photos"],["stats","Statistiques"],["doublons","Doublons"]].map(([k,l])=>`<button class="${tab===k?"":"secondary"}" data-tab="${k}">${l}</button>`).join("")
 async function viewMessages(tab,render){
  app.innerHTML=`<div class="eyebrow">Administration</div><h1>Messages officiels de la Coordination nationale</h1>
  <div class="tabs">${TABS(tab)}<button class="secondary" id="out">Se déconnecter</button></div>
@@ -648,6 +648,20 @@ async function viewAdmin(){
   if(tab==="kes"){app.innerHTML=`<div class="eyebrow">Administration</div><h1>BREK-Solidarite — kès yo</h1><div class="tabs">${TABS(tab)}<button class="secondary" id="out">Se déconnecter</button></div><div id="kesadm"><p>Chargement…</p></div>`
    app.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});document.getElementById("out").onclick=async()=>{await sb.auth.signOut();viewAdmin()}
    const K=await import("/membre/kes.js?v=20261226d");return K.admin(document.getElementById("kesadm"),sb)}
+  if(tab==="doublons"){
+   app.innerHTML=`<div class="eyebrow">Administration</div><h1>Doublons d’inscription</h1>
+   <p>Le système bloque désormais toute nouvelle inscription avec un CIN/NIF déjà inscrit, ou avec le même prénom, le même nom et la même date de naissance. Ici, vous voyez les doublons qui existaient avant ce blocage, et les téléphones partagés (à vérifier, mais pas bloqués : une famille peut partager un téléphone). Pour régler un doublon, refusez la fiche en trop dans l’onglet « En attente » ou « Tous ».</p>
+   <div class="tabs">${TABS(tab)}<button class="secondary" id="out">Se déconnecter</button></div><section class="panel" id="dbbox"><p>Chargement…</p></section>`
+   app.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()})
+   document.getElementById("out").onclick=async()=>{await sb.auth.signOut();viewAdmin()}
+   const box=document.getElementById("dbbox"),{data,error}=await sb.rpc("admin_doublons")
+   if(error){box.innerHTML=`<p class="error">${esc(error.message)}</p>`;return}
+   if(!(data||[]).length){box.innerHTML=`<p class="muted">✅ Aucun doublon.</p>`;return}
+   const g={};data.forEach(r=>{(g[r.motif+"|"+r.cle]=g[r.motif+"|"+r.cle]||[]).push(r)})
+   const ST={en_attente:"En attente",valide:"Validé",rejete:"Refusé"}
+   box.innerHTML=Object.values(g).map(rs=>`<article class="card" style="grid-template-columns:1fr"><div><h3>${rs[0].motif==="Téléphone"?"📞":"⚠️"} ${esc(rs[0].motif)} — ${rs.length} fiches</h3>
+    <table class="rz-table st-table"><thead><tr><th>Nom</th><th>Naissance</th><th>Téléphone</th><th>CIN/NIF</th><th>Statut</th><th>Carte</th><th>Inscrit le</th></tr></thead><tbody>${rs.map(r=>`<tr><td>${esc(r.prenom)} ${esc(r.nom)}</td><td>${esc(r.date_naissance||"")}</td><td>${esc(r.telephone||"")}</td><td>${esc(r.numero_cin||"")}</td><td>${esc(ST[r.statut]||r.statut)}</td><td>${esc(r.numero_carte||"—")}</td><td>${esc(String(r.created_at||"").slice(0,10))}</td></tr>`).join("")}</tbody></table></div></article>`).join("")
+   return}
   if(tab==="stats"){
    app.innerHTML=`<div class="eyebrow">Administration</div><h1>Statistiques du site</h1>
    <p>Compteurs anonymes : aucun nom, aucun numéro, aucune adresse IP n’est enregistré. Une visite = une personne qui ouvre la page (une fois par session).</p>
