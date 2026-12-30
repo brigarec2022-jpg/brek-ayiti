@@ -188,10 +188,11 @@ async function viewForm({ref=null,redo=null,jeton=null}={}){
   try{
    const u=await session()
    const [photo,pieceFile]=await Promise.all([st.blob(),shrink(piece)])
+   const fp=await empreintes(piece,photo).catch(()=>({}))
    const photo_path=await upload("membres-photos",u.id,photo)
    const piece_path=await upload("membres-pieces",u.id,pieceFile)
    const p={prenom:d.prenom,nom:d.nom,date_naissance:d.date_naissance,sexe:d.sexe,telephone:d.telephone,departement:d.departement,
-    commune:d.commune,pays:d.pays,numero_cin:d.numero_cin,photo_path,piece_path,serment:true,parrain_code:ref||""}
+    commune:d.commune,pays:d.pays,numero_cin:d.numero_cin,photo_path,piece_path,serment:true,parrain_code:ref||"",piece_sha:fp.piece_sha||"",piece_dhash:fp.piece_dhash||"",photo_dhash:fp.photo_dhash||""}
    const {data,error}=redo?await sb.rpc("membre_refaire",{p_jeton:jeton,p}):await sb.rpc("membre_inscrire",{p})
    if(error)throw error
    if(d.village&&d.departement!=="Diaspora"){try{await sb.rpc("membre_village",{p_jeton:data.jeton,p_village:String(d.village).trim().slice(0,80)})}catch{}}
@@ -281,10 +282,21 @@ async function chFoto(box,jeton){if(!box)return
    const {error}=await sb.rpc("membre_photo_demander",{p_jeton:jeton,p_path:path});if(error)throw error
    chFoto(box,jeton)}catch(x){err.textContent="Nou pa ka voye l : "+(x.message||x);b.disabled=false;b.textContent="Voye nouvo foto a"}}
 }
+
+// Empreintes anti-fraude : SHA-256 du fichier de la pièce et empreinte visuelle (dHash 64 bits) de la pièce et de la photo.
+async function empreintes(pieceF,photoB){
+ const sha=async b=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",await b.arrayBuffer()))].map(x=>x.toString(16).padStart(2,"0")).join("")
+ const dh=async b=>{const bm=await createImageBitmap(b),c=document.createElement("canvas");c.width=9;c.height=8;const x=c.getContext("2d");x.drawImage(bm,0,0,9,8)
+  const d=x.getImageData(0,0,9,8).data,g=i=>d[i*4]*.299+d[i*4+1]*.587+d[i*4+2]*.114;let bits="";for(let y=0;y<8;y++)for(let k=0;k<8;k++)bits+=g(y*9+k)>g(y*9+k+1)?"1":"0"
+  let h="";for(let i=0;i<64;i+=4)h+=parseInt(bits.slice(i,i+4),2).toString(16);return h}
+ return {piece_sha:await sha(pieceF),piece_dhash:await dh(pieceF),photo_dhash:await dh(photoB)}}
 async function viewStatus(jeton,fresh=false){
  const {data:m,error}=await sb.rpc("membre_fiche",{p_jeton:jeton})
  if(error||!m){app.innerHTML=`<div class="panel error">Ce lien personnel n’est pas reconnu.</div><p><a href="/membre/">Revenir à l’inscription</a></p>`;return}
  store.set(jeton)
+ setTimeout(async()=>{const tv=document.getElementById("telv");if(!tv)return;try{const {data:t}=await sb.rpc("membre_tel_etat",{p_jeton:jeton});if(!t||t.verifie){if(t&&t.verifie)tv.innerHTML=`<p class="muted">✅ Téléphone vérifié · Telefòn verifye</p>`;return}
+  const txt=`BREK-AYITI · Vérification de mon téléphone · Kòd: ${t.code}`
+  tv.innerHTML=`<section class="panel"><h2>📞 Vérifiez votre téléphone · Konfime telefòn ou</h2><p>Pour protéger BREK-AYITI contre la fraude, envoyez ce code sur WhatsApp au numéro officiel de BREK-AYITI, <b>depuis le numéro que vous avez inscrit</b> (${esc(t.telephone||"")}). · Voye kòd sa a sou WhatsApp bay nimewo ofisyèl BREK-AYITI a, <b>depi nimewo ou te enskri a</b>.</p><p style="font-size:1.4em;font-weight:800;letter-spacing:2px">${esc(t.code)}</p><div class="actions"><a class="button" style="background:#25D366;color:#fff" target="_blank" rel="noopener" href="https://wa.me/50948826119?text=${encodeURIComponent(txt)}">💬 Envoyer le code sur WhatsApp</a></div><p class="muted">La Coordination confirme votre numéro dès qu’elle reçoit le message. · Kowòdinasyon an ap konfime nimewo w lè l resevwa mesaj la.</p></section>`}catch{}},0)
  const perso=`${SITE}/membre/?j=${jeton}`,invit=`${SITE}/membre/?ref=${m.code}`
  const wa=t=>"https://wa.me/?text="+encodeURIComponent(t)
  app.innerHTML=`
@@ -293,7 +305,7 @@ async function viewStatus(jeton,fresh=false){
   <button data-k="clr" role="menuitem">📬 Messages et appels</button>${m.statut==="valide"?`<button data-k="cercle" role="menuitem">🌐 Mon cercle</button><button data-k="solidarite" role="menuitem">🤝 BREK-Solidarite</button><button data-k="badge" role="menuitem">🪪 Ma carte de membre</button><button data-k="primaires" role="menuitem">🗳️ Primè BREK</button><button data-k="akademi" role="menuitem">🎓 BREK-Akademi</button><button data-k="siperye" role="menuitem">🏛️ BREK-Akademi Siperyè</button><button data-k="konferans" role="menuitem">🎙️ Konferans de près simile</button><button data-k="bvn" role="menuitem">🍾 Mon message de bienvenue</button>`:""}<button data-k="lien" role="menuitem">🔒 Mon lien personnel</button></div></div></div>
  <h1>${esc(m.prenom)} ${esc(m.nom)}</h1>
  <p><span class="status ${m.statut}">${STATUT[m.statut]}</span> ${m.statut==="valide"?`<span class="status titre-${m.titre||"membre"}">${TITRE[m.titre||"membre"]}</span>`:""}</p>
- <div id="clr"></div>
+ <div id="clr"></div><div id="telv"></div>
  ${fresh?`<div class="panel success"><b>Merci, votre inscription est enregistrée.</b> Un responsable va vérifier votre identité. Revenez sur votre lien personnel pour voir la réponse.</div>`:""}
  ${m.statut==="valide"?`<section class="panel invite"><h2>📨 Lien pour inviter dans mon équipe</h2>
   <p><b>C’est ce lien que vous envoyez</b> aux personnes que vous voulez faire entrer dans votre équipe. Elles s’inscrivent avec, et elles sont comptées dans votre équipe.</p>
@@ -746,6 +758,9 @@ async function viewAdmin(){
   app.querySelectorAll("[data-piece]").forEach(b=>b.onclick=async()=>{const w=window.open("","_blank")
    const {data,error}=await sb.storage.from("membres-pieces").createSignedUrl(b.dataset.piece,600)
    if(error){w?.close();alert("Impossible d’ouvrir la pièce : "+error.message)}else if(w)w.location=data.signedUrl;else location.href=data.signedUrl})
+  sb.rpc("admin_verifs").then(({data:vf})=>{const V={};(vf||[]).forEach(v=>V[v.id]=v);app.querySelectorAll(".card[data-id]").forEach(card=>{const v=V[card.dataset.id];if(!v)return;const h=card.querySelector("h3");if(!h||card.querySelector("[data-vf]"))return
+   const d=document.createElement("div");d.dataset.vf="1";d.innerHTML=(v.tel_verifie?`<p><span class="status valide">📞 Téléphone vérifié</span> <button class="secondary" data-tv="0">Annuler</button></p>`:`<p><span class="status en_attente">📞 Téléphone non vérifié</span>${v.tel_code?` · code attendu sur WhatsApp : <b>${esc(v.tel_code)}</b>`:" · la personne n’a pas encore demandé son code"} <button class="secondary" data-tv="1">✓ J’ai reçu le code depuis ce numéro</button></p>`)+(v.alerte?`<p class="error">⚠️ Ressemble à : ${esc(v.alerte)} — comparez les pièces avant de valider.</p>`:"")
+   h.after(d);d.querySelector("[data-tv]")?.addEventListener("click",async e=>{const ok=e.target.dataset.tv==="1";const {error}=await sb.rpc("admin_tel_verifier",{p_id:card.dataset.id,p_ok:ok});if(error)alert(error.message);else render()})})}).catch(()=>{})
   app.querySelectorAll(".card").forEach(card=>{const id=card.dataset.id,errp=card.querySelector("[data-err]")
    card.querySelector("[data-ok]")?.addEventListener("click",async e=>{const eo=card.querySelector("[data-err-ok]")
     if(!card.querySelector("[data-check]").checked){eo.textContent="Cochez d’abord la case « J’ai contrôlé la pièce » juste au-dessus.";return}
