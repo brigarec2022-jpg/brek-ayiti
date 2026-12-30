@@ -310,7 +310,8 @@ async function viewStatus(jeton,fresh=false){
  ${m.statut==="valide"?`<section class="panel"><h2>Ma carte de membre</h2><div class="badge-wrap"><canvas id="badge" aria-label="Carte de membre de ${esc(m.prenom)} ${esc(m.nom)}"></canvas></div>
   <div class="actions"><button id="digi">📱 Ma carte numérique</button><button class="secondary" id="dl">Télécharger ma carte</button></div>
   <p class="muted">La carte numérique suffit : présentez-la sur votre téléphone, pas besoin de l’imprimer. Astuce : ajoutez cette page à l’écran d’accueil de votre téléphone pour l’ouvrir en un geste.</p>
-  <div id="chfoto"></div></section>`:""}
+  <div id="chfoto"></div>
+  <div class="actions"><label class="field">📞 Téléphone<input id="telIn" type="tel" maxlength="25" value="${esc(m.telephone||"")}"></label><button class="secondary" id="telSave">Enregistrer le téléphone</button></div><p id="telMsg" role="status"></p></section>`:""}
  <section class="panel"><h2>Mon équipe</h2>
   <p>Invitez au moins ${OBJECTIF} personnes avec votre lien d’invitation. Chaque personne inscrite par votre lien rejoint votre équipe.</p>
   <div class="stat"><div><b>${m.filleuls}</b>inscrits</div><div><b>${m.filleuls_valides}</b>validés</div><div><b>${Math.max(0,OBJECTIF-m.filleuls_valides)}</b>pour atteindre ${OBJECTIF}</div></div>
@@ -343,6 +344,8 @@ async function viewStatus(jeton,fresh=false){
  if(m.statut==="valide")import("/membre/bienvenue.js?v=20261228b").then(B=>{B.auto(m);app.querySelector('[data-k="bvn"]')?.addEventListener("click",()=>B.revoir(m))}).catch(()=>{})
  document.getElementById("digi")?.addEventListener("click",()=>showDigital(m))
  if(m.statut==="valide")chFoto(document.getElementById("chfoto"),jeton)
+ document.getElementById("telSave")?.addEventListener("click",async()=>{const v=document.getElementById("telIn").value.trim(),o=document.getElementById("telMsg")
+  const {data,error}=await sb.rpc("membre_telephone",{p_jeton:jeton,p_tel:v});o.className=error?"error":"success";o.textContent=error?error.message:"✓ Téléphone enregistré : "+data.telephone})
  if(m.statut==="valide"&&qs.get("carte"))showDigital(m)
  if(c){const draw=()=>drawBadge(c,m);window.qrcode?draw():window.addEventListener("load",draw)
   document.getElementById("dl").onclick=()=>{try{const a=document.createElement("a");a.download=`carte-BREK-${m.numero}.png`;a.href=c.toDataURL("image/png");a.click()}catch{alert("Téléchargement impossible : faites une capture d’écran de la carte.")}}}
