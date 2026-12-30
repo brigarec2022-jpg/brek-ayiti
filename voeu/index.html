@@ -34,7 +34,7 @@ main{position:relative;max-width:760px;margin:0 auto;padding:30px 18px 45vh}
 <div class="bar"><span id="cur">0:00</span><input id="seek" type="range" min="0" max="263" step="0.1" value="0" aria-label="Position"><span id="dur">4:23</span></div></div>
 <audio id="a" src="/voeu/le-voeu.mp3" preload="metadata"></audio>
 <main>
-<p class="intro">Appuyez sur ▶ : les paroles défilent avec la musique. Touchez une ligne pour y aller.</p>
+<p class="intro">Appuyez sur ▶ : les paroles défilent toutes seules avec la musique.</p>
 <div id="lyr"></div>
 <div class="btns"><button id="share" type="button">Partager l’hymne</button><a href="/news/1804-2027-223-ans-independance/">1804 – 2027 : 223 ans d’Indépendance</a><a href="/membre/">Espace membre</a></div>
 <p class="credit">Paroles : BREK-AYITI, d’après l’Acte de l’Indépendance du 1<sup>er</sup> janvier 1804 (domaine public).<br>Musique générée avec l’intelligence artificielle (Suno).<br>© 2026 BREK-AYITI. Tous droits réservés.</p>
@@ -54,7 +54,7 @@ const S=[
 ['Final',1,['Libète oswa lanmò!']]];
 const REF=['Liberté ou la mort !','Je le jure, je le jure encore !','Dans nos rangs point de traîtres,','Du sol soyons seuls maîtres !','Ayiti d’abord, Ayiti toujours,','Je te donne ma vie, mes jours !'];
 // Débuts des lignes (secondes). Calés sur la musique.
-let T=null;
+let T=[9.3, 12.63, 15.97, 19.3, 22.63, 25.96, 29.3, 32.63, 36.1, 42.52, 48.93, 55.35, 61.77, 68.18, 74.65, 77.9, 81.3, 84.6, 87.8, 91.0, 94.0, 97.45, 100.9, 105.59, 110.28, 114.98, 119.67, 124.36, 129.05, 132.45, 135.8, 139.1, 142.25, 145.55, 149.1, 152.4, 155.9, 160.64, 165.38, 170.12, 174.87, 179.61, 184.35, 187.5, 190.9, 194.2, 197.95, 201.05, 204.55, 207.8, 211.0, 217.5, 224.0, 230.5, 237.0, 243.5, 253.6];
 const a=document.getElementById('a'),lyr=document.getElementById('lyr'),L=[];
 S.forEach(([t,r,ls])=>{const d=document.createElement('div');if(r)d.className='ref';d.innerHTML='<div class="sec">'+t+'</div>';(ls||REF).forEach(x=>{const p=document.createElement('p');p.className='l';p.textContent=x;p.onclick=()=>{if(T){a.currentTime=T[L.indexOf(p)];a.play()}};d.appendChild(p);L.push(p)});lyr.appendChild(d)});
 if(!T){T=[];const g=3.3333;for(let i=0;i<14;i++)T.push(9.38+i*g);const n=L.length-14,s=56,e=254;for(let i=0;i<n;i++)T.push(s+i*(e-s)/n)}
