@@ -54,7 +54,8 @@ const S=[
 ['Final',1,['Libète oswa lanmò!']]];
 const REF=['Liberté ou la mort !','Je le jure, je le jure encore !','Dans nos rangs point de traîtres,','Du sol soyons seuls maîtres !','Ayiti d’abord, Ayiti toujours,','Je te donne ma vie, mes jours !'];
 // Débuts des lignes (secondes). Calés sur la musique.
-let T=[19.3, 22.9, 26.25, 29.6, 32.9, 36.2, 39.65, 42.85, 46.0, 50.77, 55.53, 60.3, 65.07, 69.83, 74.65, 77.9, 81.3, 84.6, 87.8, 91.0, 94.0, 97.45, 100.9, 105.59, 110.28, 114.98, 119.67, 124.36, 129.05, 132.45, 135.8, 139.1, 142.25, 145.55, 149.1, 152.4, 155.9, 160.64, 165.38, 170.12, 174.87, 179.61, 184.35, 187.5, 190.9, 194.2, 197.95, 201.05, 204.55, 209.55, 217.0, 221.5, 226.3, 230.5, 234.65, 239.0, 254.3];
+let T=[19.3, 22.9, 26.25, 29.6, 32.9, 36.2, 39.65, 42.85, 46.0, 50.77, 55.53, 60.3, 65.07, 69.83, 74.65, 77.9, 81.3, 84.6, 87.8, 91.0, 94.0, 97.45, 100.9, 105.59, 110.28, 114.98, 119.67, 124.36, 129.05, 132.45, 135.8, 139.1, 142.25, 145.55, 149.1, 152.4, 155.9, 160.64, 165.38, 170.12, 174.87, 179.61, 184.35, 187.5, 190.9, 194.2, 197.95, 201.05, 204.55, 209.55, 211.5, 216.05, 220.59, 225.14, 229.7, 234.24, 254.3];
+const CUES=[[19.3, 0], [22.9, 1], [26.25, 2], [29.6, 3], [32.9, 4], [36.2, 5], [39.65, 6], [42.85, 7], [46.0, 8], [50.77, 9], [55.53, 10], [60.3, 11], [65.07, 12], [69.83, 13], [74.65, 14], [77.9, 15], [81.3, 16], [84.6, 17], [87.8, 18], [91.0, 19], [94.0, 20], [97.45, 21], [100.9, 22], [105.59, 23], [110.28, 24], [114.98, 25], [119.67, 26], [124.36, 27], [129.05, 28], [132.45, 29], [135.8, 30], [139.1, 31], [142.25, 32], [145.55, 33], [149.1, 34], [152.4, 35], [155.9, 36], [160.64, 37], [165.38, 38], [170.12, 39], [174.87, 40], [179.61, 41], [184.35, 42], [187.5, 43], [190.9, 44], [194.2, 45], [197.95, 46], [201.05, 47], [204.55, 48], [209.55, 49], [211.5, 50], [216.05, 51], [220.59, 52], [225.14, 53], [229.7, 54], [234.24, 55], [238.5, 50], [243.05, 51], [247.59, 52], [252.14, 53], [254.3, 56]];
 const a=document.getElementById('a'),lyr=document.getElementById('lyr'),L=[];
 S.forEach(([t,r,ls])=>{const d=document.createElement('div');if(r)d.className='ref';d.innerHTML='<div class="sec">'+t+'</div>';(ls||REF).forEach(x=>{const p=document.createElement('p');p.className='l';p.textContent=x;p.onclick=()=>{if(T){a.currentTime=T[L.indexOf(p)];a.play()}};d.appendChild(p);L.push(p)});lyr.appendChild(d)});
 if(!T){T=[];const g=3.3333;for(let i=0;i<14;i++)T.push(9.38+i*g);const n=L.length-14,s=56,e=254;for(let i=0;i<n;i++)T.push(s+i*(e-s)/n)}
@@ -66,7 +67,7 @@ a.onloadedmetadata=()=>{seek.max=a.duration;document.getElementById('dur').textC
 seek.oninput=()=>a.currentTime=+seek.value;
 let last=-1;
 a.ontimeupdate=()=>{const t=a.currentTime;seek.value=t;document.getElementById('cur').textContent=fm(t);
- if(sync)return;let k=-1;for(let i=0;i<T.length;i++)if(t>=T[i]+0.2)k=i;
+ if(sync)return;let k=-1;for(const c of CUES)if(t>=c[0]+0.2)k=c[1];
  if(k!==last){L.forEach((p,i)=>{p.classList.toggle('on',i===k);p.classList.toggle('past',i<k)});if(k>=0)L[k].scrollIntoView({behavior:'smooth',block:'center'});last=k}};
 document.getElementById('share').onclick=async()=>{const d={title:document.title,url:location.href.split('?')[0]};try{if(navigator.share)await navigator.share(d);else{await navigator.clipboard.writeText(d.url);share.textContent='Lien copié ✓'}}catch(e){}};
 // Mode réglage : /voeu/?regle=1 — appuyer au début de chaque ligne
