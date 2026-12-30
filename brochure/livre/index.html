@@ -444,7 +444,7 @@ nav button:focus-visible{outline:2px solid #e0b04a;outline-offset:2px}
     num.textContent=txt; prev.disabled=i===0; next.disabled=i>=n-1||(!mobile&&i>=n-2&&i!==0&&false);
     scaleAll();
   }
-  pf.on('flip',upd); pf.on('changeState',scaleAll); pf.on('changeOrientation',scaleAll);
+  pf.on('flip',function(e){upd(e);try{if(pf.getCurrentPageIndex()>=n-2&&window.brekStat)brekStat('brochure:lue-jusqu-a-la-fin',true)}catch(_){}}); pf.on('changeState',scaleAll); pf.on('changeOrientation',scaleAll);
   prev.onclick=function(){pf.flipPrev();}; next.onclick=function(){pf.flipNext();};
   document.addEventListener('keydown',function(e){if(e.key==='ArrowRight')pf.flipNext(); if(e.key==='ArrowLeft')pf.flipPrev();});
   var t,w0=window.innerWidth; window.addEventListener('resize',function(){clearTimeout(t);t=setTimeout(function(){if(Math.abs(window.innerWidth-w0)>80)location.reload();},400);});
@@ -452,4 +452,4 @@ nav button:focus-visible{outline:2px solid #e0b04a;outline-offset:2px}
 })();
 </script>
 <script src="/brek-gj.js" defer></script>
-</body></html>
+<script defer src="/brek-site.js?v=1"></script></body></html>

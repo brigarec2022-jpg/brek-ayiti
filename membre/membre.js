@@ -605,7 +605,7 @@ function postesQuota(v){const cd=v.filter(r=>niveau(r.fonction)==="cd"),com=v.fi
  <p class="muted">Chaque coordination compte 7 postes, dont au moins 3 femmes (quota constitutionnel d’au moins 30 %). <a href="/membre/coordinations/postes.html" target="_blank">📄 Les 7 postes</a></p>
  <table class="rz-table st-table"><thead><tr><th>Coordination</th><th>Postes</th><th>Quota</th></tr></thead><tbody>${[...tous,...extra].map(c=>ligne(c,parC[c]||[])).join("")}</tbody></table>
  <p class="muted">Coordinations communales : ${cc.length} avec au moins un poste pourvu · ${ccOk} respectent le quota de 3 femmes sur 7.</p>`}
-const TABS=tab=>[["en_attente","En attente"],["valide","Validés"],["rejete","Refusés"],["tous","Tous"],["reseau","Réseau"],["messages","Messages CN"],["kes","Solidarite"],["photos","Photos"]].map(([k,l])=>`<button class="${tab===k?"":"secondary"}" data-tab="${k}">${l}</button>`).join("")
+const TABS=tab=>[["en_attente","En attente"],["valide","Validés"],["rejete","Refusés"],["tous","Tous"],["reseau","Réseau"],["messages","Messages CN"],["kes","Solidarite"],["photos","Photos"],["stats","Statistiques"]].map(([k,l])=>`<button class="${tab===k?"":"secondary"}" data-tab="${k}">${l}</button>`).join("")
 async function viewMessages(tab,render){
  app.innerHTML=`<div class="eyebrow">Administration</div><h1>Messages officiels de la Coordination nationale</h1>
  <div class="tabs">${TABS(tab)}<button class="secondary" id="out">Se déconnecter</button></div>
@@ -648,6 +648,25 @@ async function viewAdmin(){
   if(tab==="kes"){app.innerHTML=`<div class="eyebrow">Administration</div><h1>BREK-Solidarite — kès yo</h1><div class="tabs">${TABS(tab)}<button class="secondary" id="out">Se déconnecter</button></div><div id="kesadm"><p>Chargement…</p></div>`
    app.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});document.getElementById("out").onclick=async()=>{await sb.auth.signOut();viewAdmin()}
    const K=await import("/membre/kes.js?v=20261226d");return K.admin(document.getElementById("kesadm"),sb)}
+  if(tab==="stats"){
+   app.innerHTML=`<div class="eyebrow">Administration</div><h1>Statistiques du site</h1>
+   <p>Compteurs anonymes : aucun nom, aucun numéro, aucune adresse IP n’est enregistré. Une visite = une personne qui ouvre la page (une fois par session).</p>
+   <div class="tabs">${TABS(tab)}<button class="secondary" id="out">Se déconnecter</button></div>
+   <section class="panel"><label class="field" style="max-width:220px">Période<select id="stj"><option value="1">Aujourd’hui</option><option value="7" selected>7 derniers jours</option><option value="30">30 derniers jours</option><option value="365">12 derniers mois</option></select></label><div id="stbox"><p>Chargement…</p></div>
+   <p class="muted" style="margin-top:14px">Pour les pays, les appareils et les sources de visite : tableau de bord Cloudflare → Web Analytics → brek-ayiti.pages.dev.</p></section>`
+   app.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()})
+   document.getElementById("out").onclick=async()=>{await sb.auth.signOut();viewAdmin()}
+   const NOMS={"vue:/programme/national":"📘 Projet-programme — visites","programme:imprimer-pdf":"📄 Projet-programme — imprimé / enregistré en PDF","vue:/brochure/livre":"📖 Brochure — ouvertures","brochure:lue-jusqu-a-la-fin":"📖 Brochure — lue jusqu’à la fin","vue:/":"🏠 Accueil — visites","vue:/radio":"📻 Radio BREK — visites","vue:/tv":"📺 RTV BREK — visites","contact:whatsapp":"💬 Clics WhatsApp (numéro officiel)","contact:appel":"📞 Clics « appeler » (numéro officiel)","vue:/rejwenn":"✊ Page Rejwenn — visites","vue:/membre":"🪪 Espace membre — visites"}
+   const lire=async()=>{const box=document.getElementById("stbox"),j=Number(document.getElementById("stj").value)
+    const {data,error}=await sb.rpc("admin_stats",{p_jours:j});if(error){box.innerHTML=`<p class="error">${esc(error.message)}</p>`;return}
+    const tot={};(data||[]).forEach(r=>tot[r.evenement]=(tot[r.evenement]||0)+r.n)
+    const cles=Object.keys(NOMS).filter(k=>k in tot||k.startsWith("vue:/programme")||k.startsWith("programme")||k.startsWith("vue:/brochure")||k.startsWith("brochure"))
+    const autres=Object.entries(tot).filter(([k])=>!(k in NOMS)).sort((a,b)=>b[1]-a[1])
+    const ligne=(l,v)=>`<tr><td>${esc(l)}</td><td style="text-align:right;font-weight:700">${v||0}</td></tr>`
+    box.innerHTML=`<table class="rz-table st-table"><thead><tr><th>Indicateur</th><th style="text-align:right">Total</th></tr></thead><tbody>${cles.map(k=>ligne(NOMS[k],tot[k])).join("")}</tbody></table>
+    ${autres.length?`<h3 style="margin-top:18px">Autres pages</h3><table class="rz-table st-table"><tbody>${autres.map(([k,v])=>ligne(k.replace(/^vue:/,""),v)).join("")}</tbody></table>`:""}
+    ${!(data||[]).length?`<p class="muted">Pas encore de données pour cette période : le comptage a commencé le 30 décembre 2026.</p>`:""}`}
+   document.getElementById("stj").onchange=lire;return lire()}
   if(tab==="photos"){
    app.innerHTML=`<div class="eyebrow">Administration</div><h1>Nouvelles photos de carte</h1>
    <p>Comparez la nouvelle photo avec la pièce d’identité et l’ancienne photo. Acceptez seulement si c’est bien la même personne.</p>
