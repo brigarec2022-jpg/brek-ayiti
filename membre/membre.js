@@ -346,7 +346,7 @@ async function viewStatus(jeton,fresh=false){
   sec.querySelector("tbody").innerHTML=data.map(r=>`<tr><th>N${r.nivo}</th><td>${Number(r.total||0).toLocaleString("fr-FR")}</td><td>${(12**r.nivo).toLocaleString("fr-FR")}</td></tr>`).join("");sec.hidden=false})
  if(m.statut==="valide"){const ks=document.getElementById("solidarite");if(ks)import("/membre/kes.js?v=20261226d").then(K=>K.membre(ks,sb,jeton)).catch(()=>{})}
  if(m.statut==="valide")sb.rpc("membre_reseau",{p_jeton:jeton}).then(async({data,error})=>{if(error||!Array.isArray(data)||!data.length)return
-  const sec=document.getElementById("cercle");if(!sec)return;const rz=await import("/membre/rezo.js?v=20261226b")
+  const sec=document.getElementById("cercle");if(!sec)return;const rz=await import("/membre/rezo.js?v=20261230a")
   if(rz.renderCercle(sec.querySelector("#cercle-box"),data.map(r=>({...r,titre:null}))))sec.hidden=false}).catch(()=>{})
  if(m.statut==="valide")espaceCLR(jeton)
  if(m.statut==="valide"){const ak=document.getElementById("akademi");if(ak)import("/membre/akademi.js?v=20261228b").then(A=>A.init(ak,jeton,sb)).catch(()=>{});const sp=document.getElementById("siperye");if(sp)import("/membre/superieur.js?v=20261230b").then(S=>S.init(sp,jeton,sb)).catch(()=>{});const kf=document.getElementById("konferans");if(kf)import("/membre/konferans.js?v=20261229a").then(K=>K.init(kf,jeton,sb)).catch(e=>{kf.innerHTML=`<section class="panel"><p class="error">Konferans: ${esc(e.message)}</p></section>`});const pr=document.getElementById("primaires");if(pr)import("/membre/primaires.js?v=20261228c").then(X=>X.init(pr,jeton,sb)).catch(e=>{pr.innerHTML=`<section class="panel"><p class="error">Primè BREK: ${esc(e.message)}</p></section>`})}
@@ -725,7 +725,7 @@ async function viewAdmin(){
    const box=document.getElementById("rz")
    const {data,error}=await sb.rpc("admin_reseau")
    if(error){box.innerHTML=`<p class="error">Le réseau n’est pas encore activé dans la base de données (fonction admin_reseau). ${esc(error.message)}</p>`;return}
-   const rz=await import("/membre/rezo.js?v=20261226b");rz.render(box,data||[]);box.insertAdjacentHTML("afterbegin",structure(data||[]));return}
+   const rz=await import("/membre/rezo.js?v=20261230a");rz.render(box,data||[]);box.insertAdjacentHTML("afterbegin",structure(data||[]));return}
   const {data,error}=await sb.rpc("admin_membres",{p_statut:tab})
   const fx={};try{const {data:rz}=await sb.rpc("admin_reseau");(rz||[]).forEach(r=>{if(r.fonction)fx[r.id]=r.fonction})}catch{}
   app.innerHTML=`<div class="eyebrow">Administration</div><h1>Gestion des membres — Contrôle des adhésions</h1>

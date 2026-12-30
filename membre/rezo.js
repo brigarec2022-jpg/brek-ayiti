@@ -9,7 +9,9 @@ const fmt=n=>Number(n||0).toLocaleString("fr-FR")
 export function buildTree(rows){
  const byId=new Map(rows.map(r=>[r.id,{...r,kids:[]}]))
  const roots=[]
- for(const n of byId.values()){const p=n.parrain_id&&byId.get(n.parrain_id);(p&&p!==n?p.kids:roots).push(n)}
+ // dosye rejte yo pa okipe plas nan sèk 12 la: yo parèt apa, nan lis « pou refè »
+ for(const n of byId.values())n.rej=[]
+ for(const n of byId.values()){const p=n.parrain_id&&byId.get(n.parrain_id);if(n.statut==="rejete"){if(p&&p!==n)p.rej.push(n);continue}(p&&p!==n?p.kids:roots).push(n)}
  const sort=a=>a.sort((x,y)=>String(x.created_at).localeCompare(String(y.created_at)))
  const walk=(n,d)=>{n.depth=d;sort(n.kids);n.size=1;for(const k of n.kids){walk(k,d+1);n.size+=k.size}}
  sort(roots);roots.forEach(r=>walk(r,0))
@@ -73,7 +75,8 @@ function constellation(focus,parent){
   <text class="nm1" x="${C}" y="${C+122}" text-anchor="middle" font-size="13" fill="#72695d">${focus.titre==="fondateur"?"Fondateur · ":focus.titre==="cofondateur"?"Cofondateur · ":""}${fmt(focus.size-1)} dans sa chaîne</text>
  </svg>
  <div class="stat"><div><b>${filled1}/12</b>invités directs</div><div><b>${filled2}/144</b>2e cercle</div><div><b>${fmt(focus.size-1)}</b>toute sa chaîne</div></div>
- <p class="muted">Touchez une personne pour voir son propre cercle de 12. Rouge : validé · jaune : en attente · « + » : place libre.</p></div>`}
+ ${focus.rej&&focus.rej.length?`<p class="muted"><b>${focus.rej.length} dossier${focus.rej.length>1?"s":""} rejeté${focus.rej.length>1?"s":""}, à refaire</b> (n'occupe${focus.rej.length>1?"nt":""} pas de place dans le cercle) : ${focus.rej.map(r=>esc(r.prenom)).join(", ")}</p>`:""}
+ <p class="muted">Touchez une personne pour voir son propre cercle de 12. Rouge : validé · jaune : en attente · « + » : place libre. Un dossier rejeté n'occupe pas de place.</p></div>`}
 
 function pyramid(perLevel,nRoots){
  // piramid jenerasyon yo: 1 → 12 → 144 → 1 728 → 20 736; chak etaj ranpli selon pwogrè li
