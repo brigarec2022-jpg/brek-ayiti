@@ -1201,7 +1201,8 @@
      Judex, 20h00 grand film Le Transporteur, avec Jason Statham. Lè a se randevou a :
      fim yo rete disponib nan station an tout tan. */
   /* Salut au drapeau: lendi rive vandredi a 8:00 */
-  [1,2,3,4,5].forEach(function(d){ (WEEKLY[d]=WEEKLY[d]||[]).unshift({start:"08:00", dur:4, name:"Salut au drapeau · Hymne au Drapeau", who:"La Dessalinienne, puis Hymne au Drapeau (interprétation R. J. N.) · chaque matin du lundi au vendredi", tag:"DRAPO"}); });
+  [1,2,3,4,5].forEach(function(d){ (WEEKLY[d]=WEEKLY[d]||[]).unshift({start:"08:00", dur:9, name:"Salut au drapeau · Hymne au Drapeau · Le Vœu", who:"La Dessalinienne, puis Hymne au Drapeau (interprétation R. J. N.), puis Le Vœu, hymne de BREK-AYITI · chaque matin du lundi au vendredi", tag:"DRAPO"}); });
+  [0,6].forEach(function(d){ (WEEKLY[d]=WEEKLY[d]||[]).unshift({start:"08:00", dur:5, name:"Le Vœu · Hymne de BREK-AYITI", who:"Chaque matin, paroles à l’écran", tag:"VOEU"}); });
   /* Pwogram timoun (Ubongo, an fransè): playlist yo — mete ID a, liy nan grid la parèt otomatik */
   /* Lòt lis Ubongo fransè nou resevwa (pou pita: chante, alfabè, chif…): PL1TQMMcilbvOZJsMUz9-9mcxycW6FnuwL, PL1TQMMcilbvOvpsRFz94CobPLE8TIgQfT, PL1TQMMcilbvPb84-7jOI5Gpq5g6Xa1TnK, PL1TQMMcilbvMKEGY6QOQ9GYO3bJQNVcEy, PL1TQMMcilbvNqpqrGCMBDhk9xuj4v0Hly, PL1TQMMcilbvND8-6bXAHuQr0Czj2Q5txv, PL1TQMMcilbvMsmeVuX9Pd97U-9CiWr2tu, PL1TQMMcilbvNtSqU7geJledoxEmJXBfEa */
   var KIDS_GRID=window.KIDS_GRID={wk:"PL1TQMMcilbvM96m-LIjFLH89VNlmgXJ0G", we:"PL1TQMMcilbvPb5NT0CblgaaF-BJMrOKcC"};
@@ -2065,6 +2066,12 @@
   function endItem(it){ if(it.__film) lastFilmEnd=now(); serDone[it.key]=true; serState=null; if(it.closing){ closeNow(); } else if(!it.fill && it.kind!=="HYMNE AU DRAPEAU"){ progUntil=now()+PROG_SEC*1000; } /* kat « À suivre » la parèt apre chak fim, dokimantè, epizòd oswa match */ cur=null; tick(); }
   var MIRE_FEN=6, MIREITEM={src:"mire",dur:0,title:"Mire"}, mire=null, mireT=null;
   var DRAPO={src:"/tv/spots/salut-au-drapeau.mp4?v=2", dur:41.0, title:"Salut au drapeau"};
+  /* Le Vœu, himn BREK: chak maten. Lendi-vandredi apre Salut au drapeau ak himn nan; samdi-dimanch a 8:00 */
+  var VOEU={src:"/tv/spots/le-voeu.mp4?v=1", dur:262.8, title:"Le Vœu · Hymne de BREK-AYITI"};
+  function voeuOff(t){ try{ var f=new Intl.DateTimeFormat("en-GB",{timeZone:"America/Port-au-Prince",weekday:"short",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).formatToParts(new Date(t)), o={}; f.forEach(function(x){o[x.type]=x.value;});
+      if(location.hash==="#tes-voeu"){ var q=(t/1000)%300; return q<VOEU.dur?q:null; }
+      var wk=["Mon","Tue","Wed","Thu","Fri"].indexOf(o.weekday)>=0, st=wk?(DRAPO.dur+(typeof HYMNE!=="undefined"&&HYMNE.dur||0)):0;
+      var sec=(+o.hour)*3600+(+o.minute)*60+(+o.second)-8*3600-st; return (sec>=0&&sec<VOEU.dur)?sec:null; }catch(e){ return null; } }
   var HYMNE={yt:"a5yNfnA7Yb0", dur:143.4, kind:"HYMNE AU DRAPEAU", title:"Hymne au Drapeau", credit:"Interprétation : R. J. N. · chanson originale de Carole", label:"Hymne au Drapeau · interprétation R. J. N. (original : Carole)"};
   function drapoOff(t,len){ len=len||DRAPO.dur; try{ var f=new Intl.DateTimeFormat("en-GB",{timeZone:"America/Port-au-Prince",weekday:"short",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).formatToParts(new Date(t)), o={}; f.forEach(function(x){o[x.type]=x.value;});
       if(location.hash==="#tes-drapo"){ var q=(t/1000)%240; return q<len?q:null; }
@@ -2358,6 +2365,7 @@
     if(t>=FILM.start && t<FILM.start+FILM.dur*1000) return {item:FILM, off:(t-FILM.start)/1000, label:FILM.label};
     var dr=drapoOff(t); if(dr!==null) return {item:DRAPO, off:dr, label:"Salut au drapeau · Hymne national"};
     var hy=drapoOff(t,HYMNE.dur+DRAPO.dur); if(hy!==null && hy>=DRAPO.dur) return {item:HYMNE, off:hy-DRAPO.dur, label:HYMNE.label, yt:true};
+    var vo=voeuOff(t); if(vo!==null) return {item:VOEU, off:vo, label:"Le Vœu · Hymne de BREK-AYITI"};
     var ki=kidsOff(t); if(ki) return {item:ki.item, off:ki.off, label:ki.item.label, yt:true};
     if(flashRun){ var fr=flashItem(); if(fr) return fr; } /* yon flash ki kòmanse fini anvan nenpòt lòt bagay */
     var gf=filmSticky(t); if(gf) return {item:gf.item, off:gf.off, label:gf.item.label, yt:true};
