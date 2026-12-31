@@ -49,3 +49,5 @@
  const go2=()=>{crNote();new MutationObserver(crNote).observe(document.body,{childList:true,subtree:true})};
  if(document.body)go2();else addEventListener('DOMContentLoaded',go2);
 })();
+/* Mesaj PDG an ayitien, 1ᵉʳ–2 janvye 2027 */
+(()=>{try{const d=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Port-au-Prince',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());if((d>='2027-01-01'&&d<='2027-01-02')||location.hash==='#tes-mesaj-pdg'){const s=document.createElement('script');s.defer=true;s.src='/brek-pdg-msg.js?v=1';document.head.appendChild(s)}}catch(e){}})();
