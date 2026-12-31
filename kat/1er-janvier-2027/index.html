@@ -7,7 +7,7 @@
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{width:100%;height:100%;overflow:hidden;background:#000}
 #wrap{position:fixed;left:50%;top:50%;width:1920px;height:1080px;transform-origin:50% 50%}
-#go{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh;background:radial-gradient(ellipse at 50% 40%,#3a0a0e,#050101);cursor:pointer;color:#fff;font-family:SS;text-align:center}
+#go{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh;background:transparent;justify-content:flex-end;padding-bottom:7vh;cursor:pointer;color:#fff;font-family:SS;text-align:center}
 #go img{height:62vh;max-width:80vw;object-fit:contain;box-shadow:0 20px 60px #000;border-radius:6px;animation:fl 2.4s ease-in-out infinite}
 @keyframes fl{50%{transform:translateY(-10px) rotate(-1deg)}}
 #go b{font-family:PF;font-size:clamp(22px,4vh,40px);color:#f3cf6b}
@@ -50,10 +50,24 @@ canvas{position:absolute;left:0;top:0}
 #des img{width:100%;height:100%;object-fit:cover}
 .word{display:inline-block}
 .bar{height:7px;width:380px;background:linear-gradient(90deg,#000 0 50%,#c9a24a 50%)}
-</style></head><body><div id="go"><img src="cover.webp" alt="Kat BREK-AYITI"><b>Bòn fèt Endepandans! 1804 – 2027</b><span>👆 Klike pou louvri kat la</span><small style="opacity:.7">Ak himn BREK la, Le Vœu · monte volim nan 🔊</small></div>
+
+#gift{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,#3a0a0e 0%,#150304 55%,#050101 100%);perspective:2200px}
+#gbox{position:absolute;left:960px;top:700px;width:0;height:0;transform-style:preserve-3d}
+#gfront{position:absolute;left:-300px;top:-250px;width:600px;height:460px;background:linear-gradient(160deg,#9b111c,#5e0910 70%,#3d060b);border-radius:6px;box-shadow:0 40px 80px #000c,inset 0 0 0 3px #c9a24a;overflow:hidden}
+#gfront .brand{position:absolute;left:0;right:0;top:250px;text-align:center}
+#glid{position:absolute;z-index:4;left:-330px;top:-330px;width:660px;height:110px;background:linear-gradient(180deg,#b3121f,#7d0d16);border-radius:8px;box-shadow:0 16px 30px #0009,inset 0 0 0 3px #c9a24a;transform-origin:50% 100%}
+.rib{position:absolute;z-index:4;background:linear-gradient(90deg,#000 0 50%,#c9a24a 50% 54%,#000 54%)}
+#rv{left:-38px;top:-330px;width:76px;height:540px}
+#rh{left:-300px;top:-60px;width:600px;height:70px;background:linear-gradient(180deg,#000 0 46%,#c9a24a 46% 54%,#000 54%)}
+#rl{left:-330px;top:-310px;width:660px;height:70px;background:linear-gradient(180deg,#000 0 46%,#c9a24a 46% 54%,#000 54%)}
+#bow{position:absolute;z-index:5;left:-170px;top:-470px;width:340px;height:170px}
+#beam{position:absolute;left:-420px;top:-900px;width:840px;height:700px;background:radial-gradient(ellipse at 50% 100%,rgba(255,235,170,.9),rgba(255,215,120,.25) 40%,transparent 70%);opacity:0;filter:blur(6px)}
+#gcard{position:absolute;left:-200px;top:-283px;width:400px;height:566px;background:url(cover.webp) center/cover;border-radius:4px;box-shadow:0 20px 50px #000c;opacity:0}
+#gtitle{position:absolute;left:0;right:0;top:46px;text-align:center}
+</style></head><body><div id="go"><span>🎁 Klike pou louvri kado a</span><small style="opacity:.75;margin-top:8px">Ak himn BREK la, Le Vœu · monte volim nan 🔊</small></div>
 <div id="rot" style="position:fixed;left:0;right:0;top:4vh;z-index:7;text-align:center;color:#f3cf6b;font:700 15px SS;display:none">📱↻ Vire telefòn ou an kouche pou w wè kat la pi gwo</div>
 <div id="end"><button id="re">↻ Rejwe kat la</button><a id="wa" target="_blank" rel="noopener">Pataje sou WhatsApp</a><button id="cp">Kopye lyen an</button></div>
-<audio id="au" src="kat.mp3?v=2" preload="auto"></audio>
+<audio id="au" src="kat.mp3?v=3" preload="auto"></audio>
 <div id="wrap"><div id="st">
 <canvas id="bgfx" width="1920" height="1080"></canvas>
 <div id="scene3d"><div id="book">
@@ -118,6 +132,22 @@ canvas{position:absolute;left:0;top:0}
 <canvas id="fx" width="1920" height="1080"></canvas>
 <div class="frame"></div>
 <div id="flash" style="position:absolute;inset:0;background:#fff8e0;opacity:0"></div>
+<div id="gift">
+ <canvas id="gsp" width="1920" height="1080"></canvas>
+ <div id="gtitle"><div class="lbl" style="color:#f3cf6b;font-size:30px">Yon kado pou ou</div><div class="big gold" style="font-size:72px">Bòn fèt Endepandans!</div></div>
+ <div id="gbox">
+  <div id="beam"></div>
+  <div id="gcard"></div>
+  <div id="gfront" style="z-index:3"><div class="brand" style="top:285px"><div class="big gold" style="font-size:74px;display:flex;justify-content:center;gap:96px"><span>BREK</span><span>AYITI</span></div><div class="lbl" style="color:#f3cf6b;font-size:20px;margin-top:10px;display:flex;justify-content:center;gap:110px"><span>1804 · 2027</span><span>223 an</span></div></div></div>
+  <div class="rib" id="rv"></div><div class="rib" id="rh"></div>
+  <div id="glid"><img src="logo512.png" style="position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;border:3px solid #c9a24a"></div>
+  <div class="rib" id="rl"></div>
+  <svg id="bow" viewBox="0 0 340 170"><defs><linearGradient id="bg1" x1="0" x2="1"><stop offset="0" stop-color="#111"/><stop offset=".5" stop-color="#2a2a2a"/><stop offset="1" stop-color="#000"/></linearGradient></defs>
+   <g id="bowL"><path d="M170 120 C 90 10, 10 40, 40 110 C 60 150, 120 140, 170 120Z" fill="url(#bg1)" stroke="#c9a24a" stroke-width="5"/></g>
+   <g id="bowR"><path d="M170 120 C 250 10, 330 40, 300 110 C 280 150, 220 140, 170 120Z" fill="url(#bg1)" stroke="#c9a24a" stroke-width="5"/></g>
+   <circle cx="170" cy="120" r="24" fill="#c9a24a"/></svg>
+ </div>
+</div>
 <div id="fade" style="position:absolute;inset:0;background:#000;opacity:0"></div>
 </div></div>
 <script>
@@ -201,7 +231,7 @@ const TURNS=[16,28,40,56],TD=1.1
 const MOTTO=[["ANN BATAY"],["POU N KENBE"],["ENDEPANDANS"],["NOU!"]]
 function A(id,t,a,d=.8,mode="up"){const q=mode==="pop"?back(seg(t,a,a+d)):ease(seg(t,a,a+d)),o=seg(t,a,a+d*.7);const e=$(id);e.style.opacity=o
  e.style.transform=mode==="pop"?`scale(${q})`:mode==="left"?`translateX(${-80*(1-q)}px)`:mode==="bar"?`scaleX(${q})`:`translateY(${40*(1-q)}px)`}
-function render(t){
+function renderB(t){
  const bg=$("bgfx").getContext("2d");bg.clearRect(0,0,1920,1080)
  for(let i=0;i<3;i++){const x=960+Math.sin(t*.25+i*2)*600,y=540+Math.cos(t*.2+i)*260,gr=bg.createRadialGradient(x,y,0,x,y,700);gr.addColorStop(0,i==1?"rgba(201,162,74,.12)":"rgba(179,18,31,.2)");gr.addColorStop(1,"rgba(0,0,0,0)");bg.fillStyle=gr;bg.fillRect(0,0,1920,1080)}
  fireworks(bg,t)
@@ -240,13 +270,35 @@ function render(t){
  const sh=t>POP&&t<POP+.8?(1-(t-POP)/.8):0;$("st").style.transform=sh?`translate(${Math.sin(t*95)*20*sh}px,${Math.cos(t*80)*14*sh}px)`:"";$("flash").style.opacity=t>=POP?Math.max(0,.8*(1-(t-POP)/.3)):0
  const g=$("fx").getContext("2d");g.clearRect(0,0,1920,1080)
  confetti(g,t,POP,200,3,610,380,1.4);confetti(g,t,31.6,170,5,960,200,2);confetti(g,t,60.5,140,8,1300,300,1.6)
- $("fade").style.opacity=Math.max(1-seg(t,0,.5),seg(t,74,75))}
-window.render=render
+ $("fade").style.opacity=seg(t,74,75)}
+
+const OFF=6.4
+function gift(t){const G=$("gift");if(t>OFF+.3){G.style.display="none";return}G.style.display="block"
+ G.style.opacity=1-seg(t,OFF-.4,OFF+.2)
+ const inn=back(seg(t,.2,1.2)),wob=t>1.2&&t<1.9?Math.sin(t*40)*4*(1-seg(t,1.2,1.9)):0
+ $("gbox").style.transform=`translateY(${(1-inn)*500}px) scale(${.9+.1*inn}) rotate(${wob}deg)`
+ $("gtitle").style.opacity=ease(seg(t,.5,1.2))*(1-seg(t,4,4.6))
+ // ruban : le nœud se défait (1.9–2.9), les rubans tombent (2.6–3.4)
+ const u=eio(seg(t,1.9,2.9));$("bowL").setAttribute("transform",`rotate(${-70*u} 170 120) translate(${-60*u} ${120*u})`);$("bowR").setAttribute("transform",`rotate(${70*u} 170 120) translate(${60*u} ${120*u})`)
+ $("bow").style.opacity=1-seg(t,2.5,3);const f=ease(seg(t,2.6,3.4));
+ $("rl").style.transform=`translateY(${f*40}px) scaleX(${1-f})`;$("rl").style.opacity=1-f
+ $("rv").style.transform=`translateY(${f*700}px)`;$("rv").style.opacity=1-f;$("rh").style.transform=`scaleX(${1-f})`;$("rh").style.opacity=1-f
+ // couvercle (3.4–4.3)
+ const l=seg(t,3.4,4.3);$("glid").style.transform=`translate(${l*420}px,${-l*700+l*l*200}px) rotate(${l*55}deg)`;$("glid").style.opacity=1-seg(t,4,4.3)
+ // lumière + carte qui sort (4.1–6.2)
+ $("beam").style.opacity=seg(t,3.6,4.2)*(1-seg(t,5.6,6.2))
+ const c1=eio(seg(t,4.2,5.2)),c2=eio(seg(t,5.2,6.3));$("gcard").style.opacity=seg(t,4.2,4.4);$("gcard").style.zIndex=t>5.2?5:0;$("gfront").style.zIndex=t>5.2?1:3
+ $("gcard").style.transform=`translate(0px,${-380*c1+220*c2}px) scale(${.8+.56*c2}) rotate(${-4*Math.sin(c1*Math.PI)}deg)`
+ $("gfront").style.transform=`translateY(${seg(t,5.2,6)*300}px)`;$("gfront").style.opacity=1-seg(t,5.2,6)
+ // étincelles
+ const g=$("gsp").getContext("2d");g.clearRect(0,0,1920,1080);if(t>3.6){const r=R(11);g.globalCompositeOperation="lighter";for(let i=0;i<160;i++){const t0=3.6+r()*2.2,d=t-t0;if(d<0||d>1.6)continue;const x=960+(r()-.5)*500+(r()-.5)*300*d,y=300-r()*500*d;g.fillStyle=`rgba(255,${220+r()*35|0},150,${(1-d/1.6)*.9})`;g.beginPath();g.arc(x,y,1.5+r()*3,0,7);g.fill()}g.globalCompositeOperation="source-over"}}
+function renderAll(t){renderB(t-OFF);gift(t)}
+window.render=renderAll
 let on=false
 const W=document.getElementById("wrap"),au=document.getElementById("au"),go=document.getElementById("go"),end=document.getElementById("end")
 function fit(){const r=document.getElementById("rot");if(r&&on)r.style.display=innerHeight>innerWidth?"block":"none";const k=Math.min(innerWidth/1920,innerHeight/1080);W.style.transform=`translate(-50%,-50%) scale(${k})`}
-addEventListener("resize",fit);fit();render(0)
-function loop(){if(!on)return;const t=au.currentTime;render(Math.min(t,74.99));if(au.ended||t>=74.9){on=false;end.style.display="flex";return}requestAnimationFrame(loop)}
+addEventListener("resize",fit);fit();render(1.3)
+function loop(){if(!on)return;const t=au.currentTime;render(Math.min(t,81.39));if(au.ended||t>=81.3){on=false;end.style.display="flex";return}requestAnimationFrame(loop)}
 function start(){try{const d=document.documentElement;if(innerHeight>innerWidth&&d.requestFullscreen)d.requestFullscreen().then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock("landscape").catch(()=>{})).catch(()=>{})}catch(e){}
  setTimeout(()=>{document.getElementById("rot").style.display=innerHeight>innerWidth?"block":"none"},900);go.style.display="none";end.style.display="none";au.currentTime=0;au.play().catch(()=>{});on=true;requestAnimationFrame(loop)}
 go.onclick=start;document.getElementById("re").onclick=start
