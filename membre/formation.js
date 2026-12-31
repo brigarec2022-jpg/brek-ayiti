@@ -2,7 +2,7 @@
 // Le contenu est dans formation-data.js ; les bonnes réponses, le score et l'attestation sont calculés sur le serveur.
 import {MODULES,PARCOURS,PNOM} from "/membre/formation-data.js?v=20261228c"
 import {LECTURE as LEC6} from "/membre/lecture-6g.js?v=20261228b"
-import {LECTURE as LECR} from "/membre/rezo-pisans.js?v=20261231d"
+import {LECTURE as LECR} from "/membre/rezo-pisans.js?v=20261231e"
 let LECTURE=LEC6
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))
 const nrm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")
@@ -46,12 +46,16 @@ export function init(box,jeton,sb,fonction,superviseur){
    ${m.sections.map(s=>`<h3>${esc(tx(s.h))}</h3><p>${esc(tx(s.p))}</p>`).join("")}
    <form class="fm-quiz" data-q><h3>📝 ${t("test")}</h3>${m.quiz.map((q,k)=>`<fieldset><legend>${k+1}. ${esc(tx(q.q))}</legend>${q.o.map((o,j)=>`<label><input type="radio" name="q${k}" value="${j}"> ${esc(tx(o))}</label>`).join("")}</fieldset>`).join("")}
    <p class="error" data-err></p><button type="submit">${t("valider")}</button><div data-out></div></form></section>`}
- function lecture(){return`<section class="panel fm lec"><button type="button" class="secondary" data-back>${t("retour")}</button>${langue()}<div class="eyebrow">${t("lec")}</div><h2>${esc(tx(LECTURE.titre))}</h2>${LECTURE.corps(L)}<div class="actions"><button type="button" class="secondary" data-back>${t("retour")}</button></div></section>`}
+ function lecture(){const need=LECTURE===LECR&&rezoLu===false
+  return`<section class="panel fm lec"><button type="button" class="secondary" data-back>${t("retour")}</button>${langue()}<div class="eyebrow">${t("lec")}</div>${need?`<p class="fm-lecp">${L==="ht"?"Ou dwe li dokiman sa a e konfime w konprann li anvan w ka kòmanse modil yo.":"Vous devez lire ce document et confirmer l’avoir compris avant de commencer les modules."}</p>`:""}<h2>${esc(tx(LECTURE.titre))}</h2>${LECTURE.corps(L)}<div class="actions">${need?`<button type="button" data-rlu>✅ ${L==="ht"?"Mwen li l, mwen konprann li":"J’ai lu et compris"}</button>`:""}<button type="button" class="secondary" data-back>${t("retour")}</button></div></section>`}
+ let rezoLu=null
+ sb.rpc("membre_rezo_etat",{p_jeton:jeton}).then(({data})=>{rezoLu=!!(data&&data.lu)}).catch(()=>{rezoLu=true})
  function rendre(){if(stop)return;box.innerHTML=vue==="liste"?liste():vue==="lec"?lecture():module(cur)
   box.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{L=b.dataset.l;try{localStorage.setItem("brekFormLang",L)}catch{}rendre()})
   box.querySelector("[data-p]")?.addEventListener("change",e=>{P=e.target.value;rendre()})
-  box.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{cur=MODULES.find(m=>m.id===b.dataset.m);vue="mod";rendre();box.scrollIntoView({behavior:"smooth"})})
+  box.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{if(rezoLu===false){LECTURE=LECR;vue="lec";rendre();box.scrollIntoView({behavior:"smooth"});return}cur=MODULES.find(m=>m.id===b.dataset.m);vue="mod";rendre();box.scrollIntoView({behavior:"smooth"})})
   box.querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>{vue="liste";rendre();box.scrollIntoView({behavior:"smooth"})})
+  box.querySelector("[data-rlu]")?.addEventListener("click",async e=>{e.target.disabled=true;const {error}=await sb.rpc("membre_rezo_lu",{p_jeton:jeton});if(error){e.target.disabled=false;return}rezoLu=true;vue="liste";rendre();box.scrollIntoView({behavior:"smooth"})})
   box.querySelectorAll("[data-lec]").forEach(b=>b.onclick=e=>{e.preventDefault();LECTURE=b.dataset.lec==="rezo"?LECR:LEC6;vue="lec";rendre();box.scrollIntoView({behavior:"smooth"})})
   const f=box.querySelector("[data-q]");if(f)f.onsubmit=async e=>{e.preventDefault();const er=f.querySelector("[data-err]"),out=f.querySelector("[data-out]"),btn=f.querySelector("button[type=submit]")
    const rep=cur.quiz.map((_,k)=>{const x=f.querySelector(`input[name=q${k}]:checked`);return x?+x.value:null})

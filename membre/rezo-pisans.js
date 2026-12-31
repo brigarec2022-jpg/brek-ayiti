@@ -135,9 +135,10 @@ export const LECTURE={id:"rezo",
  corps:L=>L==="ht"?HT(L):FR(L)}
 
 // Panneau dans l'Espace membre : ouvert tant que le membre n'a pas confirmé sa lecture (sur cet appareil).
-export function init(box){
+export async function init(box,jeton,sb){
  let L="ht",lu=false
- try{L=localStorage.getItem("brekFormLang")||"ht";lu=localStorage.getItem("brekRezoLu")==="1"}catch{}
+ try{L=localStorage.getItem("brekFormLang")||"ht"}catch{}
+ try{if(jeton&&sb){const {data}=await sb.rpc("membre_rezo_etat",{p_jeton:jeton});lu=!!(data&&data.lu)}}catch{}
  let open=!lu
  const draw=()=>{const ht=L==="ht"
   box.innerHTML=`<section class="panel fm lec rp" id="rezo"><div class="eyebrow">${ht?"📖 Lekti obligatwa":"📖 Lecture obligatoire"}</div>
@@ -148,5 +149,5 @@ export function init(box){
    :`<p>${esc(LECTURE.resume[L])}</p><div class="actions"><span class="rp-ok">✓ ${ht?"Ou li l":"Lu"}</span><button type="button" data-t>${ht?"Reli l":"Relire"}</button></div>`}</section>`
   box.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{L=b.dataset.l;try{localStorage.setItem("brekFormLang",L)}catch{}draw()})
   box.querySelector("[data-t]")?.addEventListener("click",()=>{open=!open;draw();if(!open)box.scrollIntoView({behavior:"smooth",block:"start"})})
-  box.querySelector("[data-lu]")?.addEventListener("click",()=>{lu=true;open=false;try{localStorage.setItem("brekRezoLu","1")}catch{}draw();box.scrollIntoView({behavior:"smooth",block:"start"})})}
+  box.querySelector("[data-lu]")?.addEventListener("click",async e=>{e.target.disabled=true;try{if(jeton&&sb){const {error}=await sb.rpc("membre_rezo_lu",{p_jeton:jeton});if(error)throw error}}catch(x){e.target.disabled=false;alert("Pa ka anrejistre lekti a: "+(x.message||x));return}lu=true;open=false;draw();box.scrollIntoView({behavior:"smooth",block:"start"})})}
  draw()}

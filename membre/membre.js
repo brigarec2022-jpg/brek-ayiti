@@ -257,6 +257,33 @@ async function drawBadge(c,m){
  x.fillStyle=GOLD;x.font=`700 26px ${SANS}`;x.fillText("CARTE VALIDÉE — CONTRÔLE EN LIGNE PAR QR",W/2,968);x.textAlign="left"
 }
 
+
+/* ---------- Modifier sa photo pendant la vérification ---------- */
+function chFotoAttente(box,jeton,m){if(!box)return
+ box.innerHTML=`<div class="fa-cur" style="display:flex;align-items:center;gap:14px;margin:10px 0">${m.photo_path?`<img src="${photoUrl(m.photo_path)}?t=${Date.now()}" alt="Ma photo" style="width:96px;height:96px;object-fit:cover;border-radius:12px;border:2px solid #c9a24a">`:""}
+  <button type="button" class="secondary" id="faOpen">✏️ Modifier ma photo</button></div>
+  <div id="faZone" hidden><p class="muted">Prenez une nouvelle photo avec le béret, le visage bien grand dans le cadre. Elle remplacera l’ancienne avant la vérification.</p>
+  <details class="gid-foto"><summary>🎬 Gade videyo a: kijan pou w fè foto a ak berè a</summary><video src="/membre/gid-foto.mp4" poster="/membre/gid-foto.jpg" controls playsinline preload="none"></video></details>
+  <div class="actions"><button type="button" class="secondary" id="faCam">📷 Prendre une photo</button>
+   <label class="btn-file secondary">🖼️ Choisir une photo<input type="file" accept="image/*" id="faFile" hidden></label>
+   <label class="btn-file secondary" id="faCap" hidden>📷 Ouvrir l’appareil photo<input type="file" accept="image/*" capture="user" hidden></label></div>
+  <div id="faStudio" hidden></div>
+  <div class="actions"><button id="faSend">Enregistrer la nouvelle photo</button><button type="button" class="secondary" id="faCancel">Annuler</button></div><p class="error" id="faErr" role="alert"></p></div><p class="success" id="faOk" role="status"></p>`
+ const zone=box.querySelector("#faZone"),err=box.querySelector("#faErr"),sd=box.querySelector("#faStudio"),st=studio(sd)
+ const show=b=>{sd.hidden=false;st.set(b);sd.scrollIntoView({behavior:"smooth",block:"center"})}
+ box.querySelector("#faOpen").onclick=()=>{zone.hidden=!zone.hidden;box.querySelector("#faOk").textContent=""}
+ box.querySelector("#faCancel").onclick=()=>{zone.hidden=true}
+ box.querySelector("#faCam").onclick=async()=>{try{show(await openCamera("user"))}catch(x){if(x.message==="nocam"){const l=box.querySelector("#faCap");l.hidden=false;l.querySelector("input").click()}}}
+ box.querySelector("#faFile").onchange=ev=>ev.target.files[0]&&show(ev.target.files[0])
+ box.querySelector("#faCap input").onchange=ev=>ev.target.files[0]&&show(ev.target.files[0])
+ box.querySelector("#faSend").onclick=async ev=>{err.textContent="";if(!st.has()){err.textContent="Prenez ou choisissez une photo d’abord.";return}
+  const b=ev.target;b.disabled=true;b.textContent="Envoi…"
+  try{const u=await session(),blob=await st.blob(),path=await upload("membres-photos",u.id,blob)
+   const fp=await empreintes(blob,blob).catch(()=>({}))
+   const {error}=await sb.rpc("membre_photo_remplacer",{p_jeton:jeton,p_path:path,p_dhash:fp.photo_dhash||null});if(error)throw error
+   m.photo_path=path;chFotoAttente(box,jeton,m);box.querySelector("#faOk").textContent="✓ Nouvelle photo enregistrée."}
+  catch(x){err.textContent="Impossible d’enregistrer : "+(x.message||x);b.disabled=false;b.textContent="Enregistrer la nouvelle photo"}}
+}
 /* ---------- Suivi personnel ---------- */
 async function chFoto(box,jeton){if(!box)return
  let e={};try{const {data}=await sb.rpc("membre_photo_etat",{p_jeton:jeton});e=data||{}}catch{}
@@ -318,7 +345,7 @@ async function viewStatus(jeton,fresh=false){
  ${m.statut==="rejete"?`<section class="panel"><h2>Inscription refusée</h2><p><b>Motif :</b> ${esc(m.motif)}</p><p>Vous pouvez corriger vos informations et renvoyer votre inscription.</p>
   <p><b>Si se foto a ki pa t bon</b>, gade videyo sa a anvan w refè l :</p><video class="gid-v" src="/membre/gid-foto.mp4" poster="/membre/gid-foto.jpg" controls playsinline preload="none"></video>
   <div class="actions"><button id="redo">Refaire mon inscription</button></div></section>`:""}
- ${m.statut==="en_attente"?`<section class="panel"><h2>Vérification en cours</h2><p>Un responsable compare vos informations avec votre pièce d’identité. Dès que c’est fait, votre carte de membre apparaîtra ici.</p></section>`:""}
+ ${m.statut==="en_attente"?`<section class="panel"><h2>Vérification en cours</h2><p>Un responsable compare vos informations avec votre pièce d’identité. Dès que c’est fait, votre carte de membre apparaîtra ici.</p><div id="chfotoA"></div></section>`:""}
  ${m.statut==="valide"?`<section class="panel"><h2>Ma carte de membre</h2><div class="badge-wrap"><canvas id="badge" aria-label="Carte de membre de ${esc(m.prenom)} ${esc(m.nom)}"></canvas></div>
   <div class="actions"><button id="digi">📱 Ma carte numérique</button><button class="secondary" id="dl">Télécharger ma carte</button></div>
   <p class="muted">La carte numérique suffit : présentez-la sur votre téléphone, pas besoin de l’imprimer. Astuce : ajoutez cette page à l’écran d’accueil de votre téléphone pour l’ouvrir en un geste.</p>
@@ -354,10 +381,11 @@ async function viewStatus(jeton,fresh=false){
  document.getElementById("redo")?.addEventListener("click",()=>viewForm({redo:m,jeton}))
  const c=document.getElementById("badge")
  try{const {data:fx}=await sb.rpc("membre_fonction",{p_jeton:jeton});if(fx)m.fonction=fx}catch{}
- {const rb=document.getElementById("rezo-box");if(rb)import("/membre/rezo-pisans.js?v=20261231d").then(R=>R.init(rb)).catch(()=>{})}
+ {const rb=document.getElementById("rezo-box");if(rb)import("/membre/rezo-pisans.js?v=20261231e").then(R=>R.init(rb,jeton,sb)).catch(()=>{})}
  if(m.statut==="valide")import("/membre/bienvenue.js?v=20261228b").then(B=>{B.auto(m);app.querySelector('[data-k="bvn"]')?.addEventListener("click",()=>B.revoir(m))}).catch(()=>{})
  document.getElementById("digi")?.addEventListener("click",()=>showDigital(m))
  if(m.statut==="valide")chFoto(document.getElementById("chfoto"),jeton)
+ if(m.statut==="en_attente")chFotoAttente(document.getElementById("chfotoA"),jeton,m)
  document.getElementById("telSave")?.addEventListener("click",async()=>{const v=document.getElementById("telIn").value.trim(),o=document.getElementById("telMsg")
   const {data,error}=await sb.rpc("membre_telephone",{p_jeton:jeton,p_tel:v});o.className=error?"error":"success";o.textContent=error?error.message:"✓ Téléphone enregistré : "+data.telephone})
  if(m.statut==="valide"&&qs.get("carte"))showDigital(m)
@@ -501,7 +529,7 @@ function tabsAppels(box,jeton,role){if(!role)return
  import("/membre/reunion.js?v=20261227b").then(m=>{reuOn=m.init(ru,jeton,sb,role,REGION)}).catch(e=>{ru.innerHTML=`<p class="error">Réunions indisponibles : ${esc(e.message)}</p>`})
  if(location.hash==="#appels")bar.querySelector('[data-p="call"]').click()
  if(formOn)formOn.stop()
- import("/membre/formation.js?v=20261231d").then(m=>{formOn=m.init(fo,jeton,sb,FONC,role==="coord"||role==="se")}).catch(e=>{fo.innerHTML=`<p class="error">Formation indisponible : ${esc(e.message)}</p>`})
+ import("/membre/formation.js?v=20261231e").then(m=>{formOn=m.init(fo,jeton,sb,FONC,role==="coord"||role==="se")}).catch(e=>{fo.innerHTML=`<p class="error">Formation indisponible : ${esc(e.message)}</p>`})
  if(location.hash==="#reunions")bar.querySelector('[data-p="reu"]').click()
  if(location.hash==="#formation")bar.querySelector('[data-p="form"]').click()
  if(ancOn)ancOn.stop();ancOn=null
