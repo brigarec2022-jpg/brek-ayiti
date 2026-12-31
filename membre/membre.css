@@ -302,3 +302,5 @@ h1{font-size:clamp(28px,6vw,44px);margin:8px 0 10px;color:#2a1d14}
 .rp-4{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0}
 .rp-4 div{border:2px solid #1a1a1a;border-top:6px solid #b3121f;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:4px;text-align:center}
 .rp-4 span{font-size:1.8em}.rp-ok{color:#1d7a32;font-weight:700;align-self:center}.rp-src{font-size:.78em;opacity:.7;margin-top:14px}
+
+.rp-vid{margin:14px 0}.rp-vid video{width:100%;border-radius:10px;border:2px solid #c9a24a;background:#000}.rp-vid figcaption{font-size:.9em;opacity:.8;margin-top:6px}

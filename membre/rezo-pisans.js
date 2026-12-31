@@ -32,6 +32,7 @@ const tab=(h,rows)=>`<div class="lec-tw"><table class="fm-t lec-t"><thead><tr>${
 const FR=L=>`
 <p class="rp-cle"><b>La force de BREK-AYITI ne repose ni sur l'argent, ni sur les promesses, ni sur les campagnes de dernière minute. Elle repose sur le RÉSEAU : des membres en âge de voter, munis de leur carte d'identification nationale, inscrits sur la liste électorale, et qui votent.</b></p>
 
+<figure class="rp-vid"><video src="/membre/rezo-video.mp4?v=1" poster="/membre/rezo-video.jpg?v=1" controls playsinline preload="none"></video><figcaption>🎬 Regardez comment le réseau grandit : de 12 membres à plus de 3 millions, sur tout le territoire (1 min 4)</figcaption></figure>
 <h3>1. Ce que nous apprend l'exemple des États-Unis</h3>
 <p>Aux États-Unis, deux grands partis se partagent le pouvoir : le Parti démocrate et le Parti républicain. Lors de l'élection présidentielle, beaucoup d'États votent presque toujours pour le même parti. On les appelle des États « sûrs » : certains sont républicains, d'autres démocrates.</p>
 <p>Dans ces États, le parti qui domine ne dépense presque pas d'énergie en campagne. <b>Il a déjà ses électeurs.</b> Il concentre son temps, ses militants et ses moyens sur les États où il n'est pas encore assez fort, les États « pivots ».</p>
@@ -82,6 +83,7 @@ ${tab(["Responsable","Son devoir envers le réseau"],[
 const HT=L=>`
 <p class="rp-cle"><b>Fòs BREK-AYITI pa chita sou lajan, ni sou pwomès, ni sou kanpay dènye minit. Li chita sou REZO a: manm ki gen laj pou vote, ki gen kat idantifikasyon nasyonal yo, ki enskri sou lis elektoral la, e ki al vote.</b></p>
 
+<figure class="rp-vid"><video src="/membre/rezo-video.mp4?v=1" poster="/membre/rezo-video.jpg?v=1" controls playsinline preload="none"></video><figcaption>🎬 Gade kijan rezo a grandi: depi 12 manm rive plis pase 3 milyon, sou tout teritwa a (1 min 4)</figcaption></figure>
 <h3>1. Sa egzanp Etazini an aprann nou</h3>
 <p>Ozetazini, de gwo pati pataje pouvwa a: Pati demokrat la ak Pati repibliken an. Nan eleksyon prezidansyèl, anpil Eta vote prèske toujou pou menm pati a. Yo rele yo Eta « sèten »: gen ladan yo ki repibliken, gen lòt ki demokrat.</p>
 <p>Nan Eta sa yo, pati ki domine a prèske pa fè kanpay. <b>Li gentan gen elektè l yo.</b> Li mete tan l, militan l ak mwayen l kote l poko fò ase, nan Eta « balans » yo.</p>
