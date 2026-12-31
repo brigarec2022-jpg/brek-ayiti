@@ -1,7 +1,9 @@
 // Formation en ligne des coordonnateurs BREK-AYITI (Diaspora, CLR, KLA, CD, CC)
 // Le contenu est dans formation-data.js ; les bonnes réponses, le score et l'attestation sont calculés sur le serveur.
 import {MODULES,PARCOURS,PNOM} from "/membre/formation-data.js?v=20261228c"
-import {LECTURE} from "/membre/lecture-6g.js?v=20261228b"
+import {LECTURE as LEC6} from "/membre/lecture-6g.js?v=20261228b"
+import {LECTURE as LECR} from "/membre/rezo-pisans.js?v=20261231a"
+let LECTURE=LEC6
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))
 const nrm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")
 const T={fr:{lec:"📖 Lecture obligatoire",lire:"Lire le document",avant:"Avant de commencer ce module, lisez ce document :",titre:"Formation des coordonnateurs",intro:"Votre parcours de formation BREK-AYITI : 3 modules communs, puis le module de votre fonction. Chaque module se termine par un petit test ; il faut 80 % pour le réussir. Quand tous les modules sont réussis, vous recevez une attestation vérifiable.",
@@ -30,7 +32,7 @@ export function init(box,jeton,sb,fonction,superviseur){
   return`<section class="panel fm"><div class="eyebrow">BREK-AYITI · Akademi</div><h2>🎓 ${t("titre")}</h2>${langue()}<p>${t("intro")}</p>
    ${superviseur?`<label class="fm-sel">${t("choisir")} <select data-p>${Object.keys(PARCOURS).map(k=>`<option value="${k}" ${k===P?"selected":""}>${esc(tx(PNOM[k]))}</option>`).join("")}</select></label>`:""}
    <h3>${t("parcours")} : ${esc(tx(PNOM[P]))}</h3>
-   <div class="fm-lec"><div><span class="fm-n">${t("lec")}</span><b>${esc(tx(LECTURE.titre))}</b><small>${esc(tx(LECTURE.resume))}</small></div><button type="button" data-lec>${t("lire")}</button></div>
+   ${[LEC6,LECR].map(X=>`<div class="fm-lec"><div><span class="fm-n">${t("lec")}</span><b>${esc(tx(X.titre))}</b><small>${esc(tx(X.resume))}</small></div><button type="button" data-lec="${X.id}">${t("lire")}</button></div>`).join("")}
    <div class="fm-bar"><i style="width:${n/mods.length*100}%"></i></div><p class="muted">${n} ${t("prog")} ${mods.length}</p>
    <ol class="fm-mods">${mods.map((m,i)=>{const e=etat(m.id),r=res[m.id];return`<li class="fm-m ${e}"><div><span class="fm-n">${t("mod")} ${i+1}</span><b>${esc(tx(m.titre))}</b>
     <small>${e==="ok"?`✓ ${t("fait")} · ${r.score}/${r.total}`:e==="ko"?`${t("echec")} · ${r.score}/${r.total}`:t("afaire")}</small></div>
@@ -50,7 +52,7 @@ export function init(box,jeton,sb,fonction,superviseur){
   box.querySelector("[data-p]")?.addEventListener("change",e=>{P=e.target.value;rendre()})
   box.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{cur=MODULES.find(m=>m.id===b.dataset.m);vue="mod";rendre();box.scrollIntoView({behavior:"smooth"})})
   box.querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>{vue="liste";rendre();box.scrollIntoView({behavior:"smooth"})})
-  box.querySelectorAll("[data-lec]").forEach(b=>b.onclick=e=>{e.preventDefault();vue="lec";rendre();box.scrollIntoView({behavior:"smooth"})})
+  box.querySelectorAll("[data-lec]").forEach(b=>b.onclick=e=>{e.preventDefault();LECTURE=b.dataset.lec==="rezo"?LECR:LEC6;vue="lec";rendre();box.scrollIntoView({behavior:"smooth"})})
   const f=box.querySelector("[data-q]");if(f)f.onsubmit=async e=>{e.preventDefault();const er=f.querySelector("[data-err]"),out=f.querySelector("[data-out]"),btn=f.querySelector("button[type=submit]")
    const rep=cur.quiz.map((_,k)=>{const x=f.querySelector(`input[name=q${k}]:checked`);return x?+x.value:null})
    if(rep.includes(null)){er.textContent=t("toutes");return}er.textContent="";btn.disabled=true

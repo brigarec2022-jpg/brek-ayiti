@@ -302,7 +302,7 @@ async function viewStatus(jeton,fresh=false){
  app.innerHTML=`
  <div class="esp-head"><div class="eyebrow">Mon espace membre</div><div class="kebab"><button class="kb-btn" aria-label="Menu" aria-haspopup="true" aria-expanded="false">⋮<i class="kb-dot" hidden></i></button>
   <div class="kb-menu" hidden role="menu"><button data-k="maj" role="menuitem">🔄 Actualiser la page<small>Charger les nouvelles fonctions</small></button>
-  <button data-k="clr" role="menuitem">📬 Messages et appels</button>${m.statut==="valide"?`<button data-k="cercle" role="menuitem">🌐 Mon cercle</button><button data-k="solidarite" role="menuitem">🤝 BREK-Solidarite</button><button data-k="badge" role="menuitem">🪪 Ma carte de membre</button><button data-k="primaires" role="menuitem">🗳️ Primè BREK</button><button data-k="akademi" role="menuitem">🎓 BREK-Akademi</button><button data-k="siperye" role="menuitem">🏛️ BREK-Akademi Siperyè</button><button data-k="konferans" role="menuitem">🎙️ Konferans de près simile</button><button data-k="bvn" role="menuitem">🍾 Mon message de bienvenue</button>`:""}<button data-k="lien" role="menuitem">🔒 Mon lien personnel</button></div></div></div>
+  <button data-k="clr" role="menuitem">📬 Messages et appels</button><button data-k="rezo" role="menuitem">⚡ Pisans BREK: REZO a</button>${m.statut==="valide"?`<button data-k="cercle" role="menuitem">🌐 Mon cercle</button><button data-k="solidarite" role="menuitem">🤝 BREK-Solidarite</button><button data-k="badge" role="menuitem">🪪 Ma carte de membre</button><button data-k="primaires" role="menuitem">🗳️ Primè BREK</button><button data-k="akademi" role="menuitem">🎓 BREK-Akademi</button><button data-k="siperye" role="menuitem">🏛️ BREK-Akademi Siperyè</button><button data-k="konferans" role="menuitem">🎙️ Konferans de près simile</button><button data-k="bvn" role="menuitem">🍾 Mon message de bienvenue</button>`:""}<button data-k="lien" role="menuitem">🔒 Mon lien personnel</button></div></div></div>
  <h1>${esc(m.prenom)} ${esc(m.nom)}</h1>
  <p><span class="status ${m.statut}">${STATUT[m.statut]}</span> ${m.statut==="valide"?`<span class="status titre-${m.titre||"membre"}">${TITRE[m.titre||"membre"]}</span>`:""}</p>
  <div id="clr"></div><div id="telv"></div>
@@ -330,6 +330,7 @@ async function viewStatus(jeton,fresh=false){
   ${m.statut==="valide"?`<p class="muted">Votre lien d’invitation se trouve plus haut, dans « Lien pour inviter dans mon équipe ».</p>`
   :`<p class="muted">Votre lien d’invitation sera actif dès que votre adhésion sera validée.</p>`}
  </section>
+ <div id="rezo-box"></div>
  ${m.statut==="valide"?`<div id="primaires"></div><div id="akademi"></div><div id="siperye"></div><div id="konferans"></div>`:""}
  ${m.statut==="valide"?`<section class="panel" id="cercle" hidden><h2>🌐 Mon cercle</h2><p>Vous êtes au centre. Autour de vous : les 12 personnes que vous invitez, puis les 12 que chacune d’elles invite.</p><div id="cercle-box"></div></section>`:""}
  ${m.statut==="valide"?`<section class="panel kes" id="solidarite" hidden></section>`:""}
@@ -353,6 +354,7 @@ async function viewStatus(jeton,fresh=false){
  document.getElementById("redo")?.addEventListener("click",()=>viewForm({redo:m,jeton}))
  const c=document.getElementById("badge")
  try{const {data:fx}=await sb.rpc("membre_fonction",{p_jeton:jeton});if(fx)m.fonction=fx}catch{}
+ {const rb=document.getElementById("rezo-box");if(rb)import("/membre/rezo-pisans.js?v=20261231a").then(R=>R.init(rb)).catch(()=>{})}
  if(m.statut==="valide")import("/membre/bienvenue.js?v=20261228b").then(B=>{B.auto(m);app.querySelector('[data-k="bvn"]')?.addEventListener("click",()=>B.revoir(m))}).catch(()=>{})
  document.getElementById("digi")?.addEventListener("click",()=>showDigital(m))
  if(m.statut==="valide")chFoto(document.getElementById("chfoto"),jeton)
@@ -499,7 +501,7 @@ function tabsAppels(box,jeton,role){if(!role)return
  import("/membre/reunion.js?v=20261227b").then(m=>{reuOn=m.init(ru,jeton,sb,role,REGION)}).catch(e=>{ru.innerHTML=`<p class="error">Réunions indisponibles : ${esc(e.message)}</p>`})
  if(location.hash==="#appels")bar.querySelector('[data-p="call"]').click()
  if(formOn)formOn.stop()
- import("/membre/formation.js?v=20261228d").then(m=>{formOn=m.init(fo,jeton,sb,FONC,role==="coord"||role==="se")}).catch(e=>{fo.innerHTML=`<p class="error">Formation indisponible : ${esc(e.message)}</p>`})
+ import("/membre/formation.js?v=20261231a").then(m=>{formOn=m.init(fo,jeton,sb,FONC,role==="coord"||role==="se")}).catch(e=>{fo.innerHTML=`<p class="error">Formation indisponible : ${esc(e.message)}</p>`})
  if(location.hash==="#reunions")bar.querySelector('[data-p="reu"]').click()
  if(location.hash==="#formation")bar.querySelector('[data-p="form"]').click()
  if(ancOn)ancOn.stop();ancOn=null
