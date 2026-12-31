@@ -41,6 +41,8 @@ const FR=L=>`
 <h3>2. Les chiffres qui comptent</h3>
 <p>En novembre 2016, selon les résultats préliminaires du Conseil électoral provisoire, le président a été élu au premier tour avec <b>595 430 voix</b>. Au moment de la clôture des listes, en mai 2015, le pays comptait <b>5 871 450 électeurs inscrits</b>.</p>
 ${compare(L)}
+<p><b>Le registre électoral d’aujourd’hui est un nouveau registre.</b> Chaque électeur doit se présenter lui-même dans un Centre d’inscription et de vote. Le 23 décembre 2026, après cinq mois d’inscription, il ne comptait que <b>1 097 069 inscrits</b> selon le tableau de bord du CEP, pour un corps électoral potentiel de plus de six millions de personnes. L’Ouest 1 arrive en tête, l’Artibonite ferme la marche.</p>
+<p>Cela veut dire une chose simple : <b>les membres de BREK-AYITI qui vont s’inscrire peuvent peser plus que tout le registre actuel.</b> Chaque membre inscrit compte double : une voix de plus pour BREK, dans un registre encore petit.</p>
 <p>Si les 12 fondateurs recrutent chacun 12 personnes, et si chacun fait de même, BREK-AYITI comptera <b>3 257 436 membres</b> à la fin de la 6e génération. C'est plus de cinq fois le nombre de voix qui a suffi pour élire un président en 2016.</p>
 ${tab(["Fin de la génération","Membres au total"],CUM.map((v,i)=>[`${i+1}${i?"e":"re"} génération`,n(v)]))}
 
@@ -78,7 +80,7 @@ ${tab(["Responsable","Son devoir envers le réseau"],[
 <p>Un seul mandat ne suffit pas pour relever Ayiti. Avec un réseau qui vote à chaque scrutin, BREK-AYITI pourra gagner élection après élection, par la voix du peuple, et garder la direction du pays pendant <b>plusieurs quinquennats</b>. C'est ce temps long qui permettra de réaliser entièrement le <a href="/programme/national/">Projet-programme national</a> : la souveraineté, la sûreté de l'État, l'éducation, l'agriculture, la culture et le développement de chaque section communale.</p>
 <p>Chaque quinquennat se gagne de nouveau dans les urnes. Le réseau doit donc rester vivant, grandir et rendre des comptes au peuple : c'est le service rendu qui renouvelle la confiance.</p>
 <p><b>Ayiti d'abord, Ayiti toujours !</b></p><p class="lec-sig">La Coordination nationale de BREK-AYITI</p>
-<p class="rp-src">Sources : Conseil électoral provisoire, résultats préliminaires du 20 novembre 2016 (Le Petit Journal Haïti, 29 nov. 2016) ; OEA, Rapport de la Mission d'observation électorale, élections générales 2015 (inscrits à la clôture des listes, 11 mai 2015) ; CEPAL, Observatorio de Igualdad de Género (sections communales).</p>`
+<p class="rp-src">Sources : Conseil électoral provisoire, résultats préliminaires du 20 novembre 2016 (Le Petit Journal Haïti, 29 nov. 2016) ; OEA, Rapport de la Mission d'observation électorale, élections générales 2015 (inscrits à la clôture des listes, 11 mai 2015) ; CEPAL, Observatorio de Igualdad de Género (sections communales) ; Rezo Nòdwès, tableau de bord du CEP consulté le 23 décembre 2026 ; Scoop FM, 24 novembre 2026.</p>`
 
 const HT=L=>`
 <p class="rp-cle"><b>Fòs BREK-AYITI pa chita sou lajan, ni sou pwomès, ni sou kanpay dènye minit. Li chita sou REZO a: manm ki gen laj pou vote, ki gen kat idantifikasyon nasyonal yo, ki enskri sou lis elektoral la, e ki al vote.</b></p>
@@ -92,6 +94,8 @@ const HT=L=>`
 <h3>2. Chif ki konte yo</h3>
 <p>An novanm 2016, dapre rezilta preliminè Konsèy elektoral pwovizwa a, prezidan an te eli nan premye tou ak <b>595 430 vwa</b>. Lè yo te fèmen lis yo, an me 2015, peyi a te gen <b>5 871 450 elektè enskri</b>.</p>
 ${compare(L)}
+<p><b>Rejis elektoral jodi a se yon nouvo rejis.</b> Chak elektè dwe al enskri tèt li nan yon Sant enskripsyon ak vòt. Nan dat 23 desanm 2026, apre senk mwa enskripsyon, li te gen sèlman <b>1 097 069 moun ki enskri</b> dapre tablo CEP la, pou plis pase sis milyon moun ki gen laj pou vote. Lwès 1 an tèt, Latibonit an dènye.</p>
+<p>Sa vle di yon bagay senp: <b>manm BREK-AYITI ki al enskri yo ka pi fò pase tout rejis la jan l ye a.</b> Chak manm ki enskri konte doub: yon vwa anplis pou BREK, nan yon rejis ki toujou piti.</p>
 <p>Si 12 fondatè yo chak rekrite 12 moun, e si chak moun fè menm jan an, BREK-AYITI ap gen <b>3 257 436 manm</b> nan fen 6yèm jenerasyon an. Sa fè plis pase senk fwa kantite vwa ki te sifi pou eli yon prezidan an 2016.</p>
 ${tab(["Fen jenerasyon an","Total manm"],CUM.map((v,i)=>[`${i+1}${i?"yèm":"ye"} jenerasyon`,n(v)]))}
 
@@ -129,7 +133,7 @@ ${tab(["Responsab","Devwa li anvè rezo a"],[
 <p>Yon sèl manda pa ase pou kanpe Ayiti. Avèk yon rezo ki vote nan chak eleksyon, BREK-AYITI ap ka genyen eleksyon apre eleksyon, ak vwa pèp la, e kenbe direksyon peyi a pandan <b>plizyè kenkena</b>. Se tan long sa a ki pral pèmèt nou reyalize nèt <a href="/programme/national/">Pwojè-pwogram nasyonal la</a>: souverènte, sekirite Leta, edikasyon, agrikilti, kilti ak devlopman chak seksyon kominal.</p>
 <p>Chak kenkena genyen ankò nan kalpe yo. Se poutèt sa rezo a dwe rete vivan, grandi e rann pèp la kont: se sèvis nou rann ki renouvle konfyans lan.</p>
 <p><b>Ayiti dabò, Ayiti toujou!</b></p><p class="lec-sig">Kowòdinasyon nasyonal BREK-AYITI</p>
-<p class="rp-src">Sous: Konsèy elektoral pwovizwa, rezilta preliminè 20 novanm 2016 (Le Petit Journal Haïti, 29 nov. 2016); OEA, Rapò Misyon obsèvasyon elektoral, eleksyon jeneral 2015 (elektè enskri lè lis yo te fèmen, 11 me 2015); CEPAL, Observatorio de Igualdad de Género (seksyon kominal yo).</p>`
+<p class="rp-src">Sous: Konsèy elektoral pwovizwa, rezilta preliminè 20 novanm 2016 (Le Petit Journal Haïti, 29 nov. 2016); OEA, Rapò Misyon obsèvasyon elektoral, eleksyon jeneral 2015 (elektè enskri lè lis yo te fèmen, 11 me 2015); CEPAL, Observatorio de Igualdad de Género (seksyon kominal yo); Rezo Nòdwès, tablo CEP la 23 desanm 2026; Scoop FM, 24 novanm 2026.</p>`
 
 export const LECTURE={id:"rezo",
  titre:{fr:"La puissance de BREK-AYITI repose sur le RÉSEAU",ht:"Pisans BREK-AYITI chita sou REZO a"},
