@@ -14,8 +14,13 @@ function md(src){const L=src.split("\n"),o=[];let i=0
   if(l.startsWith("- ")){const it=[];while(i<L.length&&L[i].startsWith("- ")){it.push(L[i].slice(2));i++}o.push(`<ul>${it.map(x=>`<li>${inl(x)}</li>`).join("")}</ul>`);continue}
   const p=[];while(i<L.length&&L[i].trim()&&!/^(#{2,3} |\||- |\d+\. )/.test(L[i])){p.push(L[i]);i++}o.push(`<p>${inl(p.join(" "))}</p>`)}
  return o.join("\n")}
+// Un document volumineux peut être stocké chiffré (AES-GCM) dans le site : le serveur ne donne la clé qu'aux dirigeants.
+async function dech(v){const [,url,k]=v.split("|"),b=new Uint8Array(await (await fetch(url,{cache:"no-store"})).arrayBuffer())
+ const key=await crypto.subtle.importKey("raw",Uint8Array.from(atob(k),c=>c.charCodeAt(0)),"AES-GCM",false,["decrypt"])
+ return new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:b.slice(0,12)},key,b.slice(12)))}
 const DOCS=[
  {slug:"plan-aksyon-rezo",ic:"🧭",t:"Plan stratejik — Rezo BREK: plan aksyon jis rive nan eleksyon yo",d:"Faz yo, responsablite chak nivo, règ rekritman, chif pou swiv chak semèn ak echeyans yo."},
+ {slug:"projet-amendements",ic:"📜",t:"Projet d'amendements à la Constitution de 1805 — Amendements II à X",d:"Document de travail : premier magistrat, Empire modernisé ou République, territoire, défense, justice, richesses, nationalité, état d'urgence, révision."},
  {slug:"plan-com-2027",ic:"📣",t:"Plan national de communication de BREK-AYITI 2027",d:"Principes, publics, canaux, organisation, calendrier, crise et indicateurs."}]
 export function init(box,jeton,sb,m){
  if(!box||!m||m.statut!=="valide"||!String(m.fonction||"").trim())return
@@ -26,6 +31,6 @@ export function init(box,jeton,sb,m){
   ${DOCS.map(D=>`<div class="pc-doc"><div class="fm-lec"><div><span class="fm-n">${D.ic} Dokiman entèn</span><b>${esc(D.t)}</b><small>${esc(D.d)}</small></div><button type="button" data-d="${D.slug}">${st[D.slug]?"Fèmen":"Li l"}</button></div>
    ${st[D.slug]?(cache[D.slug]?`<div class="pc-body">${md(cache[D.slug].md)}</div><div class="actions"><button type="button" class="secondary" data-d="${D.slug}">Fèmen dokiman an</button></div>`:`<p class="muted" data-m="${D.slug}">Chajman…</p>`):""}</div>`).join("")}</section>`
   box.querySelectorAll("[data-d]").forEach(b=>b.onclick=async()=>{const k=b.dataset.d;st[k]=!st[k];draw()
-   if(st[k]&&!cache[k]){try{const {data,error}=await sb.rpc("doc_interne",{p_jeton:jeton,p_slug:k});if(error||!data||!data.ok)throw error||new Error("aksè refize");cache[k]=data}catch(e){const x=box.querySelector(`[data-m="${k}"]`);if(x)x.textContent="Dokiman an pa ka chaje: "+(e.message||e);return}draw()}
+   if(st[k]&&!cache[k]){try{const {data,error}=await sb.rpc("doc_interne",{p_jeton:jeton,p_slug:k});if(error||!data||!data.ok)throw error||new Error("aksè refize");if(String(data.md||"").startsWith("enc:"))data.md=await dech(data.md);cache[k]=data}catch(e){const x=box.querySelector(`[data-m="${k}"]`);if(x)x.textContent="Dokiman an pa ka chaje: "+(e.message||e);return}draw()}
    if(!st[k])box.querySelector(`[data-d="${k}"]`)?.scrollIntoView({behavior:"smooth",block:"center"})})}
  draw()}

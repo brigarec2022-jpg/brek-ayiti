@@ -385,7 +385,7 @@ async function viewStatus(jeton,fresh=false){
  const c=document.getElementById("badge")
  try{const {data:fx}=await sb.rpc("membre_fonction",{p_jeton:jeton});if(fx)m.fonction=fx}catch{}
  {const kb=document.getElementById("kat-box");if(kb&&m.statut==="valide")import("/membre/kat.js?v=20261231a").then(K=>K.init(kb,jeton,sb,m)).catch(()=>{})}
- {const pb=document.getElementById("plancom-box");if(pb&&m.fonction)import("/membre/plan-com.js?v=20261231b").then(P=>P.init(pb,jeton,sb,m)).catch(()=>{})}
+ {const pb=document.getElementById("plancom-box");if(pb&&m.fonction)import("/membre/plan-com.js?v=20261231c").then(P=>P.init(pb,jeton,sb,m)).catch(()=>{})}
  {const rb=document.getElementById("rezo-box");if(rb)import("/membre/rezo-pisans.js?v=20261231g").then(R=>R.init(rb,jeton,sb)).catch(()=>{})}
  if(m.statut==="valide")import("/membre/bienvenue.js?v=20261231a").then(B=>{B.auto(m);app.querySelector('[data-k="bvn"]')?.addEventListener("click",()=>B.revoir(m))}).catch(()=>{})
  document.getElementById("digi")?.addEventListener("click",()=>showDigital(m))
