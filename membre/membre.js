@@ -136,7 +136,7 @@ async function viewForm({ref=null,redo=null,jeton=null}={}){
    <label class="field">Date de naissance<input name="date_naissance" type="date" required value="${esc(v.date_naissance)}"><small>Il faut avoir au moins 18 ans.</small></label>
    <label class="field">Sexe<select name="sexe" required><option value="">— Choisir —</option>${["Femme","Homme"].map(s=>`<option ${v.sexe===s?"selected":""}>${s}</option>`).join("")}</select></label>
    <label class="field">Téléphone / WhatsApp<input name="telephone" type="tel" required maxlength="30" autocomplete="tel" placeholder="+509 …" value="${esc(v.telephone)}"></label>
-   <label class="field">Numéro de CIN / NINU <small>(facultatif)</small><input name="numero_cin" maxlength="40" value="${esc(v.numero_cin)}"></label>
+   <label class="field">Numéro de CIN / NINU <small>(obligatoire)</small><input name="numero_cin" required minlength="8" maxlength="40" inputmode="text" autocomplete="off" value="${esc(v.numero_cin)}"><small>Sans le numéro de votre carte d’identification nationale, l’inscription ne peut pas être envoyée.</small></label>
    <label class="field">Département<select name="departement" required><option value="">— Choisir —</option>${DEPTS.map(d=>`<option ${v.departement===d?"selected":""}>${d}</option>`).join("")}</select></label>
    <label class="field" id="communeField">Commune<input name="commune" required maxlength="80" list="communes" value="${esc(v.commune)}"><datalist id="communes"></datalist></label>
    <label class="field" id="villageField">Village ou quartier <small>(facultatif)</small><input name="village" maxlength="80" value="${esc(v.village)}"></label>
@@ -179,6 +179,7 @@ async function viewForm({ref=null,redo=null,jeton=null}={}){
   const d=Object.fromEntries(new FormData(f).entries())
   const need=[["prenom","le prénom"],["nom","le nom"],["date_naissance","la date de naissance"],["telephone","le téléphone"],["sexe","le sexe"],["departement","le département"],["commune",d.departement==="Diaspora"?"la ville":"la commune"]]
   for(const [k,l] of need)if(!String(d[k]||"").trim()){err.textContent="Indiquez "+l+".";return}
+  if(String(d.numero_cin||"").replace(/[^0-9A-Za-z]/g,"").length<8){err.textContent="Indiquez le numéro de votre CIN / NINU : il est obligatoire.";f.numero_cin.focus();return}
   const age=(Date.now()-new Date(d.date_naissance))/31557600000
   if(!(age>=18)){err.textContent="Il faut avoir au moins 18 ans pour devenir membre.";return}
   if(!st.has()){err.textContent="Prenez ou choisissez votre photo.";return}
