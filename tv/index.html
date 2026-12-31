@@ -1254,6 +1254,7 @@
     if (dateKey === "2026-12-28") grid.push({start:"19:00", dur:60, name:"Documentaire — Haïti, la colonie la plus riche du monde : pourquoi elle s’est effondrée, de 1492 à 2026", who:"Histoire · © GENÈSE", tag:"DOCUMENTAIRE"});
     if (dateKey === "2026-12-29") grid.push({start:"19:00", dur:60, name:"Documentaire — Toute l’histoire de l’Algérie : la terre que les empires n’ont jamais domptée", who:"Histoire · © GENÈSE", tag:"DOCUMENTAIRE"});
     if (dateKey === "2026-12-30") grid.push({start:"19:00", dur:45, name:"Documentaire — Pourquoi Haïti a-t-il rêvé d’une exposition mondiale en 1949 ?", who:"Histoire d’Haïti · © Dark Ayiti", tag:"DOCUMENTAIRE"});
+    if (dateKey === "2027-01-01") [["06:00"],["12:00"],["18:00"]].forEach(function(x){ grid.push({start:x[0], dur:10, name:"Spécial 1er janvier — 1804 – 2027 : 223 ans d’Indépendance", who:"Jean-Claude Jean, PDG de RTV BREK · puis Le Vœu, hymne de BREK-AYITI", tag:"SPÉCIAL"}); });
     if (dateKey === "2026-12-31") grid.push({start:"19:00", dur:60, name:"Documentaire — Pourquoi la Libye s’est brisée en deux", who:"Histoire · © GENÈSE", tag:"DOCUMENTAIRE"});
     (window.KILTI||[]).forEach(function(K){ var r=new Date(K.date+"T12:00:00Z"); r.setUTCDate(r.getUTCDate()+4); var rk=r.toISOString().slice(0,10);
       if(dateKey===K.date) grid.push({start:"18:00", dur:60, name:"BREK-Kilti-Lakay — "+K.artist+(K.sub?" ("+K.sub+")":""), who:"Klip atis lakay · © "+K.artist, tag:"KILTI"});
@@ -2068,6 +2069,13 @@
   var DRAPO={src:"/tv/spots/salut-au-drapeau.mp4?v=2", dur:41.0, title:"Salut au drapeau"};
   /* Le Vœu, himn BREK: chak maten. Lendi-vandredi apre Salut au drapeau ak himn nan; samdi-dimanch a 8:00 */
   var VOEU={src:"/tv/spots/le-voeu.mp4?v=3", dur:262.8, title:"Le Vœu · Hymne de BREK-AYITI"};
+  /* Spécial 1er janvier 2027 (Jean-Claude Jean, PDG de RTV BREK, puis Le Vœu) : 6 h, 12 h, 18 h */
+  var SPJ1={src:"/tv/spots/special-1er-janvier-2027.mp4?v=1", dur:555.8, title:"Spécial 1er janvier · 1804 – 2027 : 223 ans d’Indépendance"};
+  function spj1Off(t){ try{ var f=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Port-au-Prince",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).formatToParts(new Date(t)), o={}; f.forEach(function(x){o[x.type]=x.value;});
+      if(location.hash==="#tes-special"){ var q=(t/1000)%700; return q<SPJ1.dur?q:null; }
+      if(o.year+"-"+o.month+"-"+o.day!=="2027-01-01") return null;
+      var sec=(+o.hour)*3600+(+o.minute)*60+(+o.second);
+      for(var i=0,H=[6,12,18];i<H.length;i++){ var d=sec-H[i]*3600; if(d>=0&&d<SPJ1.dur) return d; } return null; }catch(e){ return null; } }
   function voeuOff(t){ try{ var f=new Intl.DateTimeFormat("en-GB",{timeZone:"America/Port-au-Prince",weekday:"short",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).formatToParts(new Date(t)), o={}; f.forEach(function(x){o[x.type]=x.value;});
       if(location.hash==="#tes-voeu"){ var q=(t/1000)%300; return q<VOEU.dur?q:null; }
       var wk=["Mon","Tue","Wed","Thu","Fri"].indexOf(o.weekday)>=0, st=wk?(DRAPO.dur+(typeof HYMNE!=="undefined"&&HYMNE.dur||0)):0;
@@ -2365,6 +2373,7 @@
     if(t>=FILM.start && t<FILM.start+FILM.dur*1000) return {item:FILM, off:(t-FILM.start)/1000, label:FILM.label};
     var dr=drapoOff(t); if(dr!==null) return {item:DRAPO, off:dr, label:"Salut au drapeau · Hymne national"};
     var hy=drapoOff(t,HYMNE.dur+DRAPO.dur); if(hy!==null && hy>=DRAPO.dur) return {item:HYMNE, off:hy-DRAPO.dur, label:HYMNE.label, yt:true};
+    var sj=spj1Off(t); if(sj!==null) return {item:SPJ1, off:sj, label:"Spécial 1er janvier · 1804 – 2027"};
     var vo=voeuOff(t); if(vo!==null) return {item:VOEU, off:vo, label:"Le Vœu · Hymne de BREK-AYITI"};
     var ki=kidsOff(t); if(ki) return {item:ki.item, off:ki.off, label:ki.item.label, yt:true};
     if(flashRun){ var fr=flashItem(); if(fr) return fr; } /* yon flash ki kòmanse fini anvan nenpòt lòt bagay */
