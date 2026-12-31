@@ -82,7 +82,7 @@ ${tab(["Responsable","Son devoir envers le réseau"],[
 const HT=L=>`
 <p class="rp-cle"><b>Fòs BREK-AYITI pa chita sou lajan, ni sou pwomès, ni sou kanpay dènye minit. Li chita sou REZO a: manm ki gen laj pou vote, ki gen kat idantifikasyon nasyonal yo, ki enskri sou lis elektoral la, e ki al vote.</b></p>
 
-<h3>1. Sa egzanp Ozetazini an aprann nou</h3>
+<h3>1. Sa egzanp Etazini an aprann nou</h3>
 <p>Ozetazini, de gwo pati pataje pouvwa a: Pati demokrat la ak Pati repibliken an. Nan eleksyon prezidansyèl, anpil Eta vote prèske toujou pou menm pati a. Yo rele yo Eta « sèten »: gen ladan yo ki repibliken, gen lòt ki demokrat.</p>
 <p>Nan Eta sa yo, pati ki domine a prèske pa fè kanpay. <b>Li gentan gen elektè l yo.</b> Li mete tan l, militan l ak mwayen l kote l poko fò ase, nan Eta « balans » yo.</p>
 <p><b>Leson an pou nou:</b> lè yon òganizasyon konnen elektè l yo, lè l konnen kote yo rete e li konnen y ap al vote, li pa bezwen kouri toupatou ni enkyete l. Li travay sèlman kote l fèb. Se egzakteman sa chèn 12 la pèmèt BREK-AYITI fè.</p>
