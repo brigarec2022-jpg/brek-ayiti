@@ -1,0 +1,239 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bòn fèt Endepandans · 1804 – 2027 · BREK-AYITI</title>
+<meta name="description" content="Kat BREK-AYITI pou 223 an Endepandans Ayiti: 1ᵉʳ janvye 1804 – 1ᵉʳ janvye 2027. Klike pou louvri kat la.">
+<meta property="og:title" content="Bòn fèt Endepandans! 1804 – 2027 · 223 an"><meta property="og:description" content="Klike pou louvri kat BREK-AYITI a, ak himn Le Vœu."><meta property="og:image" content="https://brek-ayiti.pages.dev/kat/1er-janvier-2027/partage.jpg"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><style>
+@font-face{font-family:PF;src:url(playfair-display-latin-800-normal.woff2);font-weight:800}
+@font-face{font-family:PFI;src:url(playfair-display-latin-700-italic.woff2);font-style:italic}
+@font-face{font-family:SS;src:url(source-sans-3-latin-700-normal.woff2);font-weight:700}
+@font-face{font-family:SS6;src:url(source-sans-3-latin-600-normal.woff2)}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden;background:#000}
+#wrap{position:fixed;left:50%;top:50%;width:1920px;height:1080px;transform-origin:50% 50%}
+#go{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh;background:radial-gradient(ellipse at 50% 40%,#3a0a0e,#050101);cursor:pointer;color:#fff;font-family:SS;text-align:center}
+#go img{height:62vh;max-width:80vw;object-fit:contain;box-shadow:0 20px 60px #000;border-radius:6px;animation:fl 2.4s ease-in-out infinite}
+@keyframes fl{50%{transform:translateY(-10px) rotate(-1deg)}}
+#go b{font-family:PF;font-size:clamp(22px,4vh,40px);color:#f3cf6b}
+#go span{background:#b3121f;border:2px solid #c9a24a;padding:12px 28px;border-radius:40px;font-size:clamp(16px,2.6vh,24px);animation:pu 1.2s infinite}
+@keyframes pu{50%{transform:scale(1.07)}}
+#end{position:fixed;left:0;right:0;bottom:4vh;z-index:8;display:none;justify-content:center;gap:12px;flex-wrap:wrap}
+#end button,#end a{font:700 16px SS;padding:12px 20px;border-radius:30px;border:2px solid #c9a24a;background:#b3121f;color:#fff;text-decoration:none;cursor:pointer}
+#st{position:absolute;inset:0;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#3a0a0e 0%,#150304 55%,#050101 100%)}
+.sc{position:absolute;inset:0;opacity:0}
+canvas{position:absolute;inset:0}
+.gold{background:linear-gradient(180deg,#fff3c4 0%,#f3cf6b 35%,#c99526 60%,#f7dc8a 80%,#a8741a 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 18px #000a)}
+.frame{position:absolute;inset:26px;border:3px solid #c9a24a;border-radius:6px;box-shadow:inset 0 0 0 10px #0006,inset 0 0 0 12px #c9a24a66;pointer-events:none}
+.c{position:absolute;left:0;right:0;text-align:center}
+/* scène 1 : brochure */
+#book{position:absolute;left:50%;top:50%;width:620px;height:877px;transform-style:preserve-3d}
+#book .pg{position:absolute;inset:0;border-radius:4px}
+#inner{background:linear-gradient(90deg,#000 0 50%,#b3121f 50%);overflow:hidden;box-shadow:0 30px 80px #000c}
+#cover{background:url(cover.webp) center/cover;backface-visibility:hidden;box-shadow:0 30px 80px #000c}
+#coverb{background:linear-gradient(90deg,#e9dcc0,#f8f0de);transform:rotateY(180deg);backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center;padding:60px}
+#inner .in{position:absolute;inset:40px;border:2px solid #c9a24a;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:16px}
+/* scène 2 */
+#des{position:absolute;right:90px;top:150px;width:780px;height:780px;border-radius:50%;overflow:hidden;border:10px solid #c9a24a;box-shadow:0 0 0 4px #000,0 0 90px #b3121f99}
+#des img{width:100%;height:100%;object-fit:cover}
+.flag{position:absolute;top:0;bottom:0;width:120px}
+.big{font-family:PF;font-weight:800}
+.lbl{font-family:SS;letter-spacing:.18em;text-transform:uppercase}
+#bottle{position:absolute}
+.word{display:inline-block}
+</style></head><body><div id="go"><img src="cover.webp" alt="Kat BREK-AYITI"><b>Bòn fèt Endepandans! 1804 – 2027</b><span>👆 Klike pou louvri kat la</span><small style="opacity:.7">Ak himn BREK la, Le Vœu · monte volim nan 🔊</small></div>
+<div id="rot" style="position:fixed;left:0;right:0;top:4vh;z-index:7;text-align:center;color:#f3cf6b;font:700 15px SS;display:none">📱↻ Vire telefòn ou an kouche pou w wè kat la pi gwo</div>
+<div id="end"><button id="re">↻ Rejwe kat la</button><a id="wa" target="_blank" rel="noopener">Pataje sou WhatsApp</a><button id="cp">Kopye lyen an</button></div>
+<audio id="au" src="kat.mp3" preload="auto"></audio>
+<div id="wrap"><div id="st">
+ <canvas id="bgfx" width="1920" height="1080"></canvas>
+
+ <div class="sc" id="s1" style="perspective:2600px">
+  <div id="book"><div class="pg" id="inner"><div class="in">
+   <img src="logo512.png" style="width:150px;height:150px;border-radius:50%;border:3px solid #c9a24a">
+   <div class="lbl" style="color:#f3cf6b;font-size:22px">BREK-AYITI · RTV-BREK</div>
+   <div class="big gold" style="font-size:96px;line-height:1">1804</div>
+   <div class="big gold" style="font-size:52px">—</div>
+   <div class="big gold" style="font-size:96px;line-height:1">2027</div>
+   <div style="font-family:PFI;font-style:italic;color:#fff;font-size:34px">223 ans d’Indépendance</div>
+  </div></div>
+  <div class="pg" id="cw" style="transform-origin:0 50%;transform-style:preserve-3d"><div class="pg" id="cover"></div><div class="pg" id="coverb"><div class="lbl" style="color:#b3121f;font-size:20px">Brigade de la Révolution Classique</div><div class="big" style="font-size:46px;color:#1a1a1a;line-height:1.15">L’idéal dessalinien, pour une Ayiti digne et souveraine</div><div style="width:200px;height:6px;background:linear-gradient(90deg,#000 0 50%,#b3121f 50%)"></div><div style="font-family:PFI;font-style:italic;font-size:30px;color:#7a1d1d">Ayiti d’abord, Ayiti toujours !</div></div></div></div>
+ </div>
+
+ <div class="sc" id="s2">
+  <div class="flag" style="left:0;background:#000"></div><div class="flag" style="left:120px;background:#b3121f"></div>
+  <div id="des"><img src="dessalines.jpg"></div>
+  <div style="position:absolute;left:250px;top:260px;width:860px;white-space:nowrap">
+   <div class="lbl" id="s2a" style="color:#f3cf6b;font-size:30px">Jean-Jacques</div>
+   <div class="big gold" id="s2b" style="font-size:118px;line-height:1.02">DESSALINES</div>
+   <div style="height:8px;background:linear-gradient(90deg,#000 0 50%,#b3121f 50%);margin:26px 0;transform-origin:0 50%" id="s2l"></div>
+   <div class="big" id="s2c" style="font-size:80px;color:#fff;text-shadow:0 6px 24px #000">PAPA NASYON AN</div>
+   <div style="font-family:PFI;font-style:italic;color:#f3cf6b;font-size:40px;margin-top:18px" id="s2d">Père fondateur de la Nation</div>
+  </div>
+ </div>
+
+ <div class="sc" id="s3">
+  <div class="c big gold" id="yr" style="top:120px;font-size:330px;line-height:1">1804</div>
+  <div class="c big gold" id="n223" style="top:170px;font-size:520px;line-height:1">223</div>
+  <div class="c big" id="s3a" style="top:740px;font-size:120px;color:#fff;text-shadow:0 8px 30px #000">AN ENDEPANDANS</div>
+  <div class="c" id="s3b" style="top:890px;font-family:PFI;font-style:italic;font-size:48px;color:#f3cf6b">223 ans d’Indépendance · 1804 – 2027</div>
+ </div>
+
+ <div class="sc" id="s4">
+  <canvas id="bot" width="1920" height="1080"></canvas><div id="boum" class="big gold" style="position:absolute;left:520px;top:110px;font-size:200px;opacity:0;transform-origin:50% 60%">BOUM!</div>
+  <div style="position:absolute;left:820px;top:230px;width:1020px;text-align:center">
+   <div class="big gold" id="s4a" style="font-size:150px;line-height:1.02">BÒN FÈT</div>
+   <div class="big gold" id="s4b" style="font-size:118px;line-height:1.05">ENDEPANDANS!</div>
+   <div style="height:8px;width:640px;margin:34px auto;background:linear-gradient(90deg,#000 0 50%,#b3121f 50%)" id="s4l"></div>
+   <div class="big" id="s4c" style="font-size:62px;color:#fff;text-shadow:0 6px 24px #000">Bonne fête d’Indépendance !</div>
+  </div>
+ </div>
+
+ <div class="sc" id="s5">
+  <div class="c" id="s5a" style="top:120px;font-family:PFI;font-style:italic;font-size:54px;color:#fff">À tous les Ayitiens et à toutes les Ayitiennes,</div>
+  <div class="c" id="s5b" style="top:200px;font-family:PFI;font-style:italic;font-size:46px;color:#f3cf6b">et particulièrement aux membres de</div>
+  <div class="c big" id="s5c" style="top:268px;font-size:72px;color:#ff3b47;text-shadow:0 4px 20px #000">RTV-BREK · BREK-AYITI</div>
+  <div class="c big" id="s5d" style="top:440px;font-size:128px;line-height:1.12"></div>
+ </div>
+
+ <div class="sc" id="s6">
+  <img src="acte.jpg" id="acte" style="position:absolute;left:150px;top:120px;height:840px;box-shadow:0 20px 60px #000;border:6px solid #c9a24a">
+  <div style="position:absolute;left:900px;top:150px;width:900px;text-align:center">
+   <img src="logo512.png" id="s6l" style="width:210px;height:210px;border-radius:50%;border:5px solid #c9a24a;box-shadow:0 0 60px #b3121faa">
+   <div class="big gold" id="s6a" style="font-size:64px;margin-top:26px">1<sup>er</sup> JANVIER 1804</div>
+   <div class="big gold" id="s6b" style="font-size:64px">1<sup>er</sup> JANVIER 2027</div>
+   <div class="big" id="s6c" style="white-space:nowrap;font-size:76px;color:#fff;margin-top:40px;text-shadow:0 6px 24px #000">Ayiti dabò, Ayiti toujou!</div>
+   <div class="lbl" id="s6d" style="color:#f3cf6b;font-size:22px;margin-top:40px">RTV-BREK · La Coordination nationale de BREK-AYITI</div>
+  </div>
+ </div>
+
+ <canvas id="fx" width="1920" height="1080"></canvas>
+ <div class="frame"></div>
+ <div id="flash" style="position:absolute;inset:0;background:#fff8e0;opacity:0"></div><div id="fade" style="position:absolute;inset:0;background:#000;opacity:0"></div>
+</div></div>
+<script>
+const $=id=>document.getElementById(id)
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x))
+const ease=x=>{x=cl(x);return 1-Math.pow(1-x,3)}
+const eio=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2}
+const back=x=>{x=cl(x);const c=1.9;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)}
+const seg=(t,a,b)=>cl((t-a)/(b-a))
+function vis(id,t,a,b,f=.6){const o=Math.min(seg(t,a,a+f),1-seg(t,b-f,b));$(id).style.opacity=o;return o}
+// RNG déterministe
+function R(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const COL=[[255,60,70],[255,215,110],[255,255,240],[230,30,45],[255,180,60]]
+// feux d'artifice : liste de bouquets (temps, x, y, couleur, taille)
+const BURSTS=[];{const r=R(7)
+ const add=(t0,t1,n,zone)=>{for(let i=0;i<n;i++){const t=t0+(t1-t0)*r();BURSTS.push({t,x:zone[0]+r()*(zone[1]-zone[0]),y:zone[2]+r()*(zone[3]-zone[2]),c:COL[Math.floor(r()*COL.length)],c2:COL[Math.floor(r()*COL.length)],n:70+Math.floor(r()*60),v:260+r()*220,seed:Math.floor(r()*1e9)})}}
+ add(8,19,9,[1150,1850,80,420]);add(19.5,22,3,[200,1700,80,400]);add(23.2,24.2,10,[150,1770,60,520]);add(24.2,32,14,[100,1820,60,420])
+ add(35.4,36.4,8,[1000,1850,60,300]);add(36.5,46,12,[100,1820,40,300])
+ add(46,60,10,[60,400,60,900]);add(46,60,10,[1520,1860,60,900]);add(60,74,8,[300,1700,40,200])}
+function fireworks(g,t){g.globalCompositeOperation="lighter"
+ for(const b of BURSTS){const dt=t-b.t;if(dt<-0.9||dt>2.6)continue
+  if(dt<0){const k=1+dt/0.9,y=1080-(1080-b.y)*ease(k);g.fillStyle=`rgba(255,220,150,${.9})`;g.beginPath();g.arc(b.x+Math.sin(k*9)*3,y,3,0,7);g.fill()
+   for(let j=1;j<8;j++){g.fillStyle=`rgba(255,180,90,${.5*(1-j/8)})`;g.beginPath();g.arc(b.x,y+j*14,2.4,0,7);g.fill()}continue}
+  const r=R(b.seed),life=2.6,fade=Math.pow(1-dt/life,1.6)
+  if(dt<.25){const k=1-dt/.25,gg=g.createRadialGradient(b.x,b.y,0,b.x,b.y,140);gg.addColorStop(0,`rgba(255,240,200,${.7*k})`);gg.addColorStop(1,"rgba(255,240,200,0)");g.fillStyle=gg;g.fillRect(b.x-140,b.y-140,280,280)}
+  for(let i=0;i<b.n;i++){const a=r()*Math.PI*2,sp=b.v*(.55+r()*.45),c=i%3?b.c:b.c2,tw=.6+.4*Math.sin(dt*30+i)
+   const drag=1-Math.exp(-dt*1.8),d=sp*drag/1.8,x=b.x+Math.cos(a)*d,y=b.y+Math.sin(a)*d+60*dt*dt
+   for(let k=0;k<4;k++){const dk=Math.max(0,dt-k*.04),dd=sp*(1-Math.exp(-dk*1.8))/1.8
+    const xx=b.x+Math.cos(a)*dd,yy=b.y+Math.sin(a)*dd+60*dk*dk
+    g.fillStyle=`rgba(${c[0]},${c[1]},${c[2]},${fade*tw*(1-k/4)})`;g.beginPath();g.arc(xx,yy,k?1.8:2.8,0,7);g.fill()}}}
+ g.globalCompositeOperation="source-over"}
+// paillettes dorées
+function confetti(g,t,t0,n,seed,x0=960,y0=0,spread=1){if(t<t0)return;const r=R(seed),dt=t-t0
+ for(let i=0;i<n;i++){const vx=(r()-.5)*900*spread,vy=-200-r()*700,rot=r()*6,sz=6+r()*10,c=r()<.5?"#f3cf6b":(r()<.5?"#b3121f":"#fff")
+  const x=x0+vx*dt*.8+Math.sin(dt*3+i)*30,y=y0+vy*dt+330*dt*dt;if(y>1100)continue
+  g.save();g.translate(x,y);g.rotate(rot+dt*(4+i%5));g.fillStyle=c;g.globalAlpha=cl(1-dt/7);g.fillRect(-sz/2,-sz/4,sz,sz/2);g.restore()}}
+// bouteille de champagne dessinée
+function bottle(g,t){g.clearRect(0,0,1920,1080)
+ const pop=35.5,shake=t>32.5&&t<pop?Math.sin(t*60)*(2+6*seg(t,32.5,pop)):0
+ const cx=430,base=1050,tilt=(-14+shake*.6)*Math.PI/180,enter=ease(seg(t,32,33.2))
+ g.save();g.translate(cx-400*(1-enter),base+80*(1-enter));g.rotate(tilt);g.scale(.74,.74)
+ // corps
+ const W=210,H=560,neck=220,nw=72
+ const gb=g.createLinearGradient(-W/2,0,W/2,0);gb.addColorStop(0,"#020a05");gb.addColorStop(.18,"#0d3a1c");gb.addColorStop(.32,"#2f7a45");gb.addColorStop(.38,"#123f22");gb.addColorStop(.8,"#06200f");gb.addColorStop(1,"#010503")
+ g.fillStyle=gb;g.beginPath();g.moveTo(-W/2,0);g.lineTo(-W/2,-H+40);g.bezierCurveTo(-W/2,-H-60,-nw/2,-H-90,-nw/2,-H-150);g.lineTo(-nw/2,-H-neck-150);g.lineTo(nw/2,-H-neck-150);g.lineTo(nw/2,-H-150);g.bezierCurveTo(nw/2,-H-90,W/2,-H-60,W/2,-H+40);g.lineTo(W/2,0);g.quadraticCurveTo(0,18,-W/2,0);g.fill()
+ // feuille dorée
+ const gf=g.createLinearGradient(-nw/2,0,nw/2,0);gf.addColorStop(0,"#6b4a10");gf.addColorStop(.3,"#f7dc8a");gf.addColorStop(.5,"#c99526");gf.addColorStop(1,"#5a3c0a")
+ g.fillStyle=gf;g.beginPath();g.moveTo(-nw/2-2,-H-150);g.lineTo(-nw/2-2,-H-neck-152);g.lineTo(nw/2+2,-H-neck-152);g.lineTo(nw/2+2,-H-150);g.bezierCurveTo(nw/2+30,-H-120,-nw/2-30,-H-120,-nw/2-2,-H-150);g.fill()
+ // étiquette BREK
+ g.fillStyle="#000";g.fillRect(-W/2+6,-330,W/2-6,210);g.fillStyle="#b3121f";g.fillRect(0,-330,W/2-6,210)
+ g.strokeStyle="#c9a24a";g.lineWidth=4;g.strokeRect(-W/2+14,-322,W-28,194)
+ g.fillStyle="#f3cf6b";g.font="800 46px PF";g.textAlign="center";g.fillText("BREK",0,-262);g.font="700 22px SS";g.fillText("1804 · 2027",0,-226);g.font="800 52px PF";g.fillText("223",0,-160)
+ // reflet
+ const gr=g.createLinearGradient(-W/2,0,-W/2+70,0);gr.addColorStop(0,"rgba(255,255,255,0)");gr.addColorStop(.5,"rgba(255,255,255,.28)");gr.addColorStop(1,"rgba(255,255,255,0)")
+ g.fillStyle=gr;g.fillRect(-W/2+30,-H+30,40,H-60)
+ // bouchon
+ const top=-H-neck-150
+ if(t<pop){const push=t>34.6?-14*seg(t,34.6,pop):0;g.fillStyle="#d9b27a";g.fillRect(-30,top-50+push,60,52);g.fillStyle="#b88a4e";g.fillRect(-30,top-50+push,60,10)
+  // muselet qui se desserre
+  g.strokeStyle="#c9c9c9";g.lineWidth=3;g.beginPath();g.moveTo(-34,top+push*.5);g.lineTo(-24,top-46+push);g.moveTo(34,top+push*.5);g.lineTo(24,top-46+push);g.stroke()
+  if(t>34.9){const r=R(5);g.globalCompositeOperation="lighter";for(let i=0;i<30;i++){g.fillStyle=`rgba(255,250,230,${.6*r()})`;g.beginPath();g.arc((r()-.5)*70,top+(r()-.5)*20,2+r()*4,0,7);g.fill()}g.globalCompositeOperation="source-over"}}
+ else{const dt=t-pop
+  // bouchon qui s'envole en tournoyant
+  const cx2=420*dt,cy2=top-50-1900*dt+700*dt*dt;g.save();g.translate(cx2,cy2);g.rotate(dt*22);g.fillStyle="#d9b27a";g.fillRect(-32,-28,64,56);g.fillStyle="#b88a4e";g.fillRect(-32,-28,64,12);g.restore()
+  // onde de choc
+  for(let k=0;k<2;k++){const d=dt-k*.08;if(d>0&&d<.7){g.strokeStyle=`rgba(255,240,200,${.9*(1-d/.7)})`;g.lineWidth=14*(1-d/.7);g.beginPath();g.arc(0,top-40,40+d*900,0,7);g.stroke()}}
+  // geyser de mousse
+  const r=R(99);g.globalCompositeOperation="lighter"
+  for(let i=0;i<1400;i++){const t0=pop+Math.pow(r(),2)*3.5;if(t<t0)continue;const d=t-t0,ang=-Math.PI/2+.15+(r()-.5)*(.5+.6*(t0-pop)/3.5),sp=(1500-250*(t0-pop))*(.5+r()*.6)
+   const x=Math.cos(ang)*sp*d,y=top-40+Math.sin(ang)*sp*d+1100*d*d,a=cl(1-d/1.6);if(a<=0)continue
+   const sz=2+r()*7;g.fillStyle=`rgba(255,${238+r()*17|0},${200+r()*55|0},${a*.8})`;g.beginPath();g.arc(x,y,sz,0,7);g.fill()}
+  // mousse qui déborde du goulot
+  const fo=cl((t-pop)/.4)*cl(1-(t-pop-4)/2);for(let i=0;i<60;i++){const yy=top-20+((t*120+i*23)%260),xx=(i%2?1:-1)*(nw/2+4+Math.sin(i+t*3)*6);g.fillStyle=`rgba(255,250,235,${.55*fo})`;g.beginPath();g.arc(xx,yy,5+(i%4)*2,0,7);g.fill()}
+  const fl=Math.max(0,1-(t-pop)/.35);if(fl>0){const gg=g.createRadialGradient(0,top-40,0,0,top-40,520);gg.addColorStop(0,`rgba(255,250,220,${fl})`);gg.addColorStop(1,"rgba(255,250,220,0)");g.fillStyle=gg;g.fillRect(-600,top-600,1200,1200)}
+  g.globalCompositeOperation="source-over"}
+ g.restore()}
+const MOTTO=["ANN","BATAY","POU","N","KENBE","ENDEPANDANS","NOU!"]
+function render(t){
+ // fond animé : lueurs
+ const bg=$("bgfx").getContext("2d");bg.clearRect(0,0,1920,1080)
+ for(let i=0;i<3;i++){const x=960+Math.sin(t*.25+i*2)*600,y=540+Math.cos(t*.2+i)*260,gr=bg.createRadialGradient(x,y,0,x,y,700);gr.addColorStop(0,i==1?"rgba(201,162,74,.14)":"rgba(179,18,31,.22)");gr.addColorStop(1,"rgba(0,0,0,0)");bg.fillStyle=gr;bg.fillRect(0,0,1920,1080)}
+ // S1 brochure
+ const o1=vis("s1",t,0,7.4,.8)
+ if(o1>0){const s=.62+.26*ease(seg(t,0,2.5))+.06*eio(seg(t,5.5,7.4)),open=eio(seg(t,2.6,5.4))
+  $("book").style.transform=`translate(-50%,-50%) translateX(${open*310}px) scale(${s}) rotateX(${8*(1-open)}deg) rotateY(${-18*(1-ease(seg(t,0,2.5)))}deg)`
+  $("cw").style.transform=`rotateY(${-178*open}deg)`}
+ // S2 Dessalines
+ const o2=vis("s2",t,7,19.6,.8)
+ if(o2>0){$("des").style.transform=`scale(${1.08-.08*ease(seg(t,7,19))}) translateX(${60*(1-ease(seg(t,7,9)))}px)`
+  $("des").firstChild.style.transform=`scale(${1.05+.08*seg(t,7,19.6)})`
+  ;[["s2a",8.2],["s2b",8.8],["s2c",10.6],["s2d",11.6]].forEach(([id,a])=>{const k=ease(seg(t,a,a+.8));$(id).style.opacity=k;$(id).style.transform=`translateX(${-140*(1-k)}px)`})
+  $("s2l").style.transform=`scaleX(${ease(seg(t,9.8,10.8))})`}
+ // S3 1804 → 2027 → 223
+ const o3=vis("s3",t,19.3,32.3,.6)
+ if(o3>0){const k=seg(t,19.6,22.6),yr=t<22.6?Math.round(1804+223*eio(k)):2027
+  $("yr").textContent=yr;const yo=Math.min(seg(t,19.3,19.9),1-seg(t,22.8,23.2));$("yr").style.opacity=yo;$("yr").style.transform=`scale(${.8+.2*ease(seg(t,19.3,20.5))+(t>22.6?.15*seg(t,22.6,23.2):0)})`
+  const n=seg(t,23.1,23.9);$("n223").style.opacity=n;$("n223").style.transform=`scale(${back(n)*(1+.03*Math.sin(t*4))})`
+  ;[["s3a",24.4],["s3b",25.4]].forEach(([id,a])=>{const q=ease(seg(t,a,a+.8));$(id).style.opacity=q;$(id).style.transform=`translateY(${60*(1-q)}px)`})}
+ // S4 champagne
+ const o4=vis("s4",t,32,46.3,.6)
+ if(o4>0){bottle($("bot").getContext("2d"),t)
+  ;[["s4a",36.3],["s4b",36.8]].forEach(([id,a])=>{const q=seg(t,a,a+.7);$(id).style.opacity=q;$(id).style.transform=`scale(${back(q)})`})
+  {const b=seg(t,35.5,35.75),bo=b*cl(1-(t-36.3)/.4);$("boum").style.opacity=bo;$("boum").style.transform=`scale(${.4+1.1*back(b)}) rotate(${-8+4*Math.sin(t*30)*cl(1-(t-35.5)/.8)}deg)`}
+  $("s4l").style.transform=`scaleX(${ease(seg(t,37.4,38.2))})`;const q=ease(seg(t,38,38.8));$("s4c").style.opacity=q;$("s4c").style.transform=`translateY(${40*(1-q)}px)`}
+ // S5 message
+ const o5=vis("s5",t,46,60.3,.6)
+ if(o5>0){;[["s5a",46.6],["s5b",48.2],["s5c",49.6]].forEach(([id,a])=>{const q=ease(seg(t,a,a+.8));$(id).style.opacity=q;$(id).style.transform=`translateY(${30*(1-q)}px)`})
+  const html=MOTTO.map((w,i)=>{const a=51.5+i*.6,q=seg(t,a,a+.5);return`<span class="word gold" style="opacity:${q};transform:scale(${back(q)}) translateY(${30*(1-ease(q))}px)">${w}</span>`})
+  $("s5d").innerHTML=html.slice(0,4).join(" ")+"<br>"+html.slice(4).join(" ")
+  const p=1+.03*Math.sin(t*3)*seg(t,56,57);$("s5d").style.transform=`scale(${p})`}
+ // S6 final
+ const o6=vis("s6",t,60,76,.8)
+ if(o6>0){const a=ease(seg(t,60,61.5));$("acte").style.transform=`translateX(${-200*(1-a)}px) rotate(${-3+2*a}deg) scale(${1+.03*seg(t,60,75)})`;$("acte").style.opacity=a
+  ;[["s6l",61],["s6a",62],["s6b",62.8],["s6c",64.2],["s6d",65.6]].forEach(([id,b])=>{const q=seg(t,b,b+.7);$(id).style.opacity=q;$(id).style.transform=`scale(${id==="s6c"?back(q):.9+.1*ease(q)})`})}
+ // effets
+ const sh=t>35.5&&t<36.3?(1-(t-35.5)/.8):0;$("st").style.transform=sh?`translate(${Math.sin(t*95)*22*sh}px,${Math.cos(t*80)*16*sh}px)`:"";$("flash").style.opacity=t>=35.5?Math.max(0,.85*(1-(t-35.5)/.3)):0
+ fireworks(bg,t);const g=$("fx").getContext("2d");g.clearRect(0,0,1920,1080)
+ confetti(g,t,35.5,180,3,470,330,1.2);confetti(g,t,23.2,160,5,960,200,2);confetti(g,t,64.2,140,8,1350,300,1.6)
+ $("fade").style.opacity=Math.max(1-seg(t,0,.6),seg(t,74,75))}
+window.render=render
+const W=document.getElementById("wrap"),au=document.getElementById("au"),go=document.getElementById("go"),end=document.getElementById("end")
+function fit(){const r=document.getElementById("rot");if(r&&on)r.style.display=innerHeight>innerWidth?"block":"none";const k=Math.min(innerWidth/1920,innerHeight/1080);W.style.transform=`translate(-50%,-50%) scale(${k})`}
+addEventListener("resize",fit);fit();render(0)
+let on=false
+function loop(){if(!on)return;const t=au.currentTime;render(Math.min(t,74.99));if(au.ended||t>=74.9){on=false;end.style.display="flex";return}requestAnimationFrame(loop)}
+function start(){try{const d=document.documentElement;if(innerHeight>innerWidth&&d.requestFullscreen)d.requestFullscreen().then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock("landscape").catch(()=>{})).catch(()=>{})}catch(e){}
+ setTimeout(()=>{document.getElementById("rot").style.display=innerHeight>innerWidth?"block":"none"},900);go.style.display="none";end.style.display="none";au.currentTime=0;au.play().catch(()=>{});on=true;requestAnimationFrame(loop)}
+go.onclick=start;document.getElementById("re").onclick=start
+const url=location.origin+location.pathname
+document.getElementById("wa").href="https://wa.me/?text="+encodeURIComponent("Bòn fèt Endepandans! 1804 – 2027 · 223 an. Klike pou louvri kat BREK-AYITI a: "+url)
+document.getElementById("cp").onclick=e=>{navigator.clipboard?.writeText(url).then(()=>{e.target.textContent="✓ Lyen kopye"}).catch(()=>{})}
+</script><script defer src="/brek-site.js?v=2"></script></body></html>
