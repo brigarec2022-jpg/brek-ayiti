@@ -384,6 +384,9 @@ async function viewStatus(jeton,fresh=false){
  document.getElementById("redo")?.addEventListener("click",()=>viewForm({redo:m,jeton}))
  const c=document.getElementById("badge")
  try{const {data:fx}=await sb.rpc("membre_fonction",{p_jeton:jeton});if(fx)m.fonction=fx}catch{}
+ // Le menu est construit avant que la fonction soit connue : on ajoute ensuite le bouton des dirigeants.
+ if(m.statut==="valide"&&m.fonction){const mn=app.querySelector(".kb-menu");if(mn&&!mn.querySelector('[data-k="plancom"]')){const b=document.createElement("button");b.dataset.k="plancom";b.setAttribute("role","menuitem");b.textContent="📂 Dokiman direksyon (dirijan)";(mn.querySelector('[data-k="kat"]')||mn.querySelector('[data-k="rezo"]')||mn.lastElementChild).after(b)
+  b.onclick=()=>{mn.hidden=true;app.querySelector(".kb-btn")?.setAttribute("aria-expanded","false");const go=()=>{const el=document.getElementById("plancom");if(el)el.scrollIntoView({behavior:"smooth",block:"start"});return !!el};if(!go())setTimeout(go,1500)}}}
  {const kb=document.getElementById("kat-box");if(kb&&m.statut==="valide")import("/membre/kat.js?v=20261231a").then(K=>K.init(kb,jeton,sb,m)).catch(()=>{})}
  {const pb=document.getElementById("plancom-box");if(pb&&m.fonction)import("/membre/plan-com.js?v=20261231c").then(P=>P.init(pb,jeton,sb,m)).catch(()=>{})}
  {const rb=document.getElementById("rezo-box");if(rb)import("/membre/rezo-pisans.js?v=20261231g").then(R=>R.init(rb,jeton,sb)).catch(()=>{})}
