@@ -354,7 +354,7 @@ async function viewStatus(jeton,fresh=false){
  document.getElementById("redo")?.addEventListener("click",()=>viewForm({redo:m,jeton}))
  const c=document.getElementById("badge")
  try{const {data:fx}=await sb.rpc("membre_fonction",{p_jeton:jeton});if(fx)m.fonction=fx}catch{}
- {const rb=document.getElementById("rezo-box");if(rb)import("/membre/rezo-pisans.js?v=20261231b").then(R=>R.init(rb)).catch(()=>{})}
+ {const rb=document.getElementById("rezo-box");if(rb)import("/membre/rezo-pisans.js?v=20261231c").then(R=>R.init(rb)).catch(()=>{})}
  if(m.statut==="valide")import("/membre/bienvenue.js?v=20261228b").then(B=>{B.auto(m);app.querySelector('[data-k="bvn"]')?.addEventListener("click",()=>B.revoir(m))}).catch(()=>{})
  document.getElementById("digi")?.addEventListener("click",()=>showDigital(m))
  if(m.statut==="valide")chFoto(document.getElementById("chfoto"),jeton)
@@ -501,7 +501,7 @@ function tabsAppels(box,jeton,role){if(!role)return
  import("/membre/reunion.js?v=20261227b").then(m=>{reuOn=m.init(ru,jeton,sb,role,REGION)}).catch(e=>{ru.innerHTML=`<p class="error">Réunions indisponibles : ${esc(e.message)}</p>`})
  if(location.hash==="#appels")bar.querySelector('[data-p="call"]').click()
  if(formOn)formOn.stop()
- import("/membre/formation.js?v=20261231b").then(m=>{formOn=m.init(fo,jeton,sb,FONC,role==="coord"||role==="se")}).catch(e=>{fo.innerHTML=`<p class="error">Formation indisponible : ${esc(e.message)}</p>`})
+ import("/membre/formation.js?v=20261231c").then(m=>{formOn=m.init(fo,jeton,sb,FONC,role==="coord"||role==="se")}).catch(e=>{fo.innerHTML=`<p class="error">Formation indisponible : ${esc(e.message)}</p>`})
  if(location.hash==="#reunions")bar.querySelector('[data-p="reu"]').click()
  if(location.hash==="#formation")bar.querySelector('[data-p="form"]').click()
  if(ancOn)ancOn.stop();ancOn=null

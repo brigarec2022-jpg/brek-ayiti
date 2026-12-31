@@ -73,6 +73,9 @@ ${tab(["Responsable","Son devoir envers le réseau"],[
 
 <h3>Le pouvoir est déjà entre nos mains</h3>
 <p>Nous n'avons pas à nous inquiéter de l'issue des élections si chacun fait sa part. Le jour où chaque membre de la 6e génération aura sa carte, sera inscrit et ira voter, BREK-AYITI aura les voix pour gagner à tous les niveaux, du CASEC jusqu'à la présidence. <b>La puissance de BREK repose sur le RÉSEAU.</b></p>
+<h3>Plusieurs quinquennats pour développer tout le pays</h3>
+<p>Un seul mandat ne suffit pas pour relever Ayiti. Avec un réseau qui vote à chaque scrutin, BREK-AYITI pourra gagner élection après élection, par la voix du peuple, et garder la direction du pays pendant <b>plusieurs quinquennats</b>. C'est ce temps long qui permettra de réaliser entièrement le <a href="/programme/national/">Projet-programme national</a> : la souveraineté, la sûreté de l'État, l'éducation, l'agriculture, la culture et le développement de chaque section communale.</p>
+<p>Chaque quinquennat se gagne de nouveau dans les urnes. Le réseau doit donc rester vivant, grandir et rendre des comptes au peuple : c'est le service rendu qui renouvelle la confiance.</p>
 <p><b>Ayiti d'abord, Ayiti toujours !</b></p><p class="lec-sig">La Coordination nationale de BREK-AYITI</p>
 <p class="rp-src">Sources : Conseil électoral provisoire, résultats préliminaires du 20 novembre 2016 (Le Petit Journal Haïti, 29 nov. 2016) ; OEA, Rapport de la Mission d'observation électorale, élections générales 2015 (inscrits à la clôture des listes, 11 mai 2015) ; CEPAL, Observatorio de Igualdad de Género (sections communales).</p>`
 
@@ -120,6 +123,9 @@ ${tab(["Responsab","Devwa li anvè rezo a"],[
 
 <h3>Pouvwa a deja nan men nou</h3>
 <p>Nou pa bezwen enkyete pou rezilta eleksyon yo si chak moun fè pa l. Jou chak manm 6yèm jenerasyon an gen kat li, enskri e al vote, BREK-AYITI ap gen vwa pou l genyen nan tout nivo, depi nan KAZÈK rive nan prezidans lan. <b>Pisans BREK chita sou REZO a.</b></p>
+<h3>Plizyè kenkena pou devlope tout peyi a</h3>
+<p>Yon sèl manda pa ase pou kanpe Ayiti. Avèk yon rezo ki vote nan chak eleksyon, BREK-AYITI ap ka genyen eleksyon apre eleksyon, ak vwa pèp la, e kenbe direksyon peyi a pandan <b>plizyè kenkena</b>. Se tan long sa a ki pral pèmèt nou reyalize nèt <a href="/programme/national/">Pwojè-pwogram nasyonal la</a>: souverènte, sekirite Leta, edikasyon, agrikilti, kilti ak devlopman chak seksyon kominal.</p>
+<p>Chak kenkena genyen ankò nan kalpe yo. Se poutèt sa rezo a dwe rete vivan, grandi e rann pèp la kont: se sèvis nou rann ki renouvle konfyans lan.</p>
 <p><b>Ayiti dabò, Ayiti toujou!</b></p><p class="lec-sig">Kowòdinasyon nasyonal BREK-AYITI</p>
 <p class="rp-src">Sous: Konsèy elektoral pwovizwa, rezilta preliminè 20 novanm 2016 (Le Petit Journal Haïti, 29 nov. 2016); OEA, Rapò Misyon obsèvasyon elektoral, eleksyon jeneral 2015 (elektè enskri lè lis yo te fèmen, 11 me 2015); CEPAL, Observatorio de Igualdad de Género (seksyon kominal yo).</p>`
 
