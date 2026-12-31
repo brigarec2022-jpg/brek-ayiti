@@ -1,0 +1,11 @@
+{
+  "objectif_cep": 4000000,
+  "electeurs_potentiels": "plus de 6 millions",
+  "debut_inscriptions": "2026-07-20",
+  "releves": [
+    {"date": "2026-09-06", "total": 506953, "source": "CEP, cité par The Gleaner (8 sept. 2026)", "url": "https://jamaica-gleaner.com/article/world-news/20260909/over-half-million-voters-registered-so-far-cast-ballots-haiti-elections"},
+    {"date": "2026-12-23", "total": 1097069, "source": "Tableau de bord du CEP, cité par Rezo Nòdwès (23 déc. 2026)"},
+    {"date": "2026-12-26", "total": 1097083, "source": "Tableau officiel du CEP, 26 décembre 2026",
+     "departements": [["Ouest 1","Lwès 1",182774],["Sud","Sid",169036],["Grand'Anse","Grandans",127932],["Sud-Est","Sidès",117648],["Nord","Nò",103811],["Nord-Ouest","Nòdwès",83219],["Nippes","Nip",81227],["Centre","Sant",79652],["Nord-Est","Nòdès",77630],["Artibonite","Latibonit",74154]]}
+  ]
+}
