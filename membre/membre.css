@@ -308,3 +308,11 @@ h1{font-size:clamp(28px,6vw,44px);margin:8px 0 10px;color:#2a1d14}
 .bv-links{text-align:left;margin:12px 0;padding:12px;border:1px solid #c9a24a66;border-radius:12px;background:#0000000d}.bv-links h4{margin:0 0 8px;text-align:center}
 .bv-l{display:flex;flex-direction:column;gap:3px;padding:9px 10px;margin:6px 0;border-left:4px solid #1a1a1a;background:#fff9;border-radius:6px}.bv-l.inv{border-left-color:#b3121f}
 .bv-l span{font-size:.9em}.bv-l small{font-size:.78em;opacity:.75}
+.kat-wrap{display:grid;grid-template-columns:1fr 300px;gap:14px;align-items:start}@media(max-width:820px){.kat-wrap{grid-template-columns:1fr}}
+.kat-map svg{display:block;width:100%;height:auto;background:#d9e8ef;border-radius:12px}.kat-c{stroke:#fff;stroke-width:.7;cursor:pointer;transition:opacity .15s}.kat-c:hover{opacity:.8}.kat-c.kat-sel{stroke:#111;stroke-width:2}.kat-c.kat-dim{opacity:.25}.kat-d{fill:none;stroke:#1a0408;stroke-width:1.5;pointer-events:none}
+.kat-leg{display:flex;align-items:center;gap:8px;font-size:13px;margin-top:6px}.kat-leg i{flex:1;height:10px;border-radius:5px}
+.kat-side{background:#fff8ec;border:1px solid #e4c98d;border-radius:12px;padding:14px}.kat-big{font:800 40px/1 Georgia,serif;color:#9d0826}.kat-lbl{font-size:13px;color:#5b4a35;margin:4px 0 10px}
+.kat-t{width:100%;border-collapse:collapse;font-size:14px}.kat-t td{padding:5px 6px;border-bottom:1px solid #eadbb8}.kat-t td:last-child{text-align:right;font-weight:700;color:#9d0826}.kat-t tr[data-d]{cursor:pointer}.kat-t tr[data-d]:hover{background:#fbecd0}
+.kat-mini,.kat-note{font-size:13px;color:#5b4a35}.kat-back,.kat-seedep{border:1px solid #b20a2d;background:#fff;color:#9d0826;border-radius:8px;padding:6px 10px;font-weight:700;cursor:pointer;margin:4px 0 8px}.kat-dep{margin:10px 0 4px}.kat-load{padding:30px;text-align:center}
+.kat-ch{display:flex;flex-direction:column;gap:7px}.kat-row{display:grid;grid-template-columns:78px 1fr 86px;gap:8px;align-items:center;font-size:13.5px;cursor:pointer}.kat-row:hover .kat-n{color:#9d0826}
+.kat-bar{height:10px;background:#efe3c8;border-radius:5px;overflow:hidden}.kat-bar i{display:block;height:100%;background:linear-gradient(90deg,#3a0610,#c8102e);border-radius:5px}.kat-v{text-align:right;font-weight:700;color:#9d0826}.kat-v small{color:#7a6650;font-weight:600}.kat-cov{margin:6px 0 12px}
