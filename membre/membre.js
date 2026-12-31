@@ -330,7 +330,7 @@ async function viewStatus(jeton,fresh=false){
  app.innerHTML=`
  <div class="esp-head"><div class="eyebrow">Mon espace membre</div><div class="kebab"><button class="kb-btn" aria-label="Menu" aria-haspopup="true" aria-expanded="false">⋮<i class="kb-dot" hidden></i></button>
   <div class="kb-menu" hidden role="menu"><button data-k="maj" role="menuitem">🔄 Actualiser la page<small>Charger les nouvelles fonctions</small></button>
-  <button data-k="clr" role="menuitem">📬 Messages et appels</button><button data-k="rezo" role="menuitem">⚡ Pisans BREK: REZO a</button>${m.statut==="valide"&&m.fonction?`<button data-k="plancom" role="menuitem">📣 Plan de communication (dirigeants)</button>`:""}${m.statut==="valide"?`<button data-k="cercle" role="menuitem">🌐 Mon cercle</button><button data-k="solidarite" role="menuitem">🤝 BREK-Solidarite</button><button data-k="badge" role="menuitem">🪪 Ma carte de membre</button><button data-k="primaires" role="menuitem">🗳️ Primè BREK</button><button data-k="akademi" role="menuitem">🎓 BREK-Akademi</button><button data-k="siperye" role="menuitem">🏛️ BREK-Akademi Siperyè</button><button data-k="konferans" role="menuitem">🎙️ Konferans de près simile</button><button data-k="bvn" role="menuitem">🍾 Mon message de bienvenue</button>`:""}<button data-k="lien" role="menuitem">🔒 Mon lien personnel</button></div></div></div>
+  <button data-k="clr" role="menuitem">📬 Messages et appels</button><button data-k="rezo" role="menuitem">⚡ Pisans BREK: REZO a</button>${m.statut==="valide"&&m.fonction?`<button data-k="plancom" role="menuitem">📂 Dokiman direksyon (dirijan)</button>`:""}${m.statut==="valide"?`<button data-k="cercle" role="menuitem">🌐 Mon cercle</button><button data-k="solidarite" role="menuitem">🤝 BREK-Solidarite</button><button data-k="badge" role="menuitem">🪪 Ma carte de membre</button><button data-k="primaires" role="menuitem">🗳️ Primè BREK</button><button data-k="akademi" role="menuitem">🎓 BREK-Akademi</button><button data-k="siperye" role="menuitem">🏛️ BREK-Akademi Siperyè</button><button data-k="konferans" role="menuitem">🎙️ Konferans de près simile</button><button data-k="bvn" role="menuitem">🍾 Mon message de bienvenue</button>`:""}<button data-k="lien" role="menuitem">🔒 Mon lien personnel</button></div></div></div>
  <h1>${esc(m.prenom)} ${esc(m.nom)}</h1>
  <p><span class="status ${m.statut}">${STATUT[m.statut]}</span> ${m.statut==="valide"?`<span class="status titre-${m.titre||"membre"}">${TITRE[m.titre||"membre"]}</span>`:""}</p>
  <div id="clr"></div><div id="telv"></div>
@@ -383,7 +383,7 @@ async function viewStatus(jeton,fresh=false){
  document.getElementById("redo")?.addEventListener("click",()=>viewForm({redo:m,jeton}))
  const c=document.getElementById("badge")
  try{const {data:fx}=await sb.rpc("membre_fonction",{p_jeton:jeton});if(fx)m.fonction=fx}catch{}
- {const pb=document.getElementById("plancom-box");if(pb&&m.fonction)import("/membre/plan-com.js?v=20261231a").then(P=>P.init(pb,jeton,sb,m)).catch(()=>{})}
+ {const pb=document.getElementById("plancom-box");if(pb&&m.fonction)import("/membre/plan-com.js?v=20261231b").then(P=>P.init(pb,jeton,sb,m)).catch(()=>{})}
  {const rb=document.getElementById("rezo-box");if(rb)import("/membre/rezo-pisans.js?v=20261231f").then(R=>R.init(rb,jeton,sb)).catch(()=>{})}
  if(m.statut==="valide")import("/membre/bienvenue.js?v=20261231a").then(B=>{B.auto(m);app.querySelector('[data-k="bvn"]')?.addEventListener("click",()=>B.revoir(m))}).catch(()=>{})
  document.getElementById("digi")?.addEventListener("click",()=>showDigital(m))
