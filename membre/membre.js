@@ -383,7 +383,7 @@ async function viewStatus(jeton,fresh=false){
  const c=document.getElementById("badge")
  try{const {data:fx}=await sb.rpc("membre_fonction",{p_jeton:jeton});if(fx)m.fonction=fx}catch{}
  {const rb=document.getElementById("rezo-box");if(rb)import("/membre/rezo-pisans.js?v=20261231f").then(R=>R.init(rb,jeton,sb)).catch(()=>{})}
- if(m.statut==="valide")import("/membre/bienvenue.js?v=20261228b").then(B=>{B.auto(m);app.querySelector('[data-k="bvn"]')?.addEventListener("click",()=>B.revoir(m))}).catch(()=>{})
+ if(m.statut==="valide")import("/membre/bienvenue.js?v=20261231a").then(B=>{B.auto(m);app.querySelector('[data-k="bvn"]')?.addEventListener("click",()=>B.revoir(m))}).catch(()=>{})
  document.getElementById("digi")?.addEventListener("click",()=>showDigital(m))
  if(m.statut==="valide")chFoto(document.getElementById("chfoto"),jeton)
  if(m.statut==="en_attente")chFotoAttente(document.getElementById("chfotoA"),jeton,m)

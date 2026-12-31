@@ -304,3 +304,7 @@ h1{font-size:clamp(28px,6vw,44px);margin:8px 0 10px;color:#2a1d14}
 .rp-4 span{font-size:1.8em}.rp-ok{color:#1d7a32;font-weight:700;align-self:center}.rp-src{font-size:.78em;opacity:.7;margin-top:14px}
 
 .rp-vid{margin:14px 0}.rp-vid video{width:100%;border-radius:10px;border:2px solid #c9a24a;background:#000}.rp-vid figcaption{font-size:.9em;opacity:.8;margin-top:6px}
+
+.bv-links{text-align:left;margin:12px 0;padding:12px;border:1px solid #c9a24a66;border-radius:12px;background:#0000000d}.bv-links h4{margin:0 0 8px;text-align:center}
+.bv-l{display:flex;flex-direction:column;gap:3px;padding:9px 10px;margin:6px 0;border-left:4px solid #1a1a1a;background:#fff9;border-radius:6px}.bv-l.inv{border-left-color:#b3121f}
+.bv-l span{font-size:.9em}.bv-l small{font-size:.78em;opacity:.75}

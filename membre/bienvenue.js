@@ -25,12 +25,16 @@ const TXT={
 const k=(m,st)=>`brekBvn:${m.numero||m.code||"x"}:${st}`
 const vu=(m,st)=>{try{return localStorage.getItem(k(m,st))==="1"}catch{return false}}
 const marque=(m,st)=>{try{localStorage.setItem(k(m,st),"1")}catch{}}
+const GUIDE=`<div class="bv-links"><h4>Ou gen 2 lyen · Vous avez 2 liens</h4>
+ <div class="bv-l"><b>🔒 Lyen pèsonèl ou: pou ou sèlman</b><span>Li ouvri espas manm ou ak done w. <b>Pa janm voye l bay pèsonn.</b> Voye l ba tèt ou sou WhatsApp pou w ka tounen isit la sou nenpòt telefòn.</span><small>Lien personnel : pour vous seul. Ne le donnez à personne ; envoyez-le-vous sur WhatsApp pour revenir ici.</small></div>
+ <div class="bv-l inv"><b>📨 Lyen envitasyon ou: pou 12 moun ou yo</b><span>Se li ou voye <b>an prive, youn pa youn</b>, bay chak moun ou envite. Lè yo enskri ak li, yo antre nan ekip ou otomatikman. Pa mete l nan yon gwo gwoup.</span><small>Lien d’invitation : à envoyer en privé, une personne à la fois. Ceux qui s’inscrivent avec lui rejoignent votre équipe.</small></div>
+ <p class="bv-small">Toude lyen yo anba nan paj ou: « Lien pour inviter dans mon équipe » ak « Mon lien personnel ».</p></div>`
 function contenu(m,st){
  const p=st==="bienvenue"?null:poste(m.fonction)
  if(!p)return{eye:"BREK-AYITI",h:`Byenvini nan ekip la, ${esc(m.prenom)}!`,h2:"Bienvenue dans l'équipe !",
   ht:"Adezyon ou valide. Kounye a ou se yon manm BREK-AYITI, yon mayon nan chèn ki pral rebati lòt Ayiti a. Premye misyon ou: jwenn 12 moun ki pataje ideyal la, e envite yo an prive ak lyen pa w.",
   fr:"Votre adhésion est validée. Vous êtes désormais un maillon de la chaîne qui rebâtit l'autre Ayiti. Première mission : trouver vos 12 et les inviter en privé avec votre lien.",
-  cta:`<a class="bv-cta" href="#" data-bv-inv>📨 Envite 12 moun mwen yo</a>`}
+  cta:GUIDE+`<a class="bv-cta" href="#" data-bv-inv>📨 Envite 12 moun mwen yo</a>`}
  const t=TXT[p]
  return{eye:"Nouvo fonksyon · Nouvelle fonction",h:`Felisitasyon, ${esc(m.prenom)}!`,h2:esc(m.fonction),ht:t.ht,fr:t.fr,
   cta:FORM.has(p)?`<a class="bv-cta" href="#formation" data-bv-form>🎓 Ale pran fòmasyon an</a><p class="bv-small">Fòmasyon an liy lan pare pou ou: kèk modil kout, yon ti tès, epi yon sètifika BREK-AYITI. Fè l anvan 31 janvye 2027.</p>`
