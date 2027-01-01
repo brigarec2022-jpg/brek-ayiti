@@ -1,6 +1,6 @@
 // Formation en ligne des coordonnateurs BREK-AYITI (Diaspora, CLR, KLA, CD, CC)
 // Le contenu est dans formation-data.js ; les bonnes réponses, le score et l'attestation sont calculés sur le serveur.
-import {MODULES,PARCOURS,PNOM} from "/membre/formation-data.js?v=20261228c"
+import {MODULES,PARCOURS,PNOM} from "/membre/formation-data.js?v=20270101a"
 import {LECTURE as LEC6} from "/membre/lecture-6g.js?v=20261228b"
 import {LECTURE as LECR} from "/membre/rezo-pisans.js?v=20261231g"
 let LECTURE=LEC6
